@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Gizlilik Politikası";
+}
+
+<div class="container py-5 text-light">
+    <h2 class="mb-4">
+        <i class="bi bi-shield-lock-fill"></i> @ViewData["Title"]
+    </h2>
+
+    <p class="lead">
+        CRM_9 olarak gizliliğinize önem veriyoruz. Bu sayfa, topladığımız bilgileri, nasıl kullandığımızı ve haklarınızı açıkça belirtmek amacıyla hazırlanmıştır.
+    </p>
+
+    <hr class="border-secondary" />
+
+    <h5 class="mt-4"><i class="bi bi-info-circle-fill"></i> Toplanan Bilgiler</h5>
+    <ul>
+        <li>Ad, soyad, e-posta gibi kimlik bilgileri</li>
+        <li>IP adresi, tarayıcı türü gibi teknik bilgiler</li>
+        <li>Görev kayıtlarınız ve sistem içi etkileşimler</li>
+    </ul>
+
+    <h5 class="mt-4"><i class="bi bi-shield-check"></i> Bilgilerin Kullanımı</h5>
+    <p>
+        Topladığımız bilgiler yalnızca kullanıcı deneyimini geliştirmek, görev yönetimini kolaylaştırmak ve teknik sorunları tespit etmek için kullanılır. Kişisel verileriniz asla 3. taraflarla paylaşılmaz.
+    </p>
+
+    <h5 class="mt-4"><i class="bi bi-lock-fill"></i> Veri Güvenliği</h5>
+    <p>
+        Verileriniz güvenli sunucularda saklanmakta ve SSL protokolü ile korunmaktadır. Yetkisiz erişimlere karşı gelişmiş güvenlik önlemleri alınmaktadır.
+    </p>
+
+    <h5 class="mt-4"><i class="bi bi-person-fill-lock"></i> Haklarınız</h5>
+    <p>
+        Talep etmeniz durumunda kişisel verilerinizin silinmesini, güncellenmesini veya size raporlanmasını sağlayabilirsiniz. Bunun için bizimle iletişime geçmeniz yeterlidir.
+    </p>
+
+    <h5 class="mt-4"><i class="bi bi-clock-history"></i> Politika Güncellemeleri</h5>
+    <p>
+        Gizlilik politikamız zaman zaman güncellenebilir. Güncellemeleri bu sayfadan takip edebilirsiniz.
+    </p>
+
+    <div class="mt-5">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-light">
+            <i class="bi bi-house-door"></i> Ana Sayfaya Dön
+        </a>
+    </div>
+</div>

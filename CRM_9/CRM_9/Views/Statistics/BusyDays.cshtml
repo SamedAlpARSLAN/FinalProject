@@ -1,0 +1,54 @@
+﻿@model IEnumerable<BusyDayStat>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "En Yoğun Günler";
+}
+
+<div class="container my-5">
+    <h2 class="text-center text-primary mb-4">
+        <i class="bi bi-calendar-week"></i> @ViewData["Title"]
+    </h2>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info text-center">
+                    Henüz yoğun bir gün kaydı bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <table class="table table-bordered table-hover align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Tarih</th>
+                            <th scope="col" class="text-end">Görev Sayısı</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var day in Model)
+                        {
+                            <tr>
+                                <td>@day.Date.ToString("dd MMMM yyyy dddd", CultureInfo.GetCultureInfo("tr-TR"))</td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary fs-6">@day.TaskCount görev</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="text-center mt-4">
+        <a href="/Statistics/Index" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-arrow-left-circle"></i> İstatistik Sayfasına Dön
+        </a>
+        <a href="/" class="btn btn-outline-dark">
+            <i class="bi bi-house"></i> Ana Sayfa
+        </a>
+    </div>
+</div>

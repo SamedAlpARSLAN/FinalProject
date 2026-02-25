@@ -1,0 +1,22 @@
+﻿@{
+    ViewData["Title"] = "Yeni Excel veya CSV Yükle";
+}
+
+<h2 class="mb-4">📁 Yeni Tablo Yükle</h2>
+
+<form asp-action="Upload" asp-controller="DynamicTables" method="post" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label for="fileInput" class="form-label">Excel (.xlsx) veya CSV (.csv) Dosyası:</label>
+        <input type="file" name="file" class="form-control" accept=".xlsx,.csv" required />
+    </div>
+
+    <button type="submit" class="btn btn-success">📥 Yükle</button>
+</form>
+
+<hr />
+
+<div class="alert alert-info mt-4">
+    Yüklediğiniz dosyanın ilk satırındaki başlıklar otomatik algılanacaktır.
+    Eğer başlıkları değiştirmek istiyorsanız, düzenleme işlemini <b>Görüntüle</b> sayfasından yapabilirsiniz.
+</div>
+

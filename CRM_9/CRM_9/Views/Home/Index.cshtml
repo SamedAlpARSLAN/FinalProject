@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <img src="https://cdn-icons-png.flaticon.com/512/3176/3176361.png" alt="Görev Takibi" class="mb-4" style="width: 100px;">
+        <h1 class="display-5 fw-bold text-light">
+            Kişisel Görev Takibiniz, Artık Çok Daha Güçlü.
+        </h1>
+        <p class="lead text-light">
+            Takvime entegre, detaylı görev planlaması ve izleme modülüyle veriminizi artırın. İster bireysel kullanıcı olun ister ekip yöneticisi, <b>Zaman Sayar</b> ile görevlerinizin kontrolü tamamen sizde.
+        </p>
+        <a asp-controller="TaskAssignment" asp-action="Index" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-check2-square"></i> Görevleri Görüntüle
+        </a>
+    </div>
+
+    <div class="row text-light">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 bg-dark border-secondary shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-light"><i class="bi bi-clock-history"></i> Zamanında Teslimat</h5>
+                    <p class="card-text text-light">
+                        Görevlerinize teslim tarihi atayarak zaman yönetiminizi optimize edin, gecikmeleri önleyin.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 bg-dark border-secondary shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-light"><i class="bi bi-people-fill"></i> Sorumluluk Dağılımı</h5>
+                    <p class="card-text text-light">
+                        Kimin neyle ilgilendiğini netleştirin. Atayan ve atanan bilgileriyle tüm süreçleri şeffaf yönetin.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 bg-dark border-secondary shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-light"><i class="bi bi-card-checklist"></i> Takip ve Not Desteği</h5>
+                    <p class="card-text text-light">
+                        Görev notları, yorumlar ve takip alanları sayesinde iletişimi belgeleyin ve süreçleri unutmayın.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

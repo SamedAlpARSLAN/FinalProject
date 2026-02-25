@@ -1,0 +1,50 @@
+﻿@model DynamicTableDefinition
+
+@{
+    ViewData["Title"] = "Yeni Tablo Oluştur";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-light"><i class="bi bi-plus-square-dotted"></i> Yeni Dinamik Tablo Oluştur</h2>
+        <p class="text-secondary">Kendi alanlarınızı belirleyerek esnek ve özelleştirilebilir tablolar tasarlayın.</p>
+    </div>
+
+    <div class="card bg-dark text-light shadow-lg">
+        <div class="card-body">
+            <form asp-action="CreateTable" method="post">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Tablo Adı</label>
+                    <input asp-for="Name" class="form-control bg-light text-dark" placeholder="Örneğin: Görevler, Proje Kayıtları" />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Açıklama</label>
+                    <textarea asp-for="Description" class="form-control bg-light text-dark" rows="3" placeholder="Tablonuz hakkında kısa bilgi yazın."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Fields" class="form-label">Alanlar</label>
+                    <input asp-for="Fields" class="form-control bg-light text-dark" placeholder="Örn: Başlık, Tarih, Durum, Notlar" />
+                    <small class="form-text text-muted">Virgülle ayırarak istediğiniz kadar alan tanımlayabilirsiniz.</small>
+                    <span asp-validation-for="Fields" class="text-danger small"></span>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Geri Dön
+                    </a>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check2-square"></i> Oluştur
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

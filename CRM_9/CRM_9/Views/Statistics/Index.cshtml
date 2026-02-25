@@ -1,0 +1,116 @@
+﻿@model StatisticsViewModel
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "İstatistikler";
+}
+
+<div class="container my-5">
+    <h2 class="text-center text-primary mb-4">
+        <i class="bi bi-graph-up-arrow"></i> İstatistikler & Performans Paneli
+    </h2>
+
+    <!-- 🔍 Açıklayıcı Bilgilendirme Bloğu -->
+    <div class="alert alert-info shadow-sm mb-5" style="border-left: 5px solid #0dcaf0;">
+        <h5 class="mb-2"><i class="bi bi-info-circle-fill text-info"></i> Bu sayfa hakkında</h5>
+        <p class="mb-2">
+            Aşağıda yer alan paneller, uygulamada yer alan verilerin analiz edilmesiyle oluşturulmuştur. Her bir bölüm, ilgili sekmede yapılan kayıt işlemlerine dayanmaktadır:
+        </p>
+        <ul class="mb-2">
+            <li><strong>Görev Tamamlama Oranı:</strong> <span class="text-muted">Görev/Görevler sekmesinde oluşturulan görevlerin tamamlanma durumunu gösterir.</span></li>
+            <li><strong>En Yoğun Günler:</strong> <span class="text-muted">Takvim sekmesinde belirli günlere eklenmiş görevlerin yoğunluğunu analiz eder.</span></li>
+            <li><strong>Kategori Bazlı Dağılım:</strong> <span class="text-muted">Görev Atama sekmesinde görev atanırken belirlenen kategori alanlarına göre gruplandırılmıştır.</span></li>
+            <li><strong>Tür Bazlı Dağılım:</strong> <span class="text-muted">Yine Görev Atama sekmesindeki tür bilgilerine göre görevlerin türlerine göre sınıflandırılmasını içerir.</span></li>
+        </ul>
+        <p class="mb-0">
+            Belirli bölümlerin sağ üst köşesindeki <strong>Tümünü Gör</strong> bağlantısı ile daha ayrıntılı istatistiklere ulaşabilirsiniz.
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Görev Tamamlama Oranı -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-success text-white fw-bold">
+                    <i class="bi bi-check2-circle"></i> Görev Tamamlama Oranı
+                </div>
+                <div class="card-body text-center">
+                    <p class="mb-2">Toplam: <strong>@Model.TotalTasks</strong></p>
+                    <p class="mb-2">Tamamlanan: <strong>@Model.CompletedTasks</strong></p>
+                    <div class="progress" style="height: 26px;">
+                        <div class="progress-bar progress-bar-striped bg-success" role="progressbar" style="width: @Model.CompletionRate.ToString("F1", CultureInfo.InvariantCulture)%">
+                            <strong>@Model.CompletionRate.ToString("F1", CultureInfo.InvariantCulture)%</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- En Yoğun Günler -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-primary text-white fw-bold d-flex justify-content-between">
+                    <span><i class="bi bi-calendar-week"></i> En Yoğun Günler</span>
+                    <a asp-action="DetailByType" asp-route-type="busy" class="btn btn-sm btn-outline-light">Tümünü Gör</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var day in Model.BusiestDays)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @day.Date.ToString("dd MMM yyyy ddd", new CultureInfo("tr-TR"))
+                            <span class="badge bg-secondary">@day.TaskCount görev</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Kategori Bazlı Dağılım -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-dark text-white fw-bold d-flex justify-content-between">
+                    <span><i class="bi bi-pie-chart-fill"></i> Kategori Bazlı Görev Dağılımı</span>
+                    <a asp-action="DetailByType" asp-route-type="category" class="btn btn-sm btn-outline-light">Tümünü Gör</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var cat in Model.TaskCategoryDistribution)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@cat.Key</span>
+                            <span class="badge bg-secondary">@cat.Value görev</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <!-- Tür Bazlı Dağılım -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow">
+                <div class="card-header bg-secondary text-white fw-bold d-flex justify-content-between">
+                    <span><i class="bi bi-diagram-3"></i> Tür Bazlı Görev Dağılımı</span>
+                    <a asp-action="DetailByType" asp-route-type="type" class="btn btn-sm btn-outline-light">Tümünü Gör</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var type in Model.TaskTypeDistribution)
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@type.Key</span>
+                            <span class="badge bg-light text-dark">@type.Value görev</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alt Butonlar -->
+    <div class="text-center mt-5">
+        <a href="/" class="btn btn-outline-primary me-2">
+            <i class="bi bi-house-door"></i> Ana Sayfa
+        </a>
+        <a asp-action="Chart" class="btn btn-outline-success me-2">
+            <i class="bi bi-pie-chart"></i> Grafiklerle Gör
+        </a>
+    </div>
+</div>

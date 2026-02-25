@@ -1,0 +1,122 @@
+﻿@model IEnumerable<DynamicBoardItem>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Yetkili Olduğum Görevler";
+    var currentUser = User.Identity?.Name ?? "Anonim";
+}
+
+<div class="container my-5">
+    <h2 class="text-success mb-4">
+        <i class="bi bi-shield-check"></i> Yetkili Olduğum Görevler
+    </h2>
+
+    <div class="alert alert-success mb-4">
+        <i class="bi bi-person-lock"></i>
+        <strong>@currentUser</strong> kullanıcısının "görünür rollerinde" bulunduğu görevler aşağıda listelenmiştir.
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-kanban"></i> Görev Panosu
+        </a>
+        <a asp-action="RaciMatrixCreate" class="btn btn-outline-success">
+            <i class="bi bi-diagram-3"></i> RACI Matrisi Oluştur
+        </a>
+        <a asp-action="RaciOverview" class="btn btn-outline-info">
+            <i class="bi bi-people"></i> RACI Görevlerim
+        </a>
+        <a asp-action="RaciSummary" class="btn btn-outline-dark">
+            <i class="bi bi-bar-chart-steps"></i> RACI Global Özeti
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-secondary text-center">
+            <i class="bi bi-exclamation-circle"></i>
+            Size "görünür olarak" atanmış hiçbir görev bulunmamaktadır.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 rounded-4">
+                        <div class="card-body pb-2">
+                            <h5 class="card-title text-primary fw-bold">
+                                <i class="bi bi-kanban"></i> @item.Title
+                            </h5>
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-calendar-event"></i>
+                                Oluşturulma: @item.CreatedAt.ToString("dd MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"))
+                                <br />
+                                @if (item.UpdatedAt.HasValue)
+                                {
+                                    <span>
+                                        <i class="bi bi-pencil-square"></i>
+                                        Güncellendi: @item.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"))
+                                        <br />
+                                    </span>
+                                }
+                                <i class="bi bi-person-badge"></i>
+                                Oluşturan: <strong>@item.CreatedBy</strong>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.Notes))
+                            {
+                                <div class="mb-2 text-dark small" style="white-space: pre-wrap;">
+                                    <i class="bi bi-file-earmark-text"></i> @item.Notes
+                                </div>
+                            }
+
+                            <div class="progress mb-2" style="height: 18px;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: @item.Progress%" aria-valuenow="@item.Progress" aria-valuemin="0" aria-valuemax="100">
+                                    @item.Progress%
+                                </div>
+                            </div>
+
+                            <div class="mt-2 small">
+                                @if (!string.IsNullOrWhiteSpace(item.RoleR))
+                                {
+                                    <span class="badge bg-primary me-1">R: @item.RoleR</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.RoleA))
+                                {
+                                    <span class="badge bg-warning text-dark me-1">A: @item.RoleA</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.RoleC))
+                                {
+                                    <span class="badge bg-info text-dark me-1">C: @item.RoleC</span>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(item.RoleI))
+                                {
+                                    <span class="badge bg-secondary me-1">I: @item.RoleI</span>
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(item.VisibleToRoles))
+                            {
+                                <div class="text-muted small mt-2">
+                                    <i class="bi bi-eye"></i>
+                                    <span>Görünür Roller:</span> <span class="fw-semibold">@item.VisibleToRoles</span>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer text-center bg-light border-top-0 rounded-bottom-4">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="bi bi-eye"></i> Detay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

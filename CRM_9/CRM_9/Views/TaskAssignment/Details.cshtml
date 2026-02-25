@@ -1,0 +1,108 @@
+﻿@model TaskAssignment
+
+@{
+    ViewData["Title"] = "Görev Detayları";
+}
+
+<h2 class="mb-4 text-warning">
+    <i class="bi bi-card-checklist"></i> Görev Detayları
+</h2>
+
+<div class="bg-gradient rounded border border-secondary p-4 shadow-sm" style="background-color: #202225;">
+    <h5 class="text-info mb-3 border-bottom pb-2">
+        <i class="bi bi-info-circle-fill"></i> Görev Bilgisi
+    </h5>
+    <dl class="row small text-light">
+        <dt class="col-sm-4">İçerik</dt>
+        <dd class="col-sm-8">@Model.TaskContent</dd>
+
+        <dt class="col-sm-4">Durum</dt>
+        <dd class="col-sm-8">@Model.TaskStatus</dd>
+
+        <dt class="col-sm-4">Öncelik</dt>
+        <dd class="col-sm-8">@Model.TaskPriority</dd>
+
+        <dt class="col-sm-4">Atayan</dt>
+        <dd class="col-sm-8">@Model.AssignedBy</dd>
+
+        <dt class="col-sm-4">Atanan</dt>
+        <dd class="col-sm-8">@Model.AssignedTo</dd>
+
+        <dt class="col-sm-4">Atanma Tarihi</dt>
+        <dd class="col-sm-8">@Model.AssignedDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+        <dt class="col-sm-4">Teslim Tarihi</dt>
+        <dd class="col-sm-8">@Model.TaskDueDate.ToString("dd.MM.yyyy HH:mm")</dd>
+
+        <dt class="col-sm-4">Tamamlanma Tarihi</dt>
+        <dd class="col-sm-8">@Model.CompletedDate?.ToString("dd.MM.yyyy HH:mm") ?? "<i class='text-muted'>Henüz tamamlanmadı</i>"</dd>
+
+        <dt class="col-sm-4">Tip</dt>
+        <dd class="col-sm-8">@Model.TaskType</dd>
+
+        <dt class="col-sm-4">Kategori</dt>
+        <dd class="col-sm-8">@Model.TaskCategory</dd>
+
+        <dt class="col-sm-4">Alt Kategori</dt>
+        <dd class="col-sm-8">@Model.TaskSubCategory</dd>
+
+        <dt class="col-sm-4">Yer</dt>
+        <dd class="col-sm-8">@Model.TaskLocation</dd>
+
+        <dt class="col-sm-4">Notlar</dt>
+        <dd class="col-sm-8">@Model.TaskNotes</dd>
+
+        <dt class="col-sm-4">Ek Dosyalar</dt>
+        <dd class="col-sm-8">@Model.TaskAttachments</dd>
+
+        <dt class="col-sm-4">Yorumlar</dt>
+        <dd class="col-sm-8">@Model.TaskComments</dd>
+
+        <dt class="col-sm-4">Takip Gerekli mi?</dt>
+        <dd class="col-sm-8">@((Model.RequiresFollowUp) ? "Evet" : "Hayır")</dd>
+    </dl>
+
+    @if (Model.RequiresFollowUp)
+    {
+        <h5 class="text-info mt-4 mb-3 border-bottom pb-2">
+            <i class="bi bi-clock-history"></i> Takip Bilgisi
+        </h5>
+        <dl class="row small text-light">
+            <dt class="col-sm-4">Takip Tarihi</dt>
+            <dd class="col-sm-8">@Model.FollowUpDate?.ToString("dd.MM.yyyy")</dd>
+
+            <dt class="col-sm-4">Takip Saati</dt>
+            <dd class="col-sm-8">@Model.FollowUpTime?.ToString(@"hh\:mm")</dd>
+
+            <dt class="col-sm-4">Takip Durumu</dt>
+            <dd class="col-sm-8">@Model.FollowUpStatus</dd>
+
+            <dt class="col-sm-4">Takip Notları</dt>
+            <dd class="col-sm-8">@Model.FollowUpNotes</dd>
+
+            <dt class="col-sm-4">Takip Ekleri</dt>
+            <dd class="col-sm-8">@Model.FollowUpAttachments</dd>
+
+            <dt class="col-sm-4">Takip Yorumları</dt>
+            <dd class="col-sm-8">@Model.FollowUpComments</dd>
+
+            <dt class="col-sm-4">Takip Kategorisi</dt>
+            <dd class="col-sm-8">@Model.FollowUpCategory</dd>
+
+            <dt class="col-sm-4">Takip Alt Kategori</dt>
+            <dd class="col-sm-8">@Model.FollowUpSubCategory</dd>
+
+            <dt class="col-sm-4">Takip Lokasyonu</dt>
+            <dd class="col-sm-8">@Model.FollowUpLocation</dd>
+
+            <dt class="col-sm-4">Takibi Yapacak Kişi</dt>
+            <dd class="col-sm-8">@Model.FollowUpAssignedTo</dd>
+        </dl>
+    }
+
+    <div class="text-end mt-4">
+        <a asp-action="Index" class="btn btn-outline-light">
+            <i class="bi bi-arrow-left"></i> Geri Dön
+        </a>
+    </div>
+</div>

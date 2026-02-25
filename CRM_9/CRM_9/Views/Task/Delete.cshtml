@@ -1,0 +1,96 @@
+﻿@model TaskItem
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Görevi Sil";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center text-danger mb-4">
+        <i class="bi bi-trash3-fill"></i> Görevi Sil
+    </h2>
+
+    <div class="alert alert-warning text-center">
+        <strong>Bu görevi silmek istediğinizden emin misiniz?</strong><br />
+        Silinen görev geri alınamaz!
+    </div>
+
+    <div class="card shadow border border-danger">
+        <div class="card-body">
+            <h4 class="card-title text-danger">
+                <i class="bi bi-clipboard-x"></i> @Model.Title
+            </h4>
+
+            <p class="text-muted small mb-2">
+                <i class="bi bi-calendar-event"></i>
+                Oluşturulma: @Model.CreatedAt.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <text>
+                        <br />
+                        <i class="bi bi-pencil-square"></i>
+                        Güncellendi: @Model.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                    </text>
+                }
+
+                @if (Model.CompletedAt.HasValue)
+                {
+                    <text>
+                        <br />
+                        <i class="bi bi-check-circle"></i>
+                        Tamamlanma: @Model.CompletedAt.Value.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                    </text>
+                }
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Priority))
+            {
+                <span class="badge bg-warning text-dark me-2">🔺 Öncelik: @Model.Priority</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AssignedTo))
+            {
+                <span class="badge bg-success me-2">👤 Atananlar: @Model.AssignedTo</span>
+            }
+
+            @if (Model.DueDate.HasValue)
+            {
+                <span class="badge bg-secondary me-2">🕒 Son Tarih: @Model.DueDate.Value.ToString("dd.MM.yyyy HH:mm")</span>
+            }
+
+            @if (Model.IncludeRACI && !string.IsNullOrWhiteSpace(Model.RACI))
+            {
+                <div class="mt-3">
+                    <strong>RACI Bilgisi:</strong>
+                    <div class="border p-2 bg-light rounded mt-1">
+                        @Model.RACI
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <hr />
+                <h6 class="fw-bold">Açıklama</h6>
+                <p class="text-dark" style="white-space: pre-wrap;">@Model.Description</p>
+            }
+        </div>
+
+        <div class="card-footer bg-light text-center border-top">
+            <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-danger me-2">
+                    <i class="bi bi-trash-fill"></i> Evet, Sil
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Vazgeç
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

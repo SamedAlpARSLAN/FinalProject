@@ -1,0 +1,154 @@
+﻿@model CalendarViewModel
+@{
+    ViewData["Title"] = "Takvim";
+    string selectedMode = Model.ViewMode ?? "Month";
+    var today = DateTime.Today;
+    var selected = Model.CurrentDate;
+    var prevDate = selectedMode == "Month" ? selected.AddMonths(-1) : selectedMode == "Week" ? selected.AddDays(-7) : selected.AddDays(-1);
+    var nextDate = selectedMode == "Month" ? selected.AddMonths(1) : selectedMode == "Week" ? selected.AddDays(7) : selected.AddDays(1);
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">
+        <i class="bi bi-calendar-range"></i> Takvim Görünümü -
+        <strong>
+            @(selectedMode == "Day"
+                ? selected.ToString("dd MMMM yyyy - dddd", new System.Globalization.CultureInfo("tr-TR"))
+                : selected.ToString("MMMM yyyy", new System.Globalization.CultureInfo("tr-TR")))
+        </strong>
+    </h2>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a asp-action="Index" asp-route-selectedDate="@prevDate.ToString("yyyy-MM-dd")" asp-route-viewMode="@selectedMode"
+           class="btn btn-primary fw-bold px-4">
+            ◀ Geri
+        </a>
+
+        <div class="btn-group" role="group">
+            <a asp-action="Index" asp-route-selectedDate="@selected.ToString("yyyy-MM-dd")" asp-route-viewMode="Month"
+               class="btn btn-outline-primary @(selectedMode == "Month" ? "active" : "")">
+                📅 Aylık
+            </a>
+            <a asp-action="Index" asp-route-selectedDate="@selected.ToString("yyyy-MM-dd")" asp-route-viewMode="Week"
+               class="btn btn-outline-primary @(selectedMode == "Week" ? "active" : "")">
+                📆 Haftalık
+            </a>
+            <a asp-action="Index" asp-route-selectedDate="@selected.ToString("yyyy-MM-dd")" asp-route-viewMode="Day"
+               class="btn btn-outline-primary @(selectedMode == "Day" ? "active" : "")">
+                🕒 Günlük
+            </a>
+        </div>
+
+        <a asp-action="Index" asp-route-selectedDate="@nextDate.ToString("yyyy-MM-dd")" asp-route-viewMode="@selectedMode"
+           class="btn btn-primary fw-bold px-4">
+            İleri ▶
+        </a>
+    </div>
+
+    @if (selectedMode == "Month" || selectedMode == "Week")
+    {
+        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+            @foreach (var day in Model.Days)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header text-center fw-bold bg-light text-dark small">
+                            @day.Display
+                        </div>
+                        <div class="card-body p-2 overflow-auto">
+                            @if (day.Tasks.Any())
+                            {
+                                <ul class="list-group list-group-flush small">
+                                    @foreach (var task in day.Tasks)
+                                    {
+                                        <li class="list-group-item px-1 py-2 d-flex justify-content-between align-items-center">
+                                            <span class="badge rounded-pill text-white"
+                                                  style="background-color:@Html.Raw(task.ColorTag ?? "#6c757d")">
+                                                @task.Title
+                                            </span>
+                                            <div class="btn-group btn-group-sm ms-2">
+                                                <a class="btn btn-outline-secondary" asp-action="EditTask" asp-route-id="@task.Id">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form asp-action="DeleteTask" asp-route-id="@task.Id" method="post"
+                                                      onsubmit="return confirm('Bu görevi silmek istiyor musunuz?')">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-outline-danger">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <div class="text-muted text-center small">Görev yok</div>
+                            }
+                        </div>
+                        <div class="card-footer text-center">
+                            <a asp-action="AddTask" asp-route-date="@day.Date.ToString("yyyy-MM-dd")" class="btn btn-sm btn-success">
+                                <i class="bi bi-plus-circle"></i> Görev Ekle
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else if (selectedMode == "Day")
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title text-center mb-3">
+                    <i class="bi bi-clock"></i> @selected.ToString("dd MMMM yyyy - dddd", new System.Globalization.CultureInfo("tr-TR"))
+                </h4>
+                <hr />
+                <div class="list-group">
+                    @foreach (var hour in Model.Hours)
+                    {
+                        <div class="list-group-item">
+                            <strong>@hour.Time.ToString("HH:mm")</strong>
+                            @if (hour.Tasks.Any())
+                            {
+                                <ul class="list-inline mb-0 mt-1">
+                                    @foreach (var task in hour.Tasks)
+                                    {
+                                        <li class="list-inline-item me-2">
+                                            <span class="badge rounded-pill text-white"
+                                                  style="background-color:@Html.Raw(task.ColorTag ?? "#6c757d")">
+                                                @task.Title
+                                            </span>
+                                            @if (task.ReminderTime != null)
+                                            {
+                                                <small class="text-muted d-block mt-1" style="font-size: 11px;">
+                                                    🔔 Hatırlatma: @(((DateTime)task.ReminderTime).ToString("HH:mm dd.MM.yyyy"))
+                                                </small>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Görev yok</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success text-center mt-4">
+        @TempData["Success"]
+    </div>
+}
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

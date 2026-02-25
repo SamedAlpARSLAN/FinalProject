@@ -1,0 +1,84 @@
+﻿@model Note
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Not Detayı";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center text-info mb-4">
+        <i class="bi bi-eye"></i> Not Detayları
+    </h2>
+
+    <div class="card shadow border border-light">
+        <div class="card-body">
+            <h4 class="card-title text-primary mb-3">
+                <i class="bi bi-file-earmark-text"></i> @Model.Title
+            </h4>
+
+            <p class="text-muted small mb-2">
+                <i class="bi bi-calendar-event"></i>
+                Oluşturulma: @Model.CreatedAt.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <br />
+                    <span>
+                        <i class="bi bi-pencil-square"></i>
+                        Güncellendi: @Model.UpdatedAt.Value.ToString("dd.MM.yyyy HH:mm", new CultureInfo("tr-TR"))
+                    </span>
+                }
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Category))
+            {
+                <span class="badge bg-info text-dark me-2">📁 @Model.Category</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.Tags))
+            {
+                foreach (var tag in Model.Tags.Split(",", StringSplitOptions.RemoveEmptyEntries))
+                {
+                    <span class="badge bg-secondary me-1">🏷️ @tag.Trim()</span>
+                }
+            }
+
+            <hr />
+
+            <div class="mb-4">
+                <h6 class="fw-bold">İçerik</h6>
+                <p class="text-dark" style="white-space: pre-wrap;">@Model.Content</p>
+            </div>
+
+            <div class="mb-3">
+                <h6 class="fw-bold">Sesli Not</h6>
+                @if (!string.IsNullOrEmpty(Model.VoiceNotePath))
+                {
+                    <audio controls class="w-100">
+                        <source src="@Url.Content(Model.VoiceNotePath)" type="audio/mpeg" />
+                        Tarayıcınız bu ses biçimini desteklemiyor.
+                    </audio>
+                }
+                else
+                {
+                    <p class="text-muted">Sesli not eklenmemiş.</p>
+                }
+            </div>
+        </div>
+
+        <div class="card-footer text-center bg-light border-top">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning me-2">
+                <i class="bi bi-pencil"></i> Düzenle
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger me-2">
+                <i class="bi bi-trash"></i> Sil
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-circle"></i> Geri Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

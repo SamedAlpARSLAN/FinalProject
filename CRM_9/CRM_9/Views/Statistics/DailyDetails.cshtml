@@ -1,0 +1,68 @@
+﻿@model List<CalendarTask>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Günlük Görevler";
+    var dateLabel = ViewBag.DateLabel ?? "Seçilen Gün";
+}
+
+<div class="container my-5">
+    <h2 class="text-center mb-4 text-primary">
+        <i class="bi bi-calendar-day"></i> @dateLabel için Görevler
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center">
+            <i class="bi bi-info-circle"></i> Bu tarihte görev bulunmamaktadır.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-hover shadow-sm border">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Saat</th>
+                        <th>Başlık</th>
+                        <th>Açıklama</th>
+                        <th>Atanan Kişi</th>
+                        <th>Durum</th>
+                        <th>Konum</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model)
+                    {
+                        <tr>
+                            <td class="text-center">@task.TaskDate.ToString("HH:mm")</td>
+                            <td>@task.Title</td>
+                            <td>@(task.Description ?? "-")</td>
+                            <td>@(task.AssignedTo ?? "-")</td>
+                            <td class="text-center">
+                                @if (task.IsCompleted)
+                                {
+                                    <span class="badge bg-success">Tamamlandı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">Bekliyor</span>
+                                }
+                            </td>
+                            <td>@(task.Location ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <a href="/Statistics/Index" class="btn btn-outline-secondary me-2">
+            <i class="bi bi-arrow-left-circle"></i> İstatistik Sayfasına Dön
+        </a>
+        <a href="/" class="btn btn-outline-dark">
+            <i class="bi bi-house"></i> Ana Sayfa
+        </a>
+    </div>
+</div>

@@ -1,0 +1,84 @@
+﻿@model CalendarTask
+@{
+    ViewData["Title"] = "Görev Düzenle";
+    var selectedDate = Model?.TaskDate ?? DateTime.Today;
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">
+        <i class="bi bi-pencil-square"></i> @selectedDate.ToString("dd MMMM yyyy", new System.Globalization.CultureInfo("tr-TR")) - Görev Düzenle
+    </h2>
+
+    <form asp-action="EditTask" method="post" class="bg-light p-4 rounded shadow-sm border">
+        @Html.AntiForgeryToken()
+        <input asp-for="Id" type="hidden" />
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Başlık</label>
+            <input asp-for="Title" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label">Açıklama</label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="TaskDate" class="form-label">Tarih & Saat</label>
+            <input asp-for="TaskDate" type="datetime-local" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Location" class="form-label">Konum</label>
+            <input asp-for="Location" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AssignedTo" class="form-label">Sorumlu</label>
+            <input asp-for="AssignedTo" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ReminderTime" class="form-label">Hatırlatma Zamanı</label>
+            <input asp-for="ReminderTime" type="datetime-local" class="form-control" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsRecurring" class="form-check-input" />
+            <label asp-for="IsRecurring" class="form-check-label">Tekrarlayan görev</label>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RecurrencePattern" class="form-label">Tekrar Sıklığı</label>
+            <select asp-for="RecurrencePattern" class="form-select">
+                <option value="">Yok</option>
+                <option value="Daily">Günlük</option>
+                <option value="Weekly">Haftalık</option>
+                <option value="Monthly">Aylık</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ColorTag" class="form-label">Renk Etiketi</label>
+            <input asp-for="ColorTag" type="color" class="form-control form-control-color" />
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsCompleted" class="form-check-input" />
+            <label asp-for="IsCompleted" class="form-check-label">Tamamlandı</label>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="bi bi-save"></i> Güncelle
+            </button>
+            <a asp-action="Index" asp-route-selectedDate="@selectedDate.ToString("yyyy-MM-dd")" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-arrow-left-circle"></i> Geri Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

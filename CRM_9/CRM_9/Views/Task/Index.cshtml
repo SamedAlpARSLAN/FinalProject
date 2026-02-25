@@ -1,0 +1,103 @@
+﻿@model List<TaskItem>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Görev Listesi";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary"><i class="bi bi-list-check"></i> Görevler</h2>
+        <a asp-action="Create" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Yeni Görev
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center">
+            Henüz görev bulunmuyor. <a asp-action="Create">İlk görevi ekle!</a>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var task in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border border-light">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">
+                                <i class="bi bi-clipboard-check"></i> @task.Title
+                            </h5>
+
+                            <p class="text-muted small mb-1">
+                                <i class="bi bi-calendar-event"></i>
+                                Oluşturulma: @task.CreatedAt.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+
+                                @if (task.UpdatedAt.HasValue)
+                                {
+                                    <text>
+                                        <br />
+                                        <i class="bi bi-pencil"></i>
+                                        Güncellendi: @task.UpdatedAt.Value.ToString("dd MMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                                    </text>
+                                }
+
+                                @if (task.CompletedAt.HasValue)
+                                {
+                                    <text>
+                                        <br />
+                                        <i class="bi bi-check-circle"></i>
+                                        Tamamlandı: @task.CompletedAt.Value.ToString("dd MMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                                    </text>
+                                }
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(task.Priority))
+                            {
+                                <span class="badge bg-warning text-dark me-2">🔺 Öncelik: @task.Priority</span>
+                            }
+
+                            @if (!string.IsNullOrWhiteSpace(task.AssignedTo))
+                            {
+                                <span class="badge bg-success text-white me-2">👥 Atanan: @task.AssignedTo</span>
+                            }
+
+                            @if (task.IncludeRACI && !string.IsNullOrWhiteSpace(task.RACI))
+                            {
+                                <div class="mt-2">
+                                    <small class="text-muted"><i class="bi bi-diagram-3"></i> RACI tanımlı</small>
+                                </div>
+                            }
+
+                            @if (task.DueDate.HasValue)
+                            {
+                                <span class="badge bg-secondary me-2">📅 Son Tarih: @task.DueDate.Value.ToString("dd.MM.yyyy")</span>
+                            }
+
+                            <p class="mt-3 text-dark" style="max-height: 5rem; overflow: hidden; text-overflow: ellipsis;">
+                                @(task.Description?.Length > 150 ? task.Description.Substring(0, 150) + "..." : task.Description)
+                            </p>
+                        </div>
+                        <div class="card-footer d-flex justify-content-between bg-light border-top">
+                            <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Düzenle
+                            </a>
+                            <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-eye"></i> Detay
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@task.Id" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i> Sil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CRM_9", "CRM_9\CRM_9.csproj", "{060507DE-E28A-4DB2-9A3A-4CC15E4F6199}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CRM.DataAccess", "CRM.DataAccess\CRM.DataAccess.csproj", "{7F8E8D41-02D7-458D-8FFF-EA8E8CB41751}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CRM.Models", "CRM.Models\CRM.Models.csproj", "{08E82CCD-0DF0-412C-862F-FE6C04075AFE}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CRM.Utility", "CRM.Utility\CRM.Utility.csproj", "{094B8CF7-0889-4122-A9FA-90E25E10EE53}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{060507DE-E28A-4DB2-9A3A-4CC15E4F6199}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{060507DE-E28A-4DB2-9A3A-4CC15E4F6199}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{060507DE-E28A-4DB2-9A3A-4CC15E4F6199}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{060507DE-E28A-4DB2-9A3A-4CC15E4F6199}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F8E8D41-02D7-458D-8FFF-EA8E8CB41751}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F8E8D41-02D7-458D-8FFF-EA8E8CB41751}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F8E8D41-02D7-458D-8FFF-EA8E8CB41751}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F8E8D41-02D7-458D-8FFF-EA8E8CB41751}.Release|Any CPU.Build.0 = Release|Any CPU
+		{08E82CCD-0DF0-412C-862F-FE6C04075AFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{08E82CCD-0DF0-412C-862F-FE6C04075AFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{08E82CCD-0DF0-412C-862F-FE6C04075AFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{08E82CCD-0DF0-412C-862F-FE6C04075AFE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{094B8CF7-0889-4122-A9FA-90E25E10EE53}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{094B8CF7-0889-4122-A9FA-90E25E10EE53}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{094B8CF7-0889-4122-A9FA-90E25E10EE53}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{094B8CF7-0889-4122-A9FA-90E25E10EE53}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

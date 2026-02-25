@@ -1,0 +1,127 @@
+﻿@model Note
+
+@{
+    ViewData["Title"] = "Yeni Not Oluştur";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center text-primary mb-4">
+        <i class="bi bi-file-earmark-plus"></i> Yeni Not Oluştur
+    </h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data" onsubmit="return ensureEncodingComplete();" class="shadow p-4 bg-white rounded border">
+        <input type="hidden" asp-for="RecordedAudioBase64" id="RecordedAudioBase64" />
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label fw-bold">Başlık</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Content" class="form-label fw-bold">İçerik</label>
+            <textarea asp-for="Content" rows="5" class="form-control"></textarea>
+            <span asp-validation-for="Content" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Category" class="form-label fw-bold">Kategori</label>
+                <input asp-for="Category" class="form-control" />
+                <span asp-validation-for="Category" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Tags" class="form-label fw-bold">Etiketler</label>
+                <input asp-for="Tags" class="form-control" />
+                <span asp-validation-for="Tags" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Sesli Not Yükle (.mp3 / .wav)</label>
+            <input asp-for="VoiceNotePathFile" type="file" accept=".mp3,.wav" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Veya Canlı Ses Kaydı</label>
+            <div class="d-flex gap-2 mb-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" id="startRec">Kaydı Başlat</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" id="stopRec" disabled>Kaydı Durdur</button>
+            </div>
+            <audio id="audioPreview" class="w-100 mb-2" controls style="display: none;"></audio>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-success px-4">Kaydet</button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">Geri Dön</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        let mediaRecorder;
+        let recordedChunks = [];
+        let isEncodingComplete = true;
+
+        const startBtn = document.getElementById("startRec");
+        const stopBtn = document.getElementById("stopRec");
+        const audioPreview = document.getElementById("audioPreview");
+        const hiddenInput = document.getElementById("RecordedAudioBase64");
+
+        function ensureEncodingComplete() {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                alert("Lütfen önce kaydı durdurun.");
+                return false;
+            }
+            if (!isEncodingComplete) {
+                alert("Ses kaydı işleniyor. Lütfen kaydetmeden önce bekleyin.");
+                return false;
+            }
+            return true;
+        }
+
+        startBtn.onclick = async () => {
+            recordedChunks = [];
+            isEncodingComplete = false;
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+
+                mediaRecorder.ondataavailable = e => {
+                    if (e.data.size > 0) recordedChunks.push(e.data);
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: "audio/wav" });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        hiddenInput.value = reader.result;
+                        audioPreview.src = URL.createObjectURL(blob);
+                        audioPreview.style.display = "block";
+                        isEncodingComplete = true;
+                    };
+                    reader.readAsDataURL(blob);
+                };
+
+                mediaRecorder.start();
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            } catch (err) {
+                alert("Mikrofon erişimi reddedildi veya desteklenmiyor.");
+            }
+        };
+
+        stopBtn.onclick = () => {
+            if (mediaRecorder && mediaRecorder.state !== "inactive") {
+                mediaRecorder.stop();
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+            }
+        };
+    </script>
+}

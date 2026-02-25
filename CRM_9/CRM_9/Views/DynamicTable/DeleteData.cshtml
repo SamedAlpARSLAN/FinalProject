@@ -1,0 +1,38 @@
+﻿@model DynamicTableData
+
+@{
+    ViewData["Title"] = "Veriyi Sil";
+    var table = ViewBag.Table as DynamicTableDefinition;
+    var dataDict = Newtonsoft.Json.JsonConvert.DeserializeObject<Dictionary<string, string>>(Model.JsonData);
+}
+
+<h2 class="text-danger mb-4"><i class="bi bi-exclamation-triangle-fill"></i> Veri Silme Onayı</h2>
+
+<div class="alert alert-warning shadow-sm p-4 border border-danger">
+    <p class="fs-5">
+        Bu veriyi <strong>@table.Name</strong> tablosundan silmek üzeresiniz.<br />
+        <span class="text-muted">Bu işlem geri alınamaz. Emin misiniz?</span>
+    </p>
+
+    <hr />
+
+    <dl class="row">
+        @foreach (var kvp in dataDict)
+        {
+            <dt class="col-sm-4">@kvp.Key</dt>
+            <dd class="col-sm-8">@kvp.Value</dd>
+        }
+    </dl>
+
+    <form asp-action="DeleteData" method="post" class="mt-4">
+        <input type="hidden" asp-for="Id" />
+        <div class="d-flex justify-content-between">
+            <a asp-action="ViewData" asp-route-id="@table.Id" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Vazgeç
+            </a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash3-fill"></i> Sil
+            </button>
+        </div>
+    </form>
+</div>

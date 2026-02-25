@@ -1,0 +1,93 @@
+﻿@model DynamicBoardItem
+
+@{
+    ViewData["Title"] = "Yeni Görev Oluştur";
+    var progress = Model?.Progress ?? 0;
+}
+
+<div class="container mt-5">
+    <h2 class="text-success mb-4">
+        <i class="bi bi-plus-circle"></i> Yeni Görev Oluştur
+    </h2>
+
+    <form asp-action="Create" method="post" class="shadow p-4 bg-white rounded border" autocomplete="off">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label fw-bold">Başlık</label>
+            <input asp-for="Title" class="form-control" maxlength="200" required />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="StartDate" class="form-label fw-bold">Başlangıç Tarihi</label>
+                <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="EndDate" class="form-label fw-bold">Bitiş Tarihi</label>
+                <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3 mb-3">
+                <label asp-for="RoleR" class="form-label fw-bold">Responsible (R)</label>
+                <input asp-for="RoleR" class="form-control" maxlength="100" />
+                <span asp-validation-for="RoleR" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="RoleA" class="form-label fw-bold">Accountable (A)</label>
+                <input asp-for="RoleA" class="form-control" maxlength="100" />
+                <span asp-validation-for="RoleA" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="RoleC" class="form-label fw-bold">Consulted (C)</label>
+                <input asp-for="RoleC" class="form-control" maxlength="100" />
+                <span asp-validation-for="RoleC" class="text-danger"></span>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label asp-for="RoleI" class="form-label fw-bold">Informed (I)</label>
+                <input asp-for="RoleI" class="form-control" maxlength="100" />
+                <span asp-validation-for="RoleI" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="RaciDescription" class="form-label fw-bold">RACI Rol Açıklamaları</label>
+            <textarea asp-for="RaciDescription" class="form-control" rows="3" maxlength="500"
+                      placeholder="Bu görev için rollerin kısa açıklamaları (ör: R kişi görev yürütücüsü, A nihai karar verici)..."></textarea>
+            <span asp-validation-for="RaciDescription" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label fw-bold">Notlar</label>
+            <textarea asp-for="Notes" class="form-control" rows="3" maxlength="1000"></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Progress" class="form-label fw-bold">
+                Tamamlama Yüzdesi: <span id="progressLabel">@progress%</span>
+            </label>
+            <input asp-for="Progress" type="range" class="form-range" min="0" max="100"
+                   oninput="document.getElementById('progressLabel').innerText = this.value + '%'" />
+            <span asp-validation-for="Progress" class="text-danger"></span>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-success px-4">
+                <i class="bi bi-save2"></i> Kaydet
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-arrow-left-circle"></i> Geri Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

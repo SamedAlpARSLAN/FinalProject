@@ -1,0 +1,173 @@
+﻿@model RaciSummaryViewModel
+@{
+    ViewData["Title"] = "RACI Global Özeti";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container my-5">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-bar-chart-steps"></i> RACI Global Özeti
+    </h2>
+
+    <!-- CHART: Kullanıcıya Göre RACI Rol Dağılımı -->
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+        <div class="card-header bg-gradient rounded-top-4 text-white" style="background:linear-gradient(90deg,#2877b7 0%,#00c9a7 100%);">
+            <h5 class="mb-0"><i class="bi bi-people-fill me-2"></i> Kullanıcı Bazında RACI Dağılımı</h5>
+        </div>
+        <div class="card-body">
+            <canvas id="raciChart" height="90"></canvas>
+        </div>
+    </div>
+
+    <!-- TABLO: Tüm Kullanıcıların RACI Özeti -->
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+        <div class="card-header bg-gradient rounded-top-4" style="background:linear-gradient(90deg,#436e99 0%,#b7eaff 100%);">
+            <h5 class="mb-0"><i class="bi bi-table me-2"></i> Kullanıcı RACI Tablosu</h5>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Kullanıcı</th>
+                        <th class="text-primary">Responsible (R)</th>
+                        <th class="text-warning">Accountable (A)</th>
+                        <th class="text-info">Consulted (C)</th>
+                        <th class="text-secondary">Informed (I)</th>
+                        <th>Toplam</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.UserSummaries.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Henüz atanmış kullanıcı yok.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var user in Model.UserSummaries)
+                        {
+                            <tr>
+                                <td><strong>@user.UserName</strong></td>
+                                <td class="text-primary fw-bold">@user.ResponsibleCount</td>
+                                <td class="text-warning fw-bold">@user.AccountableCount</td>
+                                <td class="text-info fw-bold">@user.ConsultedCount</td>
+                                <td class="text-secondary fw-bold">@user.InformedCount</td>
+                                <td class="fw-bold">@(@user.ResponsibleCount + @user.AccountableCount + @user.ConsultedCount + @user.InformedCount)</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ALT TABLO: Tüm Görevlerin RACI Matrisi (isteğe bağlı) -->
+    <div class="card shadow-lg border-0 rounded-4 mb-5">
+        <div class="card-header bg-gradient rounded-top-4" style="background:linear-gradient(90deg,#252b42 0%,#5a7db0 100%);">
+            <h5 class="mb-0 text-white"><i class="bi bi-kanban me-2"></i> Tüm Görevlerde RACI Matrisi</h5>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Görev ID</th>
+                        <th>Başlık</th>
+                        <th>R</th>
+                        <th>A</th>
+                        <th>C</th>
+                        <th>I</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.TaskSummaries.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">Henüz kayıtlı görev yok.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var task in Model.TaskSummaries)
+                        {
+                            <tr>
+                                <td>@task.TaskId</td>
+                                <td>@task.TaskTitle</td>
+                                <td><span class="badge bg-primary">@task.RoleR</span></td>
+                                <td><span class="badge bg-warning text-dark">@task.RoleA</span></td>
+                                <td><span class="badge bg-info text-dark">@task.RoleC</span></td>
+                                <td><span class="badge bg-secondary">@task.RoleI</span></td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Chart.js CDN (modern, hızlı yüklenir) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Chart için veri
+        const userNames = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserSummaries.Select(x => x.UserName)));
+        const responsible = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserSummaries.Select(x => x.ResponsibleCount)));
+        const accountable = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserSummaries.Select(x => x.AccountableCount)));
+        const consulted = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserSummaries.Select(x => x.ConsultedCount)));
+        const informed = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Model.UserSummaries.Select(x => x.InformedCount)));
+
+        const ctx = document.getElementById('raciChart').getContext('2d');
+        const raciChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: userNames,
+                datasets: [
+                    {
+                        label: 'Responsible (R)',
+                        data: responsible,
+                        backgroundColor: 'rgba(40, 119, 183, 0.8)'
+                    },
+                    {
+                        label: 'Accountable (A)',
+                        data: accountable,
+                        backgroundColor: 'rgba(255, 193, 7, 0.8)'
+                    },
+                    {
+                        label: 'Consulted (C)',
+                        data: consulted,
+                        backgroundColor: 'rgba(23, 162, 184, 0.8)'
+                    },
+                    {
+                        label: 'Informed (I)',
+                        data: informed,
+                        backgroundColor: 'rgba(108, 117, 125, 0.8)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'top' },
+                    title: {
+                        display: false
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    x: {
+                        title: { display: false }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Görev Sayısı' },
+                        ticks: { stepSize: 1 }
+                    }
+                }
+            }
+        });
+    </script>
+}

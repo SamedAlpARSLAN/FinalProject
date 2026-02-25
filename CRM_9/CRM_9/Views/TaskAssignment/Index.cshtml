@@ -1,0 +1,76 @@
+﻿@model IEnumerable<TaskAssignment>
+
+@{
+    ViewData["Title"] = "Görev Listesi";
+}
+
+<h2 class="mb-4 fw-bold">📋 Görev Listesi</h2>
+
+<a asp-action="Create" class="btn btn-success mb-4">
+    <i class="bi bi-plus-circle"></i> Yeni Görev Ekle
+</a>
+
+<table class="table table-hover align-middle shadow-sm border rounded">
+    <thead class="table-dark text-center">
+        <tr>
+            <th>📌 İçerik</th>
+            <th>📊 Durum</th>
+            <th>⚡ Öncelik</th>
+            <th>👤 Atayan</th>
+            <th>👥 Atanan</th>
+            <th>📅 Son Tarih</th>
+            <th>🔁 Takip</th>
+            <th>⚙️ İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="text-center">
+                <td class="text-start">@item.TaskContent</td>
+                <td>
+                    <span class="badge
+                        @(item.TaskStatus == "Bekliyor" ? "bg-secondary" :
+                          item.TaskStatus == "Devam Ediyor" ? "bg-warning text-dark" :
+                          item.TaskStatus == "Tamamlandı" ? "bg-success" :
+                          "bg-danger")">
+                        @item.TaskStatus
+                    </span>
+                </td>
+                <td>
+                    <span class="badge
+                        @(item.TaskPriority == "Yüksek" ? "bg-danger" :
+                          item.TaskPriority == "Orta" ? "bg-warning text-dark" :
+                          item.TaskPriority == "Düşük" ? "bg-info text-dark" : "bg-secondary")">
+                        @item.TaskPriority
+                    </span>
+                </td>
+                <td>@item.AssignedBy</td>
+                <td>@item.AssignedTo</td>
+                <td>
+                    <span class="badge bg-light text-dark border">
+                        @item.TaskDueDate.ToString("dd MMM yyyy")
+                    </span>
+                </td>
+                <td>
+                    <span class="badge @(item.RequiresFollowUp ? "bg-success" : "bg-secondary")">
+                        @(item.RequiresFollowUp ? "Evet" : "Hayır")
+                    </span>
+                </td>
+                <td>
+                    <div class="btn-group" role="group">
+                        <a asp-action="Details" asp-route-id="@item.TaskAssignmentId" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@item.TaskAssignmentId" class="btn btn-outline-warning btn-sm">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.TaskAssignmentId" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

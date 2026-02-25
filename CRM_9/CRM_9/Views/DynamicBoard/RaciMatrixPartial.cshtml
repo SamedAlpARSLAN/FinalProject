@@ -1,0 +1,35 @@
+﻿@model DynamicBoardItem
+
+@if (Model != null)
+{
+    <table class="table table-bordered mb-0">
+        <thead>
+            <tr>
+                <th>Rol</th>
+                <th>Kullanıcı(lar)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><span class="badge bg-primary">Responsible (R)</span></td>
+                <td>@Model.RoleR</td>
+            </tr>
+            <tr>
+                <td><span class="badge bg-warning text-dark">Accountable (A)</span></td>
+                <td>@Model.RoleA</td>
+            </tr>
+            <tr>
+                <td><span class="badge bg-info text-dark">Consulted (C)</span></td>
+                <td>@Model.RoleC</td>
+            </tr>
+            <tr>
+                <td><span class="badge bg-secondary">Informed (I)</span></td>
+                <td>@Model.RoleI</td>
+            </tr>
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-warning">RACI matrisi bulunamadı.</div>
+}

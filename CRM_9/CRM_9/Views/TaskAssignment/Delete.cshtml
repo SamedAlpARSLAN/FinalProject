@@ -1,0 +1,52 @@
+﻿@model TaskAssignment
+
+@{
+    ViewData["Title"] = "Görev Sil";
+}
+
+<h2 class="mb-4 text-danger">
+    <i class="bi bi-exclamation-triangle-fill"></i> Görev Silme Onayı
+</h2>
+
+<div class="bg-dark rounded shadow-sm p-4 text-light border border-danger">
+    <p class="mb-4 fs-5">
+        <strong>Bu görevi silmek üzeresiniz:</strong> <span class="text-warning">“@Model.TaskContent”</span><br />
+        <span class="text-muted">Bu işlem geri alınamaz. Emin misiniz?</span>
+    </p>
+
+    <dl class="row small">
+        <dt class="col-sm-4">Atayan</dt>
+        <dd class="col-sm-8">@Model.AssignedBy</dd>
+
+        <dt class="col-sm-4">Atanan</dt>
+        <dd class="col-sm-8">@Model.AssignedTo</dd>
+
+        <dt class="col-sm-4">Durum</dt>
+        <dd class="col-sm-8">@Model.TaskStatus</dd>
+
+        <dt class="col-sm-4">Öncelik</dt>
+        <dd class="col-sm-8">@Model.TaskPriority</dd>
+
+        <dt class="col-sm-4">Teslim Tarihi</dt>
+        <dd class="col-sm-8">@Model.TaskDueDate.ToString("dd.MM.yyyy")</dd>
+
+        @if (Model.RequiresFollowUp)
+        {
+            <dt class="col-sm-4">Takip Gerekli mi?</dt>
+            <dd class="col-sm-8 text-warning">Evet</dd>
+        }
+    </dl>
+
+    <!-- DÜZELTİLDİ: asp-action="Delete" olacak -->
+    <form asp-action="Delete" method="post" class="mt-4">
+        <input type="hidden" asp-for="TaskAssignmentId" />
+        <div class="d-flex justify-content-between">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Vazgeç
+            </a>
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash3-fill"></i> Sil
+            </button>
+        </div>
+    </form>
+</div>

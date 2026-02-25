@@ -1,0 +1,155 @@
+﻿@model TaskAssignment
+
+@{
+    ViewData["Title"] = "Yeni Görev Oluştur";
+}
+
+<h2 class="mb-4">📝 Yeni Görev Oluştur</h2>
+
+<form asp-action="Create" method="post" class="bg-dark rounded shadow-sm p-4">
+    <div class="row">
+        <!-- Görev Bilgileri -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskContent" class="form-label">Görev İçeriği</label>
+            <input asp-for="TaskContent" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskStatus" class="form-label">Görev Durumu</label>
+            <select asp-for="TaskStatus" class="form-select bg-secondary text-white">
+                <option value="Bekliyor">Bekliyor</option>
+                <option value="Devam Ediyor">Devam Ediyor</option>
+                <option value="Tamamlandı">Tamamlandı</option>
+                <option value="İptal Edildi">İptal Edildi</option>
+            </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskDueDate" class="form-label">Teslim Tarihi</label>
+            <input asp-for="TaskDueDate" type="datetime-local" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="AssignedDate" class="form-label">Atama Tarihi</label>
+            <input asp-for="AssignedDate" type="datetime-local" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="CompletedDate" class="form-label">Tamamlanma Tarihi</label>
+            <input asp-for="CompletedDate" type="datetime-local" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="AssignedBy" class="form-label">Atayan</label>
+            <input asp-for="AssignedBy" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="AssignedTo" class="form-label">Atanan</label>
+            <input asp-for="AssignedTo" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskPriority" class="form-label">Öncelik</label>
+            <select asp-for="TaskPriority" class="form-select bg-secondary text-white">
+                <option>Düşük</option>
+                <option>Orta</option>
+                <option>Yüksek</option>
+                <option>Acil</option>
+            </select>
+        </div>
+
+        <!-- Kategori ve Yer -->
+        <div class="col-md-4 mb-3">
+            <label asp-for="TaskType" class="form-label">Tip</label>
+            <input asp-for="TaskType" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="TaskCategory" class="form-label">Kategori</label>
+            <input asp-for="TaskCategory" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="TaskSubCategory" class="form-label">Alt Kategori</label>
+            <input asp-for="TaskSubCategory" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskLocation" class="form-label">Yer</label>
+            <input asp-for="TaskLocation" class="form-control bg-secondary text-white" />
+        </div>
+
+        <!-- Açıklama & Dosyalar -->
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskNotes" class="form-label">Notlar</label>
+            <textarea asp-for="TaskNotes" class="form-control bg-secondary text-white"></textarea>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskAttachments" class="form-label">Ek Dosyalar (yol/base64)</label>
+            <input asp-for="TaskAttachments" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="TaskComments" class="form-label">Yorumlar</label>
+            <textarea asp-for="TaskComments" class="form-control bg-secondary text-white"></textarea>
+        </div>
+
+        <!-- Takip -->
+        <div class="col-12 mb-3 form-check">
+            <input asp-for="RequiresFollowUp" class="form-check-input" />
+            <label asp-for="RequiresFollowUp" class="form-check-label">Takip Gerekli mi?</label>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <label asp-for="FollowUpDate" class="form-label">Takip Tarihi</label>
+            <input asp-for="FollowUpDate" type="date" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="FollowUpTime" class="form-label">Takip Saati</label>
+            <input asp-for="FollowUpTime" type="time" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="FollowUpStatus" class="form-label">Takip Durumu</label>
+            <input asp-for="FollowUpStatus" class="form-control bg-secondary text-white" />
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label asp-for="FollowUpNotes" class="form-label">Takip Notları</label>
+            <textarea asp-for="FollowUpNotes" class="form-control bg-secondary text-white"></textarea>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FollowUpAttachments" class="form-label">Takip Ekleri</label>
+            <input asp-for="FollowUpAttachments" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FollowUpComments" class="form-label">Takip Yorumları</label>
+            <textarea asp-for="FollowUpComments" class="form-control bg-secondary text-white"></textarea>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FollowUpCategory" class="form-label">Takip Kategorisi</label>
+            <input asp-for="FollowUpCategory" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FollowUpSubCategory" class="form-label">Takip Alt Kategori</label>
+            <input asp-for="FollowUpSubCategory" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-6 mb-3">
+            <label asp-for="FollowUpLocation" class="form-label">Takip Lokasyonu</label>
+            <input asp-for="FollowUpLocation" class="form-control bg-secondary text-white" />
+        </div>
+        <div class="col-md-6 mb-4">
+            <label asp-for="FollowUpAssignedTo" class="form-label">Takibi Yapacak Kişi</label>
+            <input asp-for="FollowUpAssignedTo" class="form-control bg-secondary text-white" />
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+        <button type="submit" class="btn btn-success me-2">
+            <i class="bi bi-check-circle"></i> Kaydet
+        </button>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Geri
+        </a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

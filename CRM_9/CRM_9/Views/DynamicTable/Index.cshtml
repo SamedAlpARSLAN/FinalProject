@@ -1,0 +1,55 @@
+﻿@model IEnumerable<DynamicTableDefinition>
+
+@{
+    ViewData["Title"] = "Dinamik Tablolar";
+}
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-light"><i class="bi bi-table"></i> Tablolarınız</h2>
+        <p class="text-muted">Kendi veri tablolarınızı oluşturun, yönetin ve anlık olarak takip edin.</p>
+        <a asp-action="CreateTable" class="btn btn-outline-success btn-lg shadow-sm mt-3">
+            <i class="bi bi-plus-lg"></i> Yeni Tablo Oluştur
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center fs-5">Henüz oluşturulmuş bir tablo yok.</div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                var fieldList = (item.Fields ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(f => f.Trim()).ToList();
+                var shortFields = fieldList.Take(3); // ilk 3 alan
+                var alanText = shortFields.Any() ? string.Join(", ", shortFields) : "Tanımlı alan yok";
+                var tarih = item.CreatedAt.ToString("dd MMM yyyy");
+
+                <div class="col-md-4">
+                    <div class="card bg-dark border-light shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-light mb-1">@item.Name</h5>
+                            <p class="card-text text-light mb-2">@item.Description</p>
+
+                            <div class="text-light opacity-75 small mb-2">
+                                <div><i class="bi bi-list-ul"></i> <strong>Alanlar:</strong> @alanText</div>
+                                <div><i class="bi bi-calendar"></i> <strong>Oluşturulma:</strong> @tarih</div>
+                            </div>
+
+                            <div class="mt-auto d-flex justify-content-between">
+                                <a asp-action="ViewData" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Görüntüle
+                                </a>
+                                <a asp-action="AddData" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-pencil"></i> Veri Ekle
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

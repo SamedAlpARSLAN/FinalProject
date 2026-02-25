@@ -1,0 +1,131 @@
+﻿@model TaskItem
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Görev Detayı";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center text-info mb-4">
+        <i class="bi bi-eye"></i> Görev Detayları
+    </h2>
+
+    <div class="card shadow border">
+        <div class="card-body">
+            <h4 class="card-title text-primary mb-3">
+                <i class="bi bi-clipboard2-check"></i> @Model.Title
+            </h4>
+
+            <p class="text-muted mb-2">
+                <i class="bi bi-calendar-plus"></i>
+                Oluşturulma: @Model.CreatedAt.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+
+                @if (Model.UpdatedAt.HasValue)
+                {
+                    <text>
+                        <br />
+                        <i class="bi bi-pencil-square"></i>
+                        Güncellenme: @Model.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                    </text>
+                }
+
+                @if (Model.CompletedAt.HasValue)
+                {
+                    <text>
+                        <br />
+                        <i class="bi bi-check-circle"></i>
+                        Tamamlanma: @Model.CompletedAt.Value.ToString("dd MMMM yyyy HH:mm", new CultureInfo("tr-TR"))
+                    </text>
+                }
+            </p>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Priority))
+            {
+                <span class="badge bg-warning text-dark me-2">🔺 Öncelik: @Model.Priority</span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.AssignedTo))
+            {
+                <span class="badge bg-success me-2">👤 Atananlar: @Model.AssignedTo</span>
+            }
+
+            @if (Model.DueDate.HasValue)
+            {
+                <span class="badge bg-secondary me-2">🕒 Son Tarih: @Model.DueDate.Value.ToString("dd.MM.yyyy HH:mm")</span>
+            }
+
+            @if (Model.ReminderDate.HasValue)
+            {
+                <span class="badge bg-info text-dark me-2">🔔 Hatırlatma: @Model.ReminderDate.Value.ToString("dd.MM.yyyy HH:mm")</span>
+            }
+
+            @if (Model.IsCompleted)
+            {
+                <span class="badge bg-success">✅ Tamamlandı</span>
+            }
+            else
+            {
+                <span class="badge bg-danger">⏳ Devam Ediyor</span>
+            }
+
+            <hr />
+
+            <div class="mb-3">
+                <h5 class="fw-bold">Açıklama</h5>
+                <p style="white-space: pre-wrap;">@Model.Description</p>
+            </div>
+
+            @if (Model.IncludeRACI && !string.IsNullOrWhiteSpace(Model.RACI))
+            {
+                <div class="mb-3">
+                    <h5 class="fw-bold">RACI Bilgisi</h5>
+                    <div class="border p-2 bg-light rounded">
+                        @Model.RACI
+                    </div>
+                </div>
+            }
+
+            @if (Model.ParentTask != null)
+            {
+                <div class="mb-3">
+                    <h5 class="fw-bold">Bağlı Olduğu Ana Görev</h5>
+                    <a asp-action="Details" asp-route-id="@Model.ParentTask.Id" class="btn btn-outline-dark btn-sm">
+                        <i class="bi bi-arrow-return-left"></i> @Model.ParentTask.Title
+                    </a>
+                </div>
+            }
+
+            @if (Model.SubTasks != null && Model.SubTasks.Any())
+            {
+                <div class="mb-3">
+                    <h5 class="fw-bold">Alt Görevler</h5>
+                    <ul class="list-group">
+                        @foreach (var sub in Model.SubTasks)
+                        {
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                @sub.Title
+                                <a asp-action="Details" asp-route-id="@sub.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+
+        <div class="card-footer text-center bg-light border-top">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning me-2">
+                <i class="bi bi-pencil"></i> Düzenle
+            </a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger me-2">
+                <i class="bi bi-trash"></i> Sil
+            </a>
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left-circle"></i> Geri Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

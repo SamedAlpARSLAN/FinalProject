@@ -1,0 +1,59 @@
+﻿@model IEnumerable<DynamicTableData>
+@using Newtonsoft.Json
+
+@{
+    ViewData["Title"] = "Veri Görüntüleme";
+    var table = ViewBag.Table as DynamicTableDefinition;
+    var headers = table?.Fields?.Split(',')?.Select(f => f.Trim()).Where(f => !string.IsNullOrWhiteSpace(f)).ToList() ?? new List<string>();
+
+    bool hasData = false;
+    foreach (var d in Model)
+    {
+        try
+        {
+            var parsed = JsonConvert.DeserializeObject<Dictionary<string, string>>(d.JsonData);
+            if (parsed != null && parsed.Any(kvp => headers.Contains(kvp.Key) && !string.IsNullOrWhiteSpace(kvp.Value)))
+            {
+                hasData = true;
+                break;
+            }
+        }
+        catch { }
+    }
+}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center text-light">📋 <strong>@table?.Name</strong> - Veriler</h2>
+
+    @if (!hasData)
+    {
+        <div class="d-flex flex-column align-items-center justify-content-center py-5" style="min-height: 60vh;">
+            <div class="bg-light shadow-lg rounded p-5 text-center" style="max-width: 600px; width: 100%;">
+                <h1 class="mb-4 text-dark fw-bold">
+                    <i class="bi bi-stars fs-1 text-primary"></i><br />
+                    Zaman Sayar - Dinamik Tablo
+                </h1>
+                <p class="lead text-secondary">
+                    Şu anda bu tabloya ait verileriniz ile ilgili hangi işlemi yapmak istersiniz?
+                </p>
+
+                <div class="my-4"><hr /></div>
+
+                <p class="fs-5 mb-4">Şimdi hangi işlemi yapmak istersiniz?</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a asp-action="Index" class="btn btn-outline-dark btn-lg">
+                        <i class="bi bi-arrow-left"></i> Tablolara Dön
+                    </a>
+                    <a asp-action="AddData" asp-route-id="@table?.Id" class="btn btn-success btn-lg">
+                        <i class="bi bi-plus-circle-fill"></i> Yeni Veri Ekle
+                    </a>
+                    <form asp-action="DeleteTable" asp-route-id="@table?.Id" method="post" onsubmit="return confirm('Bu tabloyu silmek istediğinize emin misiniz?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-x-circle"></i> Tabloyu Sil
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

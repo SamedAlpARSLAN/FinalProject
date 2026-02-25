@@ -1,0 +1,104 @@
+﻿@model DynamicBoardItem
+
+@{
+    ViewData["Title"] = "RACI Matrisi Oluştur";
+    var progress = Model?.Progress ?? 0;
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10 col-md-12">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-header bg-primary text-white rounded-top-4 py-3">
+                    <h2 class="mb-0 fw-bold">
+                        <i class="bi bi-diagram-3"></i> Yeni RACI Matrisi Oluştur
+                    </h2>
+                </div>
+                <div class="card-body bg-white rounded-bottom-4">
+                    <form asp-action="RaciMatrixCreate" asp-controller="DynamicBoard" method="post" autocomplete="off">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="Title" class="form-label fw-bold">Görev Başlığı</label>
+                            <input asp-for="Title" class="form-control" maxlength="200" placeholder="Görev başlığı girin..." required />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="StartDate" class="form-label fw-bold">Başlangıç Tarihi</label>
+                                <input asp-for="StartDate" type="datetime-local" class="form-control" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="EndDate" class="form-label fw-bold">Bitiş Tarihi</label>
+                                <input asp-for="EndDate" type="datetime-local" class="form-control" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="RoleR" class="form-label fw-bold">Responsible (R)</label>
+                                <input asp-for="RoleR" class="form-control" maxlength="100" placeholder="Görevi yapacak kişi (örn: ali)" pattern="^[^,]+$" title="Sadece tek bir kullanıcı adı, virgül kullanmayın." />
+                                <span asp-validation-for="RoleR" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="RoleA" class="form-label fw-bold">Accountable (A)</label>
+                                <input asp-for="RoleA" class="form-control" maxlength="100" placeholder="Nihai sorumlu kişi (örn: veli)" pattern="^[^,]+$" title="Sadece tek bir kullanıcı adı, virgül kullanmayın." />
+                                <span asp-validation-for="RoleA" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="RoleC" class="form-label fw-bold">Consulted (C)</label>
+                                <input asp-for="RoleC" class="form-control" maxlength="100" placeholder="Danışılacak kişi (örn: zeliha)" pattern="^[^,]+$" title="Sadece tek bir kullanıcı adı, virgül kullanmayın." />
+                                <span asp-validation-for="RoleC" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="RoleI" class="form-label fw-bold">Informed (I)</label>
+                                <input asp-for="RoleI" class="form-control" maxlength="100" placeholder="Bilgilendirilecek kişi (örn: ayşe)" pattern="^[^,]+$" title="Sadece tek bir kullanıcı adı, virgül kullanmayın." />
+                                <span asp-validation-for="RoleI" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="RaciDescription" class="form-label fw-bold">RACI Açıklamaları</label>
+                            <textarea asp-for="RaciDescription" class="form-control" maxlength="500" rows="3" placeholder="Rollerin açıklamaları..."></textarea>
+                            <span asp-validation-for="RaciDescription" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-bold">Ek Notlar</label>
+                            <textarea asp-for="Notes" class="form-control" maxlength="1000" rows="3"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Progress" class="form-label fw-bold">
+                                Tamamlama Yüzdesi: <span id="progressLabel">@progress%</span>
+                            </label>
+                            <input asp-for="Progress" type="range" class="form-range" min="0" max="100"
+                                   oninput="document.getElementById('progressLabel').innerText = this.value + '%'" />
+                            <span asp-validation-for="Progress" class="text-danger"></span>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                                <i class="bi bi-check-circle"></i> RACI Matrisi Oluştur
+                            </button>
+                            <a asp-action="Index" class="btn btn-outline-secondary ms-2 rounded-pill">
+                                <i class="bi bi-arrow-left-circle"></i> Vazgeç
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

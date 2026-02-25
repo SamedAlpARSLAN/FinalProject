@@ -1,0 +1,81 @@
+﻿@model List<(int RowId, Dictionary<string, string> Data)>
+@{
+    ViewData["Title"] = "Tablo Detayı";
+    var table = ViewBag.Table as UploadedTable;
+    var headers = ViewBag.Headers as List<string>;
+}
+
+<h2 class="mb-4">📊 @table.TableName Tablosu</h2>
+
+<div class="mb-3 d-flex gap-2">
+    <a href="/DynamicTables/Index" class="btn btn-secondary">⬅ Geri</a>
+    <a href="/DynamicTables/ExportExcel/@table.Id" class="btn btn-primary">📤 Excel'e Aktar</a>
+    <a href="/DynamicTables/ExportCsv/@table.Id" class="btn btn-warning">📤 CSV'e Aktar</a>
+</div>
+
+<!-- Başlık Güncelle -->
+<form asp-action="UpdateHeaders" asp-controller="DynamicTables" method="post" class="mb-4">
+    <input type="hidden" name="tableId" value="@table.Id" />
+    <div class="row">
+        @for (int i = 0; i < headers.Count; i++)
+        {
+            <div class="col-md-3 mb-2">
+                <label class="form-label fw-bold">Başlık @(@i + 1):</label>
+                <input type="text" name="newHeaders[@i]" class="form-control" value="@headers[i]" />
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-success">💾 Başlıkları Güncelle</button>
+</form>
+
+<!-- Yeni Satır Ekle -->
+<h4 class="mt-5">➕ Yeni Satır Ekle</h4>
+<form asp-action="AddRow" asp-controller="DynamicTables" method="post" class="mb-4">
+    <input type="hidden" name="tableId" value="@table.Id" />
+    <div class="row">
+        @foreach (var header in headers)
+        {
+            <div class="col-md-3 mb-2">
+                <label class="form-label">@header</label>
+                <input type="text" name="newData[@header]" class="form-control" />
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-primary">✅ Satır Ekle</button>
+</form>
+
+<!-- Satırları Listele -->
+<table class="table table-bordered table-hover table-striped">
+    <thead class="table-dark">
+        <tr>
+            @foreach (var header in headers)
+            {
+                <th class="text-center">@header</th>
+            }
+            <th class="text-center">İşlem</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <form asp-action="UpdateRow" asp-controller="DynamicTables" method="post">
+                    <input type="hidden" name="rowId" value="@row.RowId" />
+                    <input type="hidden" name="tableId" value="@table.Id" />
+                    @foreach (var header in headers)
+                    {
+                    <td>
+                        <input type="text" name="updatedData[@header]" class="form-control form-control-sm"
+                               value="@(row.Data.ContainsKey(header) ? row.Data[header] : "")" />
+                    </td>
+                    }
+                <td class="text-center">
+                    <button type="submit" class="btn btn-sm btn-success">💾 Kaydet</button>
+                    <a href="/DynamicTables/DeleteRow/@row.RowId?tableId=@table.Id" class="btn btn-sm btn-danger"
+                       onclick="return confirm('Bu satır silinecek. Emin misiniz?');">🗑 Sil</a>
+                </td>
+                </form>
+            </tr>
+        }
+    </tbody>
+</table>

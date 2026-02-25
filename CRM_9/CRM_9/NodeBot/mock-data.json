@@ -1,0 +1,82 @@
+[
+  {
+    "keywords": [ "form", "doldur", "form doldurma", "form girişi", "form kaydı" ],
+    "responses": [ "Form sayfasına gidin ve gerekli alanları doldurun." ]
+  },
+  {
+    "keywords": [ "profil", "bilgi", "kullanıcı", "kişisel bilgi", "profil düzenle" ],
+    "responses": [ "Profil sayfanızdan kullanıcı bilgilerinize ulaşabilirsiniz." ]
+  },
+  {
+    "keywords": [ "hesap sil", "üyelik iptali", "hesap kaldır" ],
+    "responses": [ "Ayarlar bölümünden hesabınızı kalıcı olarak silebilirsiniz." ]
+  },
+  {
+    "keywords": [ "rapor", "istatistik", "analiz", "veri özeti" ],
+    "responses": [ "Raporlama ekranından detaylı analizlere ulaşabilirsiniz." ]
+  },
+  {
+    "keywords": [ "destek ekibi", "yardım merkezi", "teknik destek" ],
+    "responses": [ "Destek ekibimizle iletişime geçmek için sağ alt köşedeki yardım ikonunu kullanın." ]
+  },
+  {
+    "keywords": [ "versiyon", "sürüm", "güncelleme bilgisi" ],
+    "responses": [ "Sistem şu anda en son sürümle çalışmaktadır." ]
+  },
+  {
+    "keywords": [ "kayıt ekle", "satır ekle", "veri girişi" ],
+    "responses": [ "Yeni kayıt eklemek için ilgili tablonun altındaki 'Satır Ekle' butonunu kullanın." ]
+  },
+  {
+    "keywords": [ "yetkilendirme", "rol atama", "yetki ayarları" ],
+    "responses": [ "Kullanıcılara yetki vermek için kullanıcı yönetimi sayfasını ziyaret edin." ]
+  },
+  {
+    "keywords": [ "takım oluştur", "ekip kur", "grup ekle" ],
+    "responses": [ "Yeni bir takım oluşturmak için 'Takım Yönetimi' sekmesini kullanın." ]
+  },
+  {
+    "keywords": [ "hızlı erişim", "kısayol", "favori" ],
+    "responses": [ "Sık kullandığınız sayfaları favorilere ekleyerek hızlı erişim sağlayabilirsiniz." ]
+  },
+  {
+    "keywords": [ "veri dışa aktar", "excel indir", "rapor al" ],
+    "responses": [ "Tablo üzerindeki 'Dışa Aktar' seçeneğiyle verileri Excel olarak indirebilirsiniz." ]
+  },
+  {
+    "keywords": [ "karanlık mod", "tema değiştir", "renk seçimi" ],
+    "responses": [ "Ayarlar menüsünden karanlık mod seçeneğini etkinleştirebilirsiniz." ]
+  },
+  {
+    "keywords": [ "tarayıcı önerisi", "desteklenen tarayıcılar" ],
+    "responses": [ "En iyi deneyim için Chrome veya Firefox tarayıcısını kullanmanızı öneririz." ]
+  },
+  {
+    "keywords": [ "sistem zamanı", "sunucu saati", "saat farkı" ],
+    "responses": [ "Sistem saati otomatik olarak sunucu zamanına göre ayarlanır." ]
+  },
+  {
+    "keywords": [ "parola güvenliği", "şifre kuralları" ],
+    "responses": [ "Parolanız en az 8 karakter olmalı ve sayı ile harf içermelidir." ]
+  },
+  {
+    "keywords": [ "veri yedeği", "yedekleme ayarları" ],
+    "responses": [ "Verileriniz günlük olarak otomatik şekilde yedeklenmektedir." ]
+  },
+  {
+    "keywords": [ "internet bağlantısı", "çevrimdışı çalışma" ],
+    "responses": [ "Bazı özellikler internet bağlantısı olmadan çalışmayabilir." ]
+  },
+  {
+    "keywords": [ "bildirim sesi", "uyarı tonu", "alarm sesi" ],
+    "responses": [ "Bildirim seslerini ayarlar menüsünden yönetebilirsiniz." ]
+  },
+  {
+    "keywords": [ "rol değiştirme", "hesap geçişi", "diğer kullanıcıya geç" ],
+    "responses": [ "Hesap geçişi yapmak için sağ üst köşedeki kullanıcı menüsünü kullanın." ]
+  },
+  {
+    "keywords": [ "sayfa yenile", "güncelle", "refresh" ],
+    "responses": [ "Görüntü sorunlarında sayfayı yenileyerek tekrar deneyin." ]
+  }
+]

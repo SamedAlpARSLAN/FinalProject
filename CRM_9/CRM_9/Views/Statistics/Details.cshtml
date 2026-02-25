@@ -1,0 +1,68 @@
+﻿@model List<CalendarTask>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Günlük Görevler";
+    var dayLabel = ViewBag.DateLabel ?? "Seçilen Gün";
+}
+
+<div class="container my-5">
+    <h2 class="text-center mb-4 text-primary">
+        <i class="bi bi-calendar-check"></i> @dayLabel - Görev Listesi
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i> Bu güne ait herhangi bir görev bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered shadow-sm align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th><i class="bi bi-card-text"></i> Başlık</th>
+                        <th><i class="bi bi-clock"></i> Saat</th>
+                        <th><i class="bi bi-geo-alt"></i> Konum</th>
+                        <th><i class="bi bi-person"></i> Atanan</th>
+                        <th><i class="bi bi-check-circle"></i> Durum</th>
+                        <th><i class="bi bi-stickies"></i> Açıklama</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var task in Model)
+                    {
+                        <tr>
+                            <td>@task.Title</td>
+                            <td class="text-center">@task.TaskDate.ToString("HH:mm", CultureInfo.GetCultureInfo("tr-TR"))</td>
+                            <td>@(string.IsNullOrWhiteSpace(task.Location) ? "-" : task.Location)</td>
+                            <td>@(string.IsNullOrWhiteSpace(task.AssignedTo) ? "-" : task.AssignedTo)</td>
+                            <td class="text-center">
+                                @if (task.IsCompleted)
+                                {
+                                    <span class="badge bg-success"><i class="bi bi-check-lg"></i> Tamamlandı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split"></i> Bekliyor</span>
+                                }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(task.Description) ? "-" : task.Description)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="text-center mt-4">
+        <a href="/Statistics/Index" class="btn btn-outline-primary me-2">
+            <i class="bi bi-arrow-left-circle"></i> İstatistiklere Geri Dön
+        </a>
+        <a href="/" class="btn btn-outline-dark">
+            <i class="bi bi-house"></i> Ana Sayfa
+        </a>
+    </div>
+</div>

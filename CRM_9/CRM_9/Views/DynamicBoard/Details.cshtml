@@ -1,0 +1,168 @@
+﻿@model DynamicBoardItem
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Görev Detayları";
+    var newComment = ViewBag.NewComment as DynamicBoardComment;
+    var progress = Model?.Progress ?? 0;
+}
+
+<div class="container mt-4">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger mb-3">
+            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["ErrorMessage"]
+        </div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success mb-3">
+            <i class="bi bi-check-circle-fill"></i> @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <h2 class="text-info mb-4">
+        <i class="bi bi-eye"></i> Görev Detayları
+    </h2>
+
+    <div class="card shadow border-0 mb-4">
+        <div class="card-body">
+            <h4 class="card-title text-primary mb-2">
+                <i class="bi bi-clipboard-check"></i> @Model?.Title
+            </h4>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-calendar-event"></i>
+                        Oluşturulma: @(Model?.CreatedAt.ToString("dd MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR")) ?? "-")
+                    </p>
+                    @if (Model?.UpdatedAt.HasValue == true)
+                    {
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-pencil-square"></i>
+                            Güncellendi: @Model.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"))
+                        </p>
+                    }
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-person-badge"></i>
+                        Oluşturan: <strong>@Model?.CreatedBy</strong>
+                    </p>
+                </div>
+                <div class="col-md-6">
+                    @if (Model?.StartDate.HasValue == true || Model?.EndDate.HasValue == true)
+                    {
+                        <div class="mb-2 text-muted">
+                            <i class="bi bi-clock-history"></i>
+                            Süre: @(Model?.StartDate?.ToString("dd.MM.yyyy HH:mm") ?? "-") - @(Model?.EndDate?.ToString("dd.MM.yyyy HH:mm") ?? "-")
+                        </div>
+                    }
+                    <div class="mb-2">
+                        <strong>Tamamlanma:</strong> @progress%
+                        <div class="progress mt-1" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar"
+                                 style="width: @progress%" aria-valuenow="@progress"
+                                 aria-valuemin="0" aria-valuemax="100">
+                                @progress%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model?.Notes))
+            {
+                <div class="mb-3">
+                    <h6 class="fw-bold">Notlar</h6>
+                    <p class="text-dark" style="white-space: pre-wrap;">@Model.Notes</p>
+                </div>
+            }
+
+            <!-- RACI MATRİSİ TABLOSU -->
+            <div class="mb-4">
+                <h6 class="fw-bold">RACI Matrisi</h6>
+                @await Html.PartialAsync("RaciMatrixPartial", Model)
+            </div>
+
+            <!-- Klasik rozetli RACI gösterimi (isteğe bağlı, kaldırabilirsin) -->
+            <div class="mb-3">
+                <h6 class="fw-bold">Roller (RACI)</h6>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    @if (!string.IsNullOrWhiteSpace(Model?.RoleR))
+                    {
+                        <span class="badge bg-primary">Responsible: @Model.RoleR</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model?.RoleA))
+                    {
+                        <span class="badge bg-warning text-dark">Accountable: @Model.RoleA</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model?.RoleC))
+                    {
+                        <span class="badge bg-info text-dark">Consulted: @Model.RoleC</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model?.RoleI))
+                    {
+                        <span class="badge bg-secondary">Informed: @Model.RoleI</span>
+                    }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model?.RaciDescription))
+                {
+                    <div class="text-muted small" style="white-space: pre-wrap;">
+                        <i class="bi bi-info-circle"></i> @Model.RaciDescription
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model?.VisibleToRoles))
+            {
+                <div class="mb-2 text-muted small">
+                    <i class="bi bi-eye"></i> Görünür Roller: @Model.VisibleToRoles
+                </div>
+            }
+        </div>
+    </div>
+
+    <div>
+        @if (Model?.Comments != null && Model.Comments.Any())
+        {
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-chat-left-text"></i> Yorumlar</h5>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+                    {
+                        <li class="list-group-item">
+                            <div class="fw-bold">@(!string.IsNullOrWhiteSpace(comment.Author) ? comment.Author : "Anonim")</div>
+                            <div class="text-muted small">
+                                @comment.CreatedAt.ToString("dd MMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"))
+                            </div>
+                            <div class="mt-2">@comment.Content</div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-secondary text-center mb-3">
+                Bu göreve henüz yorum yapılmamış.
+            </div>
+        }
+    </div>
+
+    @if (newComment != null)
+    {
+        @await Html.PartialAsync("CommentPartial", newComment)
+    }
+
+    <div class="text-center mt-3">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left-circle"></i> Geri Dön
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

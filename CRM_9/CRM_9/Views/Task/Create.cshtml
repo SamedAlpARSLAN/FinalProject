@@ -1,0 +1,113 @@
+﻿@model TaskItem
+
+@{
+    ViewData["Title"] = "Yeni Görev Oluştur";
+    var allTasks = ViewBag.AllTasks as List<TaskItem>;
+}
+
+<div class="container mt-5">
+    <h2 class="text-primary mb-4">
+        <i class="bi bi-plus-circle"></i> Yeni Görev Oluştur
+    </h2>
+
+    <form asp-action="Create" method="post" class="shadow p-4 bg-white rounded border">
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label fw-bold">Başlık</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label fw-bold">Açıklama</label>
+            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="DueDate" class="form-label fw-bold">Son Tarih</label>
+                <input asp-for="DueDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="DueDate" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ReminderDate" class="form-label fw-bold">Hatırlatma Tarihi</label>
+                <input asp-for="ReminderDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="ReminderDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Priority" class="form-label fw-bold">Öncelik</label>
+                <select asp-for="Priority" class="form-select">
+                    <option value="">Seçiniz</option>
+                    <option>Düşük</option>
+                    <option>Orta</option>
+                    <option>Yüksek</option>
+                </select>
+                <span asp-validation-for="Priority" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="AssignedTo" class="form-label fw-bold">Atanan Kişiler (virgülle ayırın)</label>
+                <input asp-for="AssignedTo" class="form-control" />
+                <span asp-validation-for="AssignedTo" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input asp-for="IncludeRACI" class="form-check-input" id="chkRACI" />
+            <label class="form-check-label fw-bold" for="chkRACI">RACI bilgisi eklensin mi?</label>
+        </div>
+
+        <div id="raciContainer" style="display: none;">
+            <div class="mb-3">
+                <label asp-for="RACI" class="form-label fw-bold">RACI Tanımı (ör: Responsible:Ali, Accountable:Ahmet)</label>
+                <input asp-for="RACI" class="form-control" />
+                <span asp-validation-for="RACI" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ParentTaskId" class="form-label fw-bold">Alt Görev Bağlantısı (İsteğe Bağlı)</label>
+            <select asp-for="ParentTaskId" class="form-select">
+                <option value="">Ana görev yok</option>
+                @if (allTasks != null)
+                {
+                    foreach (var task in allTasks)
+                    {
+                        <option value="@task.Id">@task.Title</option>
+                    }
+                }
+            </select>
+            <span asp-validation-for="ParentTaskId" class="text-danger"></span>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" class="btn btn-success px-4">
+                <i class="bi bi-save2-fill"></i> Kaydet
+            </button>
+            <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-arrow-left-circle"></i> Geri Dön
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+
+    <script>
+        const chkRACI = document.getElementById("chkRACI");
+        const raciContainer = document.getElementById("raciContainer");
+
+        chkRACI.addEventListener("change", function () {
+            raciContainer.style.display = chkRACI.checked ? "block" : "none";
+        });
+
+        window.addEventListener("DOMContentLoaded", function () {
+            raciContainer.style.display = chkRACI.checked ? "block" : "none";
+        });
+    </script>
+}

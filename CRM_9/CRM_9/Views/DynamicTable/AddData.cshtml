@@ -1,0 +1,38 @@
+﻿@model Dictionary<string, string> 
+
+@{
+    var table = ViewBag.Table as DynamicTableDefinition;
+}
+
+<div class="card mb-4">
+    <div class="card-header bg-dark text-white">
+        <i class="bi bi-pencil-square"></i> Tablo Bilgilerini Düzenle
+    </div>
+    <div class="card-body">
+        <form asp-action="EditTable" method="post" class="row g-3">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="Id" value="@table?.Id" />
+
+            <div class="col-md-6">
+                <label for="Name" class="form-label">Tablo Adı</label>
+                <input type="text" name="Name" class="form-control" value="@table?.Name" required />
+            </div>
+
+            <div class="col-md-6">
+                <label for="Description" class="form-label">Açıklama</label>
+                <input type="text" name="Description" class="form-control" value="@table?.Description" />
+            </div>
+
+            <div class="col-12">
+                <label for="Fields" class="form-label">Alanlar</label>
+                <input type="text" name="Fields" class="form-control" value="@table?.Fields" />
+            </div>
+
+            <div class="col-12 text-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Tablo Adını Kaydet
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

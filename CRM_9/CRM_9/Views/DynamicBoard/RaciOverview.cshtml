@@ -1,0 +1,99 @@
+﻿@model IEnumerable<DynamicBoardItem>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "RACI Görevlerim";
+    var currentUser = User.Identity?.Name ?? "Anonim";
+}
+
+<div class="container my-5">
+    <h2 class="text-info mb-4">
+        <i class="bi bi-people-fill"></i> RACI Görevlerim
+    </h2>
+
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle"></i>
+        <strong>@currentUser</strong> kullanıcısının RACI rollerinde bulunduğu görevler aşağıda listelenmiştir.
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-kanban"></i> Görev Panosu
+        </a>
+        <a asp-action="RaciMatrixCreate" class="btn btn-outline-success">
+            <i class="bi bi-diagram-3"></i> RACI Matrisi Oluştur
+        </a>
+        <a asp-action="RoleFilter" class="btn btn-outline-warning">
+            <i class="bi bi-person-lock"></i> Yetkili Olduğum Görevler
+        </a>
+        <a asp-action="RaciSummary" class="btn btn-outline-dark">
+            <i class="bi bi-bar-chart-steps"></i> RACI Global Özeti
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-secondary text-center">
+            <i class="bi bi-exclamation-circle"></i>
+            Henüz RACI rollerinde bulunduğunuz bir görev yok.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 rounded-4">
+                        <div class="card-body pb-2">
+                            <h5 class="card-title text-primary fw-bold">
+                                <i class="bi bi-kanban"></i> @item.Title
+                            </h5>
+                            <div class="text-muted small mb-2">
+                                <i class="bi bi-calendar-event"></i>
+                                Oluşturulma: @item.CreatedAt.ToString("dd MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"))
+                                <br />
+                                @if (item.UpdatedAt.HasValue)
+                                {
+                                    <span>
+                                        <i class="bi bi-pencil-square"></i>
+                                        Güncellendi: @item.UpdatedAt.Value.ToString("dd MMMM yyyy HH:mm", CultureInfo.GetCultureInfo("tr-TR"))
+                                        <br />
+                                    </span>
+                                }
+                                <i class="bi bi-person-badge"></i>
+                                Oluşturan: <strong>@item.CreatedBy</strong>
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(item.Notes))
+                            {
+                                <div class="mb-2 text-dark small" style="white-space: pre-wrap;">
+                                    <i class="bi bi-file-earmark-text"></i> @item.Notes
+                                </div>
+                            }
+                            <div class="progress mb-2" style="height: 18px;">
+                                <div class="progress-bar" role="progressbar"
+                                     style="width: @item.Progress%" aria-valuenow="@item.Progress" aria-valuemin="0" aria-valuemax="100">
+                                    @item.Progress%
+                                </div>
+                            </div>
+
+                            <!-- RACI Matrisi Özeti -->
+                            <div class="mt-2">
+                                @await Html.PartialAsync("RaciMatrixPartial", item)
+                            </div>
+                        </div>
+                        <div class="card-footer text-center bg-light border-top-0 rounded-bottom-4">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-info btn-sm rounded-pill px-3">
+                                <i class="bi bi-eye"></i> Detay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+}

@@ -1,0 +1,19 @@
+düz kurduktan sonra modelleri ata
+
+data annotations ları yap
+
+connectionstring yap
+
+nuget
+
+dbcontext
+
+program.cs
+
+ApplicationDbContext.cs doldur
+
+Controllers'ı oluştur.
+
+Views'i oluştur.
+
+Shared'daki Layout kısmına oluşturduğun tabloyu ekleki navbarda mesela gözüksün.

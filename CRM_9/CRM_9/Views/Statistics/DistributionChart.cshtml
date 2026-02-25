@@ -1,0 +1,87 @@
+﻿@model List<DistributionItem>
+@using Newtonsoft.Json
+
+@{
+    ViewData["Title"] = ViewBag.Title ?? "Dağılım Grafiği";
+
+    var labels = Model.Select(x => x.Label).ToList();
+    var values = Model.Select(x => x.Count).ToList();
+}
+
+<div class="container my-5">
+    <h2 class="text-center text-primary mb-4">
+        <i class="bi bi-pie-chart-fill"></i> @ViewData["Title"]
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-warning text-center">
+            <i class="bi bi-info-circle"></i> Gösterilecek dağılım verisi bulunamadı.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-md-6">
+                <canvas id="distChart" height="300"></canvas>
+            </div>
+            <div class="col-md-6">
+                <ul class="list-group">
+                    @for (int i = 0; i < labels.Count; i++)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            @labels[i]
+                            <span class="badge bg-dark">@values[i]</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    <div class="text-center mt-5">
+        <a asp-action="Index" class="btn btn-outline-primary me-2">
+            <i class="bi bi-arrow-left-circle"></i> İstatistiklere Dön
+        </a>
+        <a href="/" class="btn btn-outline-dark">
+            <i class="bi bi-house-door"></i> Ana Sayfa
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const ctx = document.getElementById('distChart').getContext('2d');
+        const distChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: @Html.Raw(JsonConvert.SerializeObject(labels)),
+                datasets: [{
+                    label: 'Dağılım',
+                    data: @Html.Raw(JsonConvert.SerializeObject(values)),
+                    backgroundColor: [
+                        '#007bff', '#28a745', '#ffc107', '#dc3545', '#17a2b8',
+                        '#6f42c1', '#fd7e14', '#20c997', '#6610f2', '#e83e8c'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                return context.label + ': ' + context.raw;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

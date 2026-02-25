@@ -1,0 +1,66 @@
+[
+  {
+    "input": "merhaba",
+    "output": { "Merhaba! Size nasıl yardımcı olabilirim?": 1 }
+  },
+  {
+    "input": "selam",
+    "output": { "Selam! Bir sorunuz mu var?": 1 }
+  },
+  {
+    "input": "nasılsın",
+    "output": { "İyiyim, teşekkür ederim. Siz nasılsınız?": 1 }
+  },
+  {
+    "input": "saat kaç",
+    "output": { "Şu anda saat bilgisine erişemiyorum ama tarayıcınızda görebilirsiniz.": 1 }
+  },
+  {
+    "input": "adresiniz nedir",
+    "output": { "Biz çevrimiçi bir platformuz, fiziksel bir adresimiz yok.": 1 }
+  },
+  {
+    "input": "bana yardımcı olur musun",
+    "output": { "Elbette! Ne konuda yardımcı olmamı istersiniz?": 1 }
+  },
+  {
+    "input": "formu nasıl doldururum",
+    "output": { "İlgili form sayfasına giderek gerekli alanları doldurabilirsiniz. Yardım gerekirse buradayım.": 1 }
+  },
+  {
+    "input": "kullanıcı bilgileri nerede",
+    "output": { "Kullanıcı bilgilerinize profil sayfanızdan ulaşabilirsiniz.": 1 }
+  },
+  {
+    "input": "görüşürüz",
+    "output": { "Görüşmek üzere! Yardıma ihtiyacınız olursa buradayım.": 1 }
+  },
+  {
+    "input": "teşekkür ederim",
+    "output": { "Rica ederim! Yardımcı olabildiysem ne mutlu bana.": 1 }
+  },
+  {
+    "input": "form nasıl doldurulur",
+    "output": { "Form sayfasına giderek gerekli alanları doldurabilirsiniz.": 1 }
+  },
+  {
+    "input": "kullanıcı bilgileri",
+    "output": { "Kullanıcı bilgilerinize profil sayfanızdan ulaşabilirsiniz.": 1 }
+  },
+  {
+    "input": "teşekkür ederim",
+    "output": { "Rica ederim! Yardımcı olabildiysem ne mutlu bana.": 1 }
+  },
+  {
+    "input": "merhaba",
+    "output": { "Merhaba! Size nasıl yardımcı olabilirim?": 1 }
+  },
+  {
+    "input": "ee tablosunda ne var",
+    "output": { "EE tablosunda elektrik-elektronik ile ilgili veriler yer alır.": 1 }
+  },
+  {
+    "input": "form nasıl doldurulur",
+    "output": { "Form sayfasına gidip gerekli alanları doldurabilirsiniz.": 1 }
+  }
+]
