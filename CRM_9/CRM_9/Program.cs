@@ -1,10 +1,12 @@
 ﻿using CRM.DataAccess.Data;
+using CRM_9.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IOcrTaskExtractionService, OcrTaskExtractionService>();
 
 // Veritabanı bağlantısı
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

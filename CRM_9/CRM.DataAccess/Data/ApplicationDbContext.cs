@@ -23,6 +23,7 @@ namespace CRM.DataAccess.Data
         public DbSet<TaskItem> TaskItems { get; set; }
         public DbSet<DynamicBoardItem> DynamicBoardItems { get; set; }
         public DbSet<DynamicBoardComment> DynamicBoardComments { get; set; }
+        public DbSet<OcrTaskLog> OcrTaskLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -59,6 +60,11 @@ namespace CRM.DataAccess.Data
             // DynamicBoardComment özellikleri
             modelBuilder.Entity<DynamicBoardComment>().Property(c => c.Content).HasMaxLength(500).IsRequired();
             modelBuilder.Entity<DynamicBoardComment>().Property(c => c.Author).HasMaxLength(150);
+
+
+            // OCR log özellikleri
+            modelBuilder.Entity<OcrTaskLog>().Property(i => i.SourceImagePath).HasMaxLength(500).IsRequired();
+            modelBuilder.Entity<OcrTaskLog>().Property(i => i.Engine).HasMaxLength(100).IsRequired();
 
             // Örnek TaskAssignment verileri (tüm alanlar dolduruldu, migration hatası vermez)
             modelBuilder.Entity<TaskAssignment>().HasData(

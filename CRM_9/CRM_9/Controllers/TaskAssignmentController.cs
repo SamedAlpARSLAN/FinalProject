@@ -1,5 +1,6 @@
 ﻿using CRM.DataAccess.Data;
 using CRM.Models;
+using CRM_9.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CRM_9.Controllers
@@ -7,10 +8,14 @@ namespace CRM_9.Controllers
     public class TaskAssignmentController : Controller
     {
         private readonly ApplicationDbContext _db;
+        private readonly IOcrTaskExtractionService _ocrTaskExtractionService;
+        private readonly IWebHostEnvironment _environment;
 
-        public TaskAssignmentController(ApplicationDbContext db)
+        public TaskAssignmentController(ApplicationDbContext db, IOcrTaskExtractionService ocrTaskExtractionService, IWebHostEnvironment environment)
         {
             _db = db;
+            _ocrTaskExtractionService = ocrTaskExtractionService;
+            _environment = environment;
         }
 
         // Görevleri listele
@@ -18,6 +23,103 @@ namespace CRM_9.Controllers
         {
             List<TaskAssignment> taskList = _db.TaskAssignments.ToList();
             return View(taskList);
+        }
+
+        // Görselden OCR ile görev oluşturma ekranı (GET)
+        [HttpGet]
+        public IActionResult CreateFromImage()
+        {
+            return View();
+        }
+
+        // Görselden OCR ile görev oluşturma (POST)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CreateFromImage(IFormFile imageFile)
+        {
+            if (imageFile == null || imageFile.Length == 0)
+            {
+                TempData["ErrorMessage"] = "Lütfen bir görsel dosyası seçin.";
+                return View();
+            }
+
+            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+            var allowedExtensions = new[] { ".png", ".jpg", ".jpeg", ".bmp", ".webp" };
+            if (!allowedExtensions.Contains(extension))
+            {
+                TempData["ErrorMessage"] = "Sadece görsel dosyaları yüklenebilir (.png, .jpg, .jpeg, .bmp, .webp).";
+                return View();
+            }
+
+            var ocrUploadFolder = Path.Combine(_environment.WebRootPath, "uploads", "ocr");
+            Directory.CreateDirectory(ocrUploadFolder);
+
+            var generatedFileName = $"{Guid.NewGuid()}{extension}";
+            var absoluteFilePath = Path.Combine(ocrUploadFolder, generatedFileName);
+            await using (var stream = new FileStream(absoluteFilePath, FileMode.Create))
+            {
+                await imageFile.CopyToAsync(stream);
+            }
+
+            try
+            {
+                var extraction = await _ocrTaskExtractionService.ExtractFromImageAsync(absoluteFilePath);
+
+                var newTask = new TaskAssignment
+                {
+                    TaskContent = string.IsNullOrWhiteSpace(extraction.TaskContent) ? "OCR ile çıkarılan görev" : extraction.TaskContent,
+                    TaskStatus = "Bekliyor",
+                    TaskDueDate = extraction.TaskDueDate ?? DateTime.Now.AddDays(1),
+                    AssignedBy = string.IsNullOrWhiteSpace(extraction.AssignedBy) ? "OCR" : extraction.AssignedBy,
+                    AssignedTo = string.IsNullOrWhiteSpace(extraction.AssignedTo) ? "Belirsiz" : extraction.AssignedTo,
+                    AssignedDate = DateTime.Now,
+                    CompletedDate = null,
+                    TaskPriority = "Orta",
+                    TaskType = "OCR",
+                    TaskCategory = "Otomatik",
+                    TaskSubCategory = extraction.Engine,
+                    TaskLocation = "Belirtilmedi",
+                    TaskNotes = extraction.TaskNotes ?? string.Empty,
+                    TaskAttachments = $"/uploads/ocr/{generatedFileName}",
+                    TaskComments = $"OCR motoru: {extraction.Engine} | Güven: {Math.Round(extraction.Confidence, 2)}",
+                    RequiresFollowUp = false,
+                    FollowUpDate = null,
+                    FollowUpTime = null,
+                    FollowUpStatus = string.Empty,
+                    FollowUpNotes = string.Empty,
+                    FollowUpAttachments = null,
+                    FollowUpComments = string.Empty,
+                    FollowUpCategory = string.Empty,
+                    FollowUpSubCategory = string.Empty,
+                    FollowUpLocation = string.Empty,
+                    FollowUpAssignedTo = string.Empty
+                };
+
+                _db.TaskAssignments.Add(newTask);
+                _db.SaveChanges();
+
+                var ocrLog = new OcrTaskLog
+                {
+                    SourceImagePath = $"/uploads/ocr/{generatedFileName}",
+                    RawText = extraction.RawText ?? string.Empty,
+                    Engine = string.IsNullOrWhiteSpace(extraction.Engine) ? "unknown" : extraction.Engine,
+                    Confidence = extraction.Confidence,
+                    CreatedAt = DateTime.Now,
+                    CreatedTaskAssignmentId = newTask.TaskAssignmentId
+                };
+
+                _db.OcrTaskLogs.Add(ocrLog);
+                _db.SaveChanges();
+
+                TempData["SuccessMessage"] = "Görev OCR ile otomatik oluşturuldu. Düzenlemek için listeden 'Edit' kullanabilirsin.";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                var safeMessage = ex.Message.Length > 500 ? ex.Message.Substring(0, 500) + "..." : ex.Message;
+                TempData["ErrorMessage"] = $"OCR sırasında hata oluştu: {safeMessage}";
+                return View();
+            }
         }
 
         // Yeni görev oluştur (GET)

@@ -255,6 +255,42 @@ namespace CRM.DataAccess.Migrations
                     b.ToTable("Notes");
                 });
 
+            modelBuilder.Entity("CRM.Models.OcrTaskLog", b =>
+                {
+                    b.Property<int>("OcrTaskLogId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OcrTaskLogId"));
+
+                    b.Property<double>("Confidence")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedTaskAssignmentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Engine")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RawText")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SourceImagePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("OcrTaskLogId");
+
+                    b.ToTable("OcrTaskLogs");
+                });
+
             modelBuilder.Entity("CRM.Models.TaskAssignment", b =>
                 {
                     b.Property<int>("TaskAssignmentId")

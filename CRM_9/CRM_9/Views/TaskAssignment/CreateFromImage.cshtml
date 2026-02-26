@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Görselden Görev Oluştur";
+}
+
+<h2 class="mb-4 fw-bold">🖼️ OCR ile Otomatik Görev Oluştur</h2>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body bg-dark rounded">
+        <p class="text-light mb-3">
+            Toplantı notu ekran görüntüsünü veya fotoğrafını yükle. Sistem OCR + basit NER ile
+            <strong>tarih, kişi ve görev içeriğini</strong> çıkarıp task oluşturacak.
+        </p>
+
+        <form asp-action="CreateFromImage" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label for="imageFile" class="form-label text-light">Görsel Seç</label>
+                <input type="file" id="imageFile" name="imageFile" class="form-control" accept=".png,.jpg,.jpeg,.bmp,.webp" required />
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-magic"></i> OCR ile Görev Oluştur
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Geri Dön
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
