@@ -3,8 +3,11 @@ import argparse
 import json
 import os
 import re
+import shutil
 from datetime import datetime
 from typing import Optional
+
+from PIL import Image, UnidentifiedImageError  # type: ignore
 
 
 def output(payload: dict, exit_code: int = 0):
@@ -47,24 +50,80 @@ def error_payload(message: str):
     }
 
 
+
+def validate_image(image_path: str):
+    if not os.path.exists(image_path):
+        output(error_payload(f"Görsel bulunamadı: {image_path}"), 1)
+
+    try:
+        with Image.open(image_path) as img:
+            img.verify()
+    except (UnidentifiedImageError, OSError) as ex:
+        output(error_payload(f"Yüklenen dosya geçerli bir görsel değil veya bozuk: {str(ex)}"), 1)
+
 def read_with_easyocr(image_path: str):
     import easyocr  # type: ignore
+    import numpy as np  # type: ignore
 
     reader = easyocr.Reader(["tr", "en"], gpu=False, verbose=False)
-    result = reader.readtext(image_path)
-    lines = [r[1] for r in result]
-    confidence = sum(r[2] for r in result) / len(result) if result else 0.0
+    
+
+    with Image.open(image_path) as image:
+        rgb_image = image.convert("RGB")
+        image_array = np.array(rgb_image)
+
+    result = reader.readtext(image_array)
+
+    if result is None:
+        raise RuntimeError("EasyOCR görüntüyü işleyemedi (None döndü).")
+
+    lines = [r[1] for r in result if isinstance(r, (list, tuple)) and len(r) >= 3]
+    confidence_values = [float(r[2]) for r in result if isinstance(r, (list, tuple)) and len(r) >= 3]
+    confidence = sum(confidence_values) / len(confidence_values) if confidence_values else 0.0
     return "\n".join(lines), confidence, "easyocr"
+
+
+def resolve_tesseract_cmd(tesseract_cmd: Optional[str]) -> Optional[str]:
+    if tesseract_cmd:
+        if os.path.isabs(tesseract_cmd):
+            return tesseract_cmd if os.path.exists(tesseract_cmd) else None
+        return tesseract_cmd
+
+    env_cmd = os.environ.get("TESSERACT_CMD") or os.environ.get("TESSERACT_PATH")
+    if env_cmd:
+        if os.path.isabs(env_cmd):
+            return env_cmd if os.path.exists(env_cmd) else None
+        return env_cmd
+
+    path_cmd = shutil.which("tesseract")
+    if path_cmd:
+        return path_cmd
+
+    common_paths = [
+        r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+        r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+        "/usr/bin/tesseract",
+        "/usr/local/bin/tesseract",
+        "/opt/homebrew/bin/tesseract",
+    ]
+
+    for candidate in common_paths:
+        if os.path.exists(candidate):
+            return candidate
+
+    return None
 
 
 def read_with_tesseract(image_path: str, tesseract_cmd: Optional[str] = None):
     import pytesseract  # type: ignore
-    from PIL import Image  # type: ignore
+    
 
-    if tesseract_cmd:
-        pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
+    resolved_tesseract_cmd = resolve_tesseract_cmd(tesseract_cmd)
+    if resolved_tesseract_cmd:
+        pytesseract.pytesseract.tesseract_cmd = resolved_tesseract_cmd
 
-    text = pytesseract.image_to_string(Image.open(image_path), lang="tur+eng")
+    with Image.open(image_path) as image:
+        text = pytesseract.image_to_string(image, lang="tur+eng")
     return text, 0.0, "tesseract"
 
 
@@ -111,6 +170,8 @@ def main():
     parser.add_argument("--image", required=True)
     parser.add_argument("--tesseract-cmd", required=False, default=None)
     args = parser.parse_args()
+
+    validate_image(args.image)
 
     easyocr_error = None
     tesseract_error = None
