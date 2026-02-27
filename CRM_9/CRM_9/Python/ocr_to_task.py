@@ -16,10 +16,20 @@ def output(payload: dict, exit_code: int = 0):
 
 
 def success_payload(raw_text: str, engine: str, confidence: float):
-    due_date_iso = extract_date(raw_text)
-    assigned_to = extract_person(raw_text, ["atanan", "sorumlu", "kişi", "assigned to"])
+    due_date_iso = extract_due_date(raw_text)
+    assigned_to = extract_assigned_to(raw_text)
     assigned_by = extract_person(raw_text, ["atayan", "veren", "assigned by"])
     task_content = extract_task_content(raw_text)
+    due_date_display = format_due_date_for_notes(due_date_iso)
+    assigned_display = assigned_to if assigned_to else "Belirtilmedi"
+    task_content_display = task_content if task_content else "Belirtilmedi"
+
+    notes = (
+        "OCR ile otomatik çıkarıldı. Lütfen kontrol edin.\n"
+        f"Teslim Tarihi: {due_date_display} | "
+        f"Atanan: {assigned_display} | "
+        f"İçerik: {task_content_display}"
+    )
 
     return {
         "IsSuccess": True,
@@ -28,7 +38,7 @@ def success_payload(raw_text: str, engine: str, confidence: float):
         "AssignedTo": assigned_to,
         "AssignedBy": assigned_by,
         "TaskDueDate": due_date_iso,
-        "TaskNotes": "OCR ile otomatik çıkarıldı. Lütfen kontrol edin.\n\n" + raw_text[:4000],
+        "TaskNotes": notes,
         "RawText": raw_text,
         "Engine": engine,
         "Confidence": confidence,
@@ -145,15 +155,94 @@ def extract_date(raw_text: str):
     return None
 
 
+def format_due_date_for_notes(due_date_iso: Optional[str]) -> str:
+    if not due_date_iso:
+        return "Belirtilmedi"
+
+    try:
+        return datetime.fromisoformat(due_date_iso).strftime("%d.%m.%Y")
+    except ValueError:
+        return due_date_iso
+
+
+def extract_labeled_value(raw_text: str, labels):
+    compact_text = re.sub(r"\s+", " ", raw_text)
+    escaped_labels = "|".join(re.escape(label) for label in labels)
+    all_boundary_labels = [
+        "teslim tarihi",
+        "deadline",
+        "due date",
+        "atanan",
+        "sorumlu",
+        "assigned to",
+        "içerik",
+        "icerik",
+        "görev",
+        "task",
+    ]
+    boundary_labels = "|".join(re.escape(label) for label in all_boundary_labels)
+
+    patterns = [
+        rf"(?:^|[\n|])\s*(?:{escaped_labels})\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|(?:{boundary_labels})\s*[:=-])|$)",
+        rf"(?:{escaped_labels})\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|(?:{boundary_labels})\s*[:=-])|$)",
+    ]
+
+    for candidate_text in [raw_text, compact_text]:
+        for pattern in patterns:
+            match = re.search(pattern, candidate_text, re.IGNORECASE)
+            if not match:
+                continue
+
+            value = re.sub(r"\s+", " ", match.group(1)).strip(" |\"'“”")
+            if value:
+                return value
+
+    return ""
+
+
+def extract_due_date(raw_text: str):
+    labeled_due_date = extract_labeled_value(raw_text, ["teslim tarihi", "deadline", "due date"])
+    if labeled_due_date:
+        parsed_due_date = extract_date(labeled_due_date)
+        if parsed_due_date:
+            return parsed_due_date
+
+    return extract_date(raw_text)
+
+
+def extract_assigned_to(raw_text: str):
+    labeled_assigned_to = extract_labeled_value(raw_text, ["atanan", "sorumlu", "assigned to"])
+    if labeled_assigned_to:
+        return labeled_assigned_to
+
+    return extract_person(raw_text, ["atanan", "sorumlu", "kişi", "assigned to"])
+
+
 def extract_person(raw_text: str, keywords):
+    boundary_labels = "|".join(
+        re.escape(label)
+        for label in ["teslim tarihi", "deadline", "due date", "atanan", "sorumlu", "assigned to", "içerik", "icerik", "görev", "task"]
+    )
+
     for keyword in keywords:
-        match = re.search(rf"{keyword}\s*[:=-]\s*([A-Za-zÇĞİÖŞÜçğıöşü\s\.]+)", raw_text, re.IGNORECASE)
+        match = re.search(
+            rf"{keyword}\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|(?:{boundary_labels})\s*[:=-])|$)",
+            raw_text,
+            re.IGNORECASE,
+        )
         if match:
-            return match.group(1).strip()
+            value = re.sub(r"\s+", " ", match.group(1)).strip(" |\"'“”")
+            if value:
+                return value
+            
     return ""
 
 
 def extract_task_content(raw_text: str):
+    labeled_content = extract_labeled_value(raw_text, ["içerik", "icerik", "görev", "task"])
+    if labeled_content:
+        return labeled_content[:500]
+    
     lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
     if not lines:
         return "OCR metni okunamadı"
