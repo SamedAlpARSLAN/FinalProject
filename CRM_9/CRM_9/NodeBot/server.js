@@ -95,6 +95,24 @@ const WORD_MAP = new Map(Object.entries({
 }));
 const toTrStem = w => WORD_MAP.get(compact(w)) || compact(w);
 
+const READ_ONLY_WARNING = 'Üzgünüm, bu chatbot sadece okuma amaçlıdır. Veri ekleme, silme, güncelleme veya oluşturma işlemi yapamam.';
+const VOICE_UNAVAILABLE_WARNING = 'Üzgünüm, ses kaydı içeriklerini bu chatbot üzerinden analiz edemem. Bu bir metin tabanlı chatbot ve ses dosyası çözümleyemez.';
+
+const TABLE_ALIASES = {
+    taskassignments: ['gorevatama', 'gorev atama', 'task assignment', 'task assignments', 'atama listesi', 'assignment list', 'gorev listesi', 'gorev listesti', 'gorev listesi tablosu'],
+    tasks: ['gorev', 'gorevler', 'task', 'tasks', 'gorev listesi', 'task list'],
+    notes: ['not', 'notlar', 'note', 'notes'],
+    calendartasks: ['takvim', 'calendar', 'takvim gorev', 'calendar tasks'],
+    dynamictabledefinitions: ['dinamik tablo', 'dynamic table', 'tablo tanim', 'table definition'],
+    dynamictabledata: ['dinamik tablo veri', 'dynamic table data', 'tablo verisi'],
+    uploadedtables: ['hazir tablo', 'hazir tablo yukle', 'uploaded tables', 'loaded tables'],
+    uploadedrows: ['hazir tablo satir', 'uploaded rows', 'table rows'],
+    dynamicboarditems: ['raci', 'board', 'dynamic board', 'raci matrix'],
+    dynamicboardcomments: ['board yorum', 'board comments', 'raci yorum'],
+    ocrtasklogs: ['ocr log', 'ocr logs', 'ocr kayit', 'ocr kayitlari']
+};
+
+
 // ---------- SQL Havuzu ----------
 let poolPromise = null;
 async function getPool() {
@@ -120,6 +138,9 @@ function buildAltKeysForTable(t) {
     if (/note/i.test(t.name)) { keys.add('not'); }
     if (/dynamic/i.test(t.name)) { keys.add('dinamik'); keys.add('hazir tablo'); keys.add('hazir tablo yukle'); }
     if (/board/i.test(t.name)) { keys.add('raci'); keys.add('dynamicboard'); }
+
+    const aliasKeys = TABLE_ALIASES[compact(t.name)] || [];
+    aliasKeys.forEach(a => keys.add(a));
     return { keys: uniq([...keys]).map(compact), parts };
 }
 
@@ -243,6 +264,40 @@ function isWriteLike(text) {
     return ['insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate', 'merge', 'ekle', 'sil', 'güncelle', 'oluştur', 'olustur', 'değiştir', 'degistir'].some(k => low.includes(k));
 }
 
+function isVoiceQuery(text) {
+    const low = normalizeQueryTypos(text);
+    return /ses\s*kaydi|ses\s*dosyasi|audio|voice|wav|mp3/.test(low);
+}
+
+
+function normalizeQueryTypos(text) {
+    const low = normalizeTR(text);
+    return low
+        .replace(/listesti/g, 'listesi')
+        .replace(/gorev\s*listesti/g, 'gorev listesi')
+        .replace(/görev\s*listesti/g, 'gorev listesi');
+}
+
+function extractIdFromText(raw, cls) {
+    if (cls?.id != null) {
+        return String(cls.id).trim();
+    }
+
+    const m = raw.match(/(?:id|ıd|idsi|id'si)\s*[:#]?\s*(\d{1,12})/i) || raw.match(/#(\d{1,12})/);
+    return m ? m[1] : null;
+}
+
+function buildIdFilterCandidates(table, idValue) {
+    if (!idValue) return [];
+    const names = [];
+    const first = pickIdColumn(table);
+    if (first) names.push(first);
+    for (const c of table.idCandidates || []) {
+        if (!names.includes(c)) names.push(c);
+    }
+    return names.map(name => ({ col: name, op: '=', val: idValue }));
+}
+
 // ---------- Tablo Bulma (güçlü kurallar) ----------
 const NEG_IDENTITY_HINTS = ['role', 'rol', 'claim', 'kimlik', 'identity', 'kullanici', 'user', 'login', 'token', 'auth', 'yetki', 'authorization'];
 
@@ -285,7 +340,7 @@ function bestTableFromText(text) {
 
 // Kesin eşleme kuralları (önce bunlar)
 function strictKeywordRoute(text) {
-    const low = normalizeTR(text);
+    const low = normalizeQueryTypos(text);
 
     // yardımcı: isim regex ile ara
     const findBy = (regexArr, prefer = []) => {
@@ -319,12 +374,12 @@ function strictKeywordRoute(text) {
         if (t) return t;
     }
     // 5) GÖREV ATAMA
-    if (/(gorev\s*atama)|\btask\s*assign/.test(low)) {
+    if (/(gorev\s*atama)|\btask\s*assign|assignment\s*list|atama\s*listesi|gorev\s*listesi|gorev\s*listesti/.test(low)) {
         const t = findBy([/^TaskAssignments?/i, /^TaskAssignment/i], ['TaskAssignments']);
         if (t) return t;
     }
     // 6) GÖREV (sadece task derse önce Tasks, yoksa Assignments)
-    if (/\bgorev\b|\btask\b/.test(low)) {
+    if (/\bgorev\b|\btask\b|gorev\s*listesi|task\s*list/.test(low)) {
         const tasks = SCHEMA.tables.find(t => /^Tasks$/i.test(t.name) || /^Task$/i.test(t.name));
         if (tasks) return tasks;
         const ta = SCHEMA.tables.find(t => /^TaskAssignments?/i.test(t.name));
@@ -421,13 +476,18 @@ io.on('connection', socket => {
     socket.on('user-message', async (text, cb) => {
         try {
             const raw = text || '';
-            const low = normalizeTR(raw);
+            const low = normalizeQueryTypos(raw);
 
             // 0) yazma engeli
             if (isWriteLike(raw)) {
-                const msg = 'Üzgünüm, bu benim yetkilerimin dışına çıkıyor. Yazma/güncelleme/silme işlemleri yapamam.';
+                const msg = READ_ONLY_WARNING;
                 socket.emit('bot-response', msg);
                 return cb && cb({ ok: false, reason: 'write_forbidden' });
+            }
+
+            if (isVoiceQuery(raw)) {
+                socket.emit('bot-response', VOICE_UNAVAILABLE_WARNING);
+                return cb && cb({ ok: false, reason: 'voice_unavailable' });
             }
 
             // 1) şema
@@ -436,7 +496,7 @@ io.on('connection', socket => {
             // 2) niyet
             const cls = await classifyIntent(raw);
             if (String(cls?.intent || '') === 'write') {
-                const msg = 'Üzgünüm, bu benim yetkilerimin dışına çıkıyor. Yazma/güncelleme/silme işlemleri yapmam.';
+                const msg = READ_ONLY_WARNING;
                 socket.emit('bot-response', msg);
                 return cb && cb({ ok: false, reason: 'write_forbidden' });
             }
@@ -457,34 +517,44 @@ io.on('connection', socket => {
 
             // 4) filtre ve kolon
             const filters = [];
-            const idCol = pickIdColumn(table);
-            if (cls?.id != null && idCol) {
-                filters.push({ col: idCol, op: '=', val: String(cls.id) });
+            const requestedId = extractIdFromText(raw, cls);
+            const idCandidates = buildIdFilterCandidates(table, requestedId);
+            if (idCandidates.length) {
+                filters.push(idCandidates[0]);
             } else {
-                const mid = raw.match(/(?:id[:\s]*)#?(\d{1,12})/i) || raw.match(/#(\d{1,12})/);
-                if (mid && idCol) filters.push({ col: idCol, op: '=', val: mid[1] });
-                else {
-                    const nameCol = table.nameCandidates?.[0];
-                    if (nameCol) {
-                        const q = raw.match(/"([^"]+)"/) || raw.match(/'([^']+)'/);
-                        const guess = q ? q[1] : null;
-                        if (guess?.trim()) filters.push({ col: nameCol, op: 'like', val: guess.trim() });
-                    }
+                const nameCol = table.nameCandidates?.[0];
+                if (nameCol) {
+                    const q = raw.match(/"([^"]+)"/) || raw.match(/'([^']+)'/);
+                    const guess = q ? q[1] : null;
+                    if (guess?.trim()) filters.push({ col: nameCol, op: 'like', val: guess.trim() });
                 }
             }
             const selectCols = parseRequestedColumns(raw, table);
 
             // 5) “özet/yorum/bilgi”
-            const wantsSummary = /özet|ozet|yorum|yorumla|describe|columns?|schema|bilgi|analiz|istatistik/.test(low);
+            const wantsSummary = /özet|ozet|yorum|yorumla|describe|summary|columns?|schema|bilgi|analiz|istatistik|yorumlar\s*misin/.test(low);
             if (wantsSummary) {
-                const payload = await summarizeTable(table, filters, selectCols);
+                let summaryFilters = filters;
+                let payload = await summarizeTable(table, summaryFilters, selectCols);
+
+                if (requestedId && idCandidates.length > 1 && payload.includes('🔢 Kayıt sayısı: 0')) {
+                    for (const candidateFilter of idCandidates.slice(1)) {
+                        const nextPayload = await summarizeTable(table, [candidateFilter], selectCols);
+                        if (!nextPayload.includes('🔢 Kayıt sayısı: 0')) {
+                            summaryFilters = [candidateFilter];
+                            payload = nextPayload;
+                            break;
+                        }
+                    }
+                }
                 socket.emit('bot-response', payload);
                 return cb && cb({ ok: true, summary: true, table: table.fqName });
             }
 
             // 6) listeleme
-            const wantsAll = /bütün verileri yaz|butun verileri yaz|tüm verileri yaz|tum verileri yaz|hepsini yaz/.test(low);
-            const limit = wantsAll ? 1000 : 200;
+            const wantsAll = /bütün verileri yaz|butun verileri yaz|tüm verileri yaz|tum verileri yaz|hepsini yaz|all data|write all data/.test(low);
+            const wantsAllProperties = /tum ozellik|tüm özellik|butun ozellik|all properties|all fields/.test(low);
+            const limit = wantsAll ? 1000 : (wantsAllProperties ? 50 : 200);
 
             const { sql, inputs } = buildSelectQuery(table, filters, limit, selectCols);
             const req = (await getPool()).request();
@@ -492,18 +562,33 @@ io.on('connection', socket => {
             const rs = await req.query(sql);
             const rows = rs.recordset || [];
 
+            if (!rows.length && requestedId && idCandidates.length > 1) {
+                for (const candidateFilter of idCandidates.slice(1)) {
+                    const retry = buildSelectQuery(table, [candidateFilter], limit, selectCols);
+                    const retryReq = (await getPool()).request();
+                    for (const k of Object.keys(retry.inputs || {})) { const { type, value } = retry.inputs[k]; retryReq.input(k, type, value); }
+                    const retryRs = await retryReq.query(retry.sql);
+                    if ((retryRs.recordset || []).length) {
+                        rows.length = 0;
+                        rows.push(...retryRs.recordset);
+                        break;
+                    }
+                }
+            }
+            
             if (!rows.length) {
                 socket.emit('bot-response', `🔎 ${table.name} tablosunda kriterlere uygun kayıt bulunamadı.`);
                 return cb && cb({ ok: true, count: 0, table: table.fqName, rows: [] });
             }
 
-            const sampleKeys = Object.keys(rows[0] || {}).slice(0, 12);
-            const preview = rows.slice(0, Math.min(5, rows.length)).map(r => {
+            const sampleKeys = wantsAllProperties ? Object.keys(rows[0] || {}) : Object.keys(rows[0] || {}).slice(0, 12);
+            const visibleCount = wantsAllProperties ? Math.min(10, rows.length) : Math.min(5, rows.length);
+            const preview = rows.slice(0, visibleCount).map(r => {
                 const o = {}; sampleKeys.forEach(k => o[k] = r[k]); return o;
             });
 
             socket.emit('bot-response', [
-                `✅ ${table.name} (${rows.length} kayıt — ilk ${Math.min(5, rows.length)} gösterildi):`,
+                `✅ ${table.name} (${rows.length} kayıt — ilk ${visibleCount} gösterildi):`,
                 '```json', JSON.stringify(preview, null, 2), '```',
                 wantsAll && rows.length > preview.length ? 'ℹ️ Tüm kayıtlar çekildi; önizlemede ilk satırlar gösterildi.' : ''
             ].join('\n'));

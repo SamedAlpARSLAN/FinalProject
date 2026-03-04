@@ -138,10 +138,31 @@
     @await RenderSectionAsync("Scripts", required: false)
 
     <!-- 🔽 Chatbot HTML Bileşeni -->
+    <button id="chat-launcher" type="button" aria-label="Chatbotu aç">💬 Asistan</button>
     <div id="chatbot-container">
-        <div id="chat-header">Asistan</div>
+        <div id="chat-header">
+            <div class="chat-title-wrap">
+                <span class="chat-title">Asistan</span>
+                <span class="chat-subtitle">Tablo sorguları • Salt Okunur</span>
+            </div>
+            <div class="chat-header-actions">
+                <button id="chat-minimize" type="button">Küçült</button>
+                <button id="chat-close" type="button">Kapat</button>
+            </div>
+        </div>
         <div id="chat-messages"></div>
-        <input type="text" id="chat-input" placeholder="Mesajınızı yazın..." />
+        <div id="chat-quick-actions">
+            <button type="button" class="chat-chip" data-template="Görev Atama sekmesindeki Id:19 olan veriyi özetle">Özetle</button>
+            <button type="button" class="chat-chip" data-template="Görev Atama sekmesindeki Id:19 olan veriyi yorumla">Yorumla</button>
+            <button type="button" class="chat-chip" data-template="Görev Atama sekmesindeki Id:19 olan verinin bütün özelliklerini yaz">Tüm Özellikler</button>
+        </div>
+        <div id="chat-input-row">
+            <input type="text" id="chat-input" placeholder="Mesajınızı yazın..." />
+            <button id="chat-send" type="button">Gönder</button>
+        </div>
+        <div id="chat-footer-actions">
+            <button id="chat-clear" type="button">Konuşmaları Sil</button>
+        </div>
     </div>
 
     <!-- 🔽 Chatbot Socket ve JS -->

@@ -7,7 +7,7 @@ import shutil
 from datetime import datetime
 from typing import Optional
 
-from PIL import Image, UnidentifiedImageError  # type: ignore
+from PIL import Image, ImageEnhance, ImageFilter, UnidentifiedImageError  # type: ignore
 
 
 def output(payload: dict, exit_code: int = 0):
@@ -71,26 +71,71 @@ def validate_image(image_path: str):
     except (UnidentifiedImageError, OSError) as ex:
         output(error_payload(f"Yüklenen dosya geçerli bir görsel değil veya bozuk: {str(ex)}"), 1)
 
+
+
+def prepare_image_variants(image_path: str):
+    with Image.open(image_path) as src:
+        rgb = src.convert("RGB")
+
+    gray = ImageEnhance.Contrast(rgb.convert("L")).enhance(1.7)
+    sharp = gray.filter(ImageFilter.SHARPEN)
+    bw = sharp.point(lambda p: 255 if p > 155 else 0)
+
+    return {
+        "original": rgb,
+        "gray": gray,
+        "sharp": sharp,
+        "bw": bw,
+    }
+
+
+def score_ocr_text(text: str) -> float:
+    normalized = re.sub(r"\s+", " ", text or "").strip()
+    if not normalized:
+        return 0.0
+
+    has_labels = sum(
+        1 for k in ["teslim tarihi", "atanan", "atayan", "icerik", "içerik", "task", "gorev"]
+        if k in normalized.lower()
+    )
+    tr_chars = len(re.findall(r'[çğıöşüÇĞİÖŞÜ]', normalized))
+    delimiter_artifacts = len(re.findall(r'(//|\|\|)', normalized))
+    return len(normalized) + (has_labels * 40) + (tr_chars * 3) - (delimiter_artifacts * 15)
+
+
 def read_with_easyocr(image_path: str):
     import easyocr  # type: ignore
     import numpy as np  # type: ignore
 
     reader = easyocr.Reader(["tr", "en"], gpu=False, verbose=False)
-    
+    variants = prepare_image_variants(image_path)
 
-    with Image.open(image_path) as image:
-        rgb_image = image.convert("RGB")
-        image_array = np.array(rgb_image)
+    best_text = ""
+    best_conf = 0.0
+    best_score = -1.0
 
-    result = reader.readtext(image_array)
+    for _, image in variants.items():
+        image_array = np.array(image.convert("RGB"))
+        result = reader.readtext(image_array)
 
-    if result is None:
+        if result is None:
+            continue
+
+        lines = [r[1] for r in result if isinstance(r, (list, tuple)) and len(r) >= 3 and str(r[1]).strip()]
+        confidence_values = [float(r[2]) for r in result if isinstance(r, (list, tuple)) and len(r) >= 3]
+        confidence = sum(confidence_values) / len(confidence_values) if confidence_values else 0.0
+        text = "\n".join(lines)
+        score = score_ocr_text(text)
+
+        if score > best_score:
+            best_text = text
+            best_conf = confidence
+            best_score = score
+
+    if best_score < 0:
         raise RuntimeError("EasyOCR görüntüyü işleyemedi (None döndü).")
 
-    lines = [r[1] for r in result if isinstance(r, (list, tuple)) and len(r) >= 3]
-    confidence_values = [float(r[2]) for r in result if isinstance(r, (list, tuple)) and len(r) >= 3]
-    confidence = sum(confidence_values) / len(confidence_values) if confidence_values else 0.0
-    return "\n".join(lines), confidence, "easyocr"
+    return best_text, best_conf, "easyocr"
 
 
 def resolve_tesseract_cmd(tesseract_cmd: Optional[str]) -> Optional[str]:
@@ -125,16 +170,24 @@ def resolve_tesseract_cmd(tesseract_cmd: Optional[str]) -> Optional[str]:
 
 
 def read_with_tesseract(image_path: str, tesseract_cmd: Optional[str] = None):
-    import pytesseract  # type: ignore
-    
+    import pytesseract  # type: ignore    
 
     resolved_tesseract_cmd = resolve_tesseract_cmd(tesseract_cmd)
     if resolved_tesseract_cmd:
         pytesseract.pytesseract.tesseract_cmd = resolved_tesseract_cmd
 
-    with Image.open(image_path) as image:
-        text = pytesseract.image_to_string(image, lang="tur+eng")
-    return text, 0.0, "tesseract"
+    variants = prepare_image_variants(image_path)
+    best_text = ""
+    best_score = -1.0
+
+    for _, image in variants.items():
+        text = pytesseract.image_to_string(image, lang="tur+eng", config="--oem 3 --psm 6")
+        score = score_ocr_text(text)
+        if score > best_score:
+            best_text = text
+            best_score = score
+
+    return best_text, 0.0, "tesseract"
 
 
 def extract_date(raw_text: str):
@@ -165,6 +218,23 @@ def format_due_date_for_notes(due_date_iso: Optional[str]) -> str:
         return due_date_iso
 
 
+
+
+def clean_extracted_value(value: str, preserve_sentence_dot: bool = False) -> str:
+    if not value:
+        return ""
+
+    cleaned = re.sub(r"\s+", " ", value).strip(" |\"'“”")
+    cleaned = re.sub(r"(?:\s*(?:\|{1,2}|/{2,}|-{2,})\s*)+$", "", cleaned).strip()
+
+    if preserve_sentence_dot:
+        cleaned = cleaned.rstrip(" |/\\")
+    else:
+        cleaned = cleaned.rstrip(" |/\\.;,:-")
+
+    return cleaned.strip()
+
+
 def extract_labeled_value(raw_text: str, labels):
     compact_text = re.sub(r"\s+", " ", raw_text)
     escaped_labels = "|".join(re.escape(label) for label in labels)
@@ -183,8 +253,8 @@ def extract_labeled_value(raw_text: str, labels):
     boundary_labels = "|".join(re.escape(label) for label in all_boundary_labels)
 
     patterns = [
-        rf"(?:^|[\n|])\s*(?:{escaped_labels})\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|(?:{boundary_labels})\s*[:=-])|$)",
-        rf"(?:{escaped_labels})\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|(?:{boundary_labels})\s*[:=-])|$)",
+        rf"(?:^|[\n|])\s*(?:{escaped_labels})\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|//|(?:{boundary_labels})\s*[:=-])|$)",
+        rf"(?:{escaped_labels})\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|//|(?:{boundary_labels})\s*[:=-])|$)",
     ]
 
     for candidate_text in [raw_text, compact_text]:
@@ -193,7 +263,7 @@ def extract_labeled_value(raw_text: str, labels):
             if not match:
                 continue
 
-            value = re.sub(r"\s+", " ", match.group(1)).strip(" |\"'“”")
+            value = clean_extracted_value(match.group(1), preserve_sentence_dot=True)
             if value:
                 return value
 
@@ -226,12 +296,12 @@ def extract_person(raw_text: str, keywords):
 
     for keyword in keywords:
         match = re.search(
-            rf"{keyword}\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|(?:{boundary_labels})\s*[:=-])|$)",
+            rf"{keyword}\s*[:=-]\s*(.+?)(?=\s*(?:[|]|\n|//|(?:{boundary_labels})\s*[:=-])|$)",
             raw_text,
             re.IGNORECASE,
         )
         if match:
-            value = re.sub(r"\s+", " ", match.group(1)).strip(" |\"'“”")
+            value = clean_extracted_value(match.group(1), preserve_sentence_dot=True)
             if value:
                 return value
             
@@ -241,7 +311,7 @@ def extract_person(raw_text: str, keywords):
 def extract_task_content(raw_text: str):
     labeled_content = extract_labeled_value(raw_text, ["içerik", "icerik", "görev", "task"])
     if labeled_content:
-        return labeled_content[:500]
+        return labeled_content.strip()
     
     lines = [l.strip() for l in raw_text.splitlines() if l.strip()]
     if not lines:
@@ -249,7 +319,7 @@ def extract_task_content(raw_text: str):
 
     priority_line = next((line for line in lines if len(line) > 10), lines[0])
     cleaned = re.sub(r"^(görev|iş|task)\s*[:=-]\s*", "", priority_line, flags=re.IGNORECASE)
-    return cleaned[:500]
+    return cleaned.strip()
 
 
 def main():
@@ -265,17 +335,23 @@ def main():
     easyocr_error = None
     tesseract_error = None
 
+    candidates = []
+
     try:
         text, confidence, engine = read_with_easyocr(args.image)
-        return output(success_payload(text, engine, confidence), 0)
+        candidates.append((score_ocr_text(text), text, confidence, engine))
     except Exception as ex:
         easyocr_error = str(ex)
 
     try:
         text, confidence, engine = read_with_tesseract(args.image, args.tesseract_cmd)
-        return output(success_payload(text, engine, confidence), 0)
+        candidates.append((score_ocr_text(text), text, confidence, engine))
     except Exception as ex:
         tesseract_error = str(ex)
+
+    if candidates:
+        _, text, confidence, engine = sorted(candidates, key=lambda item: item[0], reverse=True)[0]
+        return output(success_payload(text, engine, confidence), 0)
 
     message = (
         "OCR başarısız. EasyOCR ve Tesseract birlikte çalışmadı. "
