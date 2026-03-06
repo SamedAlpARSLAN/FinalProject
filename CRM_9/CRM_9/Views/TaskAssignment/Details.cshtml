@@ -35,7 +35,16 @@
         <dd class="col-sm-8">@Model.TaskDueDate.ToString("dd.MM.yyyy HH:mm")</dd>
 
         <dt class="col-sm-4">Tamamlanma Tarihi</dt>
-        <dd class="col-sm-8">@Model.CompletedDate?.ToString("dd.MM.yyyy HH:mm") ?? "<i class='text-muted'>Henüz tamamlanmadı</i>"</dd>
+        <dd class="col-sm-8">
+            @if (Model.CompletedDate.HasValue)
+            {
+                @Model.CompletedDate.Value.ToString("dd.MM.yyyy HH:mm")
+            }
+            else
+            {
+                <span class="text-muted">Henüz tamamlanmadı</span>
+            }
+        </dd>
 
         <dt class="col-sm-4">Tip</dt>
         <dd class="col-sm-8">@Model.TaskType</dd>
@@ -106,3 +115,4 @@
         </a>
     </div>
 </div>
+

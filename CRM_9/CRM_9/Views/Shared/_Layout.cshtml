@@ -1,172 +1,293 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var controller = (ViewContext.RouteData.Values["controller"]?.ToString() ?? "").ToLowerInvariant();
+    var action = (ViewContext.RouteData.Values["action"]?.ToString() ?? "").ToLowerInvariant();
+
+    var guideTitle = "Bu Sayfa Nasil Kullanilir?";
+    var guideIntro = "Bu bolumdeki adimlari sirasiyla takip ederek islemleri daha hizli ve hatasiz yurutebilirsin.";
+    string[] guideSteps = new[]
+    {
+        "Form alanlarini doldurmadan once sayfa amacini kontrol et.",
+        "Islem sonunda kayit listesini yenileyip sonucu dogrula.",
+        "Hata riskini azaltmak icin kritik alanlari ikinci kez gozden gecir.",
+        "Gorev ilerlemesini guncel listelerden gun sonunda kisa bir kontrolle kapat."
+    };
+
+    switch (controller)
+    {
+        case "home":
+            guideTitle = "Ana Sayfa Rehberi";
+            guideIntro = "Ana sayfa, tum modullere hizli gecis ve gunluk operasyonu tek merkezden baslatmak icin tasarlandi.";
+            guideSteps = new[]
+            {
+                "Ustteki hizli eylem dugmeleriyle gorev, takvim veya istatistik akisina dogrudan gec.",
+                "Gunluk Plan Panosu'nda tarih secerek o gunun takvim verisini anlik gor.",
+                "Alt modullerden ihtiyac duydugun bolume tek tikla gir ve calismaya devam et.",
+                "Gunun sonunda Istatistik ekranindan genel performansi kontrol et."
+            };
+            break;
+        case "taskassignment":
+            guideTitle = "Gorev Atama Rehberi";
+            guideIntro = "Bu modul, gorevleri kisi bazli atama, takip etme ve kapanis surecini ayrintili yonetmek icin kullanilir.";
+            guideSteps = new[]
+            {
+                "Yeni kayitta gorev icerigi, durum, oncelik, son tarih ve atayan/atanan alanlarini eksiksiz doldur.",
+                "Takip sureci varsa FollowUp alanlarini (tarih, durum, not) girerek sonraki adimi netlestir.",
+                "Liste ekraninda kaydi acip Detay, Duzenle ve Sil islemlerini ilgili butonlardan yonet.",
+                "Geciken veya yuksek oncelikli kayitlari filtreleyip once kritik isleri tamamla."
+            };
+            break;
+        case "task":
+            guideTitle = "Gorev/Gorevler Rehberi";
+            guideIntro = "Bu bolum, bireysel gorevleri, alt gorev iliskilerini ve tamamlanma durumunu takip etmeni saglar.";
+            guideSteps = new[]
+            {
+                "Gorev olustururken baslik, aciklama, son tarih, oncelik ve atanan bilgilerini gir.",
+                "Gerekliyse ParentTask iliskisi kurarak alt gorev hiyerarsisini olustur.",
+                "RACI kullaniyorsan IncludeRACI secenegini acip RACI metnini ekle.",
+                "Tamamlanan gorevleri isaretleyip acik kalan gorevleri son tarihe gore onceliklendir."
+            };
+            break;
+        case "calendar":
+            guideTitle = "Takvim Rehberi";
+            guideIntro = "Takvim modulunde aylik, haftalik ve gunluk gorunumler ile zaman bazli gorev planlamasi yapabilirsin.";
+            guideSteps = new[]
+            {
+                "Aylik/Haftalik/Gunluk gorunum dugmeleriyle ihtiyac duydugun perspektifi sec.",
+                "Takvim gununden Gorev Ekle diyerek baslik, tarih-saat, renk, konum ve sorumlu bilgisi gir.",
+                "Tekrarlayan gorev ve hatirlatma saatlerini ekleyerek periyodik planlamayi guclendir.",
+                "Kart uzerindeki duzenle/sil butonlariyla kayitlari anlik olarak guncelle."
+            };
+            break;
+        case "note":
+            guideTitle = "Not Rehberi";
+            guideIntro = "Not modulunde metin notlari kategorize ederek saklayabilir, duzenleyebilir ve hizli bulabilirsin.";
+            guideSteps = new[]
+            {
+                "Not olustururken baslik ve icerik alanlarini net bir anlatimla doldur.",
+                "Kategori ve etiket girerek notlari filtreleme ve arama icin hazir hale getir.",
+                "Varsa ses dosyasini nota baglayabilirsin; dosya yolu kayitla birlikte tutulur.",
+                "Detay ve duzenleme ekranlarindan notu guncelleyip gereksiz kayitlari silebilirsin."
+            };
+            break;
+        case "dynamictable":
+            guideTitle = "Dinamik Tablo Rehberi";
+            guideIntro = "Bu modulde kendi tablo yapini tanimlayip satir bazli veri yonetimi yapabilirsin.";
+            guideSteps = new[]
+            {
+                "Once tabloyu olusturup kolon basliklarini is kurallarina uygun sekilde belirle.",
+                "Tabloya satir eklerken alan formatlarini tutarli kullanarak veri kalitesini koru.",
+                "Satir detayinda duzenleme/silme islemleriyle kayitlari guncel tut.",
+                "Ihtiyac halinde tablo verisini disa aktarip raporlama akislariyla entegre et."
+            };
+            break;
+        case "dynamictables":
+            guideTitle = "Hazir Tablo Yukle Rehberi";
+            guideIntro = "Hazir dosyalari (CSV/Excel) sisteme alip satir bazli inceleme ve duzenleme bu modulde yapilir.";
+            guideSteps = new[]
+            {
+                "Yukleme oncesi dosya kolon adlarini ve veri tiplerini kontrol et.",
+                "Dosyayi yukledikten sonra satir sayisi ve icerik butunlugunu detay ekraninda dogrula.",
+                "Gerekiyorsa tekil satir ekleme/silme veya guncelleme islemlerini tablo detayindan yap.",
+                "Veri senkronizasyonu icin tablo adini anlamli secip versiyon takibini kolaylastir."
+            };
+            break;
+        case "dynamicboard":
+            guideTitle = "RACI Rehberi";
+            guideIntro = "RACI modulu, rol bazli sorumluluk dagitimi ve ilerleme takibini merkezi sekilde yonetir.";
+            guideSteps = new[]
+            {
+                "Yeni kayit acarken baslik, tarih araligi ve ilerleme yuzdesini belirle.",
+                "R, A, C, I rollerini bosluk kalmayacak sekilde dagitip sahipligi netlestir.",
+                "Yorum alanlarini kullanarak karar gecmisini ve ekip iletisimini kaydet.",
+                "Raci Overview ve Raci Summary ekranlariyla toplu gorunumu duzenli incele."
+            };
+            break;
+        case "statistics":
+            guideTitle = "Istatistik Rehberi";
+            guideIntro = "Istatistik modulu, gorev ve takvim verilerini karar destek icin ozet ve grafik olarak sunar.";
+            guideSteps = new[]
+            {
+                "Gorev tamamlama orani panelinden genel ilerleme seviyesini kontrol et.",
+                "Yogun gunler listesiyle zaman baskisi olan tarihlere odaklan.",
+                "Kategori ve tur dagilimlarindan dengesiz alanlari tespit edip aksiyon planla.",
+                "Detay ve Grafik ekranlariyla veriyi daha derin analiz ederek surec iyilestir."
+            };
+            break;
+        case "privacy":
+            guideTitle = "Gizlilik Rehberi";
+            guideIntro = "Bu sayfa veri kullanimi, saklama ilkeleri ve erisim sinirlari konusunda referans dokumanidir.";
+            guideSteps = new[]
+            {
+                "Politika metnini basindan sona inceleyip kapsam ve sorumluluklari netlestir.",
+                "Ekibinle calisiyorsan kurum kurallariyla uyumunu madde madde kontrol et.",
+                "Guncelleme oldugunda ilgili ekip uyelerine degisiklikleri bildir.",
+                "Supheli bir durum gorursen teknik yoneticiye hizli bildirim gec."
+            };
+            break;
+    }
+}
+<!DOCTYPE html>
+<html lang="tr">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - ZamanSayar</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/CRM_9.styles.css" asp-append-version="true" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
-
-    <style>
-        html, body {
-            height: 100%;
-        }
-
-        body {
-            display: flex;
-            flex-direction: column;
-            background-color: #2b2b2b;
-            font-family: "Segoe UI", Roboto, sans-serif;
-            color: #e3e3e3;
-        }
-
-        main {
-            flex: 1;
-        }
-
-        header .navbar {
-            background-color: #212121;
-            border-bottom: 1px solid #444;
-        }
-
-        .navbar-brand {
-            font-weight: 700;
-            color: #f1f1f1 !important;
-        }
-
-        .nav-link {
-            color: #cccccc !important;
-            font-weight: 500;
-        }
-
-            .nav-link:hover {
-                color: #ffffff !important;
-            }
-
-        .container {
-            padding-top: 20px;
-            padding-bottom: 40px;
-        }
-
-        footer {
-            background-color: #212121;
-            border-top: 1px solid #444;
-            font-size: 0.9rem;
-            color: #bbbbbb;
-            box-shadow: 0 -1px 4px rgba(0,0,0,0.1);
-        }
-
-            footer a {
-                color: #999;
-                text-decoration: none;
-            }
-
-                footer a:hover {
-                    color: #ddd;
-                }
-    </style>
-
-    <!-- Chatbot CSS -->
     <link rel="stylesheet" href="~/chatbot/chatbot.css" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark border-bottom shadow-sm">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Zaman Sayar</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+<body class="layout-sidebar">
+    <div class="app-root">
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <aside class="app-sidebar" id="app-sidebar" aria-label="Ana menu">
+            <div class="app-brand">
+                <a class="brand-link" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><i class="bi bi-grid-1x2-fill"></i></span>
+                    <span class="brand-text">Zaman Sayar</span>
+                </a>
+                <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Menuyu kapat">
+                    <i class="bi bi-x-lg"></i>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ev</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="TaskAssignment" asp-action="Index">Görev Atama</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="DynamicTable" asp-action="Index">Dinamik Tablo</a>
-                        </li>                        
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Calendar" asp-action="Index">Takvim</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="DynamicTables" asp-action="Index">Hazır Tablo Yükle</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Note" asp-action="Index">Not</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Task" asp-action="Index">Görev/Görevler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="DynamicBoard" asp-action="Index">RACI</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Statistics" asp-action="Index">İstatistik</a>
-                        </li>
-                        
-                    </ul>
-                </div>
             </div>
-        </nav>
-    </header>
 
-    <div class="container mt-3 mb-4">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+            <nav class="app-nav" aria-label="Uygulama sayfalari">
+                <a class="app-nav-link @(controller == "home" && action == "index" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house-door"></i><span>Ev</span></a>
+                <a class="app-nav-link @(controller == "home" && action == "privacy" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy"><i class="bi bi-shield-lock"></i><span>Gizlilik</span></a>
+                <a class="app-nav-link @(controller == "taskassignment" ? "active" : "")" asp-area="" asp-controller="TaskAssignment" asp-action="Index"><i class="bi bi-list-check"></i><span>Gorev Atama</span></a>
+                <a class="app-nav-link @(controller == "dynamictable" ? "active" : "")" asp-area="" asp-controller="DynamicTable" asp-action="Index"><i class="bi bi-table"></i><span>Dinamik Tablo</span></a>
+                <a class="app-nav-link @(controller == "calendar" ? "active" : "")" asp-area="" asp-controller="Calendar" asp-action="Index"><i class="bi bi-calendar3"></i><span>Takvim</span></a>
+                <a class="app-nav-link @(controller == "dynamictables" ? "active" : "")" asp-area="" asp-controller="DynamicTables" asp-action="Index"><i class="bi bi-upload"></i><span>Hazir Tablo Yukle</span></a>
+                <a class="app-nav-link @(controller == "note" ? "active" : "")" asp-area="" asp-controller="Note" asp-action="Index"><i class="bi bi-journal-text"></i><span>Not</span></a>
+                <a class="app-nav-link @(controller == "task" ? "active" : "")" asp-area="" asp-controller="Task" asp-action="Index"><i class="bi bi-check2-square"></i><span>Gorev/Gorevler</span></a>
+                <a class="app-nav-link @(controller == "dynamicboard" ? "active" : "")" asp-area="" asp-controller="DynamicBoard" asp-action="Index"><i class="bi bi-diagram-3"></i><span>RACI</span></a>
+                <a class="app-nav-link @(controller == "statistics" ? "active" : "")" asp-area="" asp-controller="Statistics" asp-action="Index"><i class="bi bi-graph-up-arrow"></i><span>Istatistik</span></a>
+            </nav>
 
-    <footer class="text-center py-3 mt-auto">
-        <div class="container">
-            &copy; 2025 - Zaman Sayar - <a asp-area="" asp-controller="Home" asp-action="Privacy" class="text-muted">Gizlilik</a>
+            <div class="sidebar-actions">
+                <button type="button" class="side-btn" id="layout-mode-toggle">Ust Menuye Gec</button>
+                <button type="button" class="side-btn" id="theme-toggle-side">Siyah Mod</button>
+                <button type="button" class="side-btn side-btn-ghost" id="sidebar-collapse-btn">Menuyu Daralt</button>
+            </div>
+        </aside>
+
+        <div class="app-main">
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" id="sidebar-toggle-btn" class="topbar-icon-btn" aria-label="Menuyu ac">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div>
+                        <p class="topbar-kicker">Calisma Alani</p>
+                        <h1 class="topbar-title">@ViewData["Title"]</h1>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <span class="topbar-badge"><i class="bi bi-stars"></i> Uretken Mod</span>
+                    <a class="topbar-switch topbar-link" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                    <button type="button" class="topbar-switch" id="theme-toggle-top">Siyah Mod</button>
+                    <button type="button" class="topbar-switch" id="sidebar-collapse-top">Menuyu Daralt</button>
+                    <button type="button" class="topbar-switch" id="layout-mode-toggle-top">Ust Menu</button>
+                </div>
+            </header>
+
+            <nav class="top-nav-links" aria-label="Ust menu">
+                <a class="top-nav-link @(controller == "home" && action == "index" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Ev</a>
+                <a class="top-nav-link @(controller == "home" && action == "privacy" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                <a class="top-nav-link @(controller == "taskassignment" ? "active" : "")" asp-area="" asp-controller="TaskAssignment" asp-action="Index">Gorev Atama</a>
+                <a class="top-nav-link @(controller == "dynamictable" ? "active" : "")" asp-area="" asp-controller="DynamicTable" asp-action="Index">Dinamik Tablo</a>
+                <a class="top-nav-link @(controller == "calendar" ? "active" : "")" asp-area="" asp-controller="Calendar" asp-action="Index">Takvim</a>
+                <a class="top-nav-link @(controller == "dynamictables" ? "active" : "")" asp-area="" asp-controller="DynamicTables" asp-action="Index">Hazir Tablo Yukle</a>
+                <a class="top-nav-link @(controller == "note" ? "active" : "")" asp-area="" asp-controller="Note" asp-action="Index">Not</a>
+                <a class="top-nav-link @(controller == "task" ? "active" : "")" asp-area="" asp-controller="Task" asp-action="Index">Gorev/Gorevler</a>
+                <a class="top-nav-link @(controller == "dynamicboard" ? "active" : "")" asp-area="" asp-controller="DynamicBoard" asp-action="Index">RACI</a>
+                <a class="top-nav-link @(controller == "statistics" ? "active" : "")" asp-area="" asp-controller="Statistics" asp-action="Index">Istatistik</a>
+            </nav>
+
+            <main class="page-frame" role="main">
+                <div class="page-body">
+                    @RenderBody()
+
+                    <section class="page-guide" aria-label="Sayfa kullanim rehberi">
+                        <div class="guide-header">
+                            <h2>@guideTitle</h2>
+                            <span class="guide-tag">Adim Adim</span>
+                        </div>
+                        <p class="guide-intro">@guideIntro</p>
+                        <ol class="guide-list">
+                            @foreach (var step in guideSteps)
+                            {
+                                <li>@step</li>
+                            }
+                        </ol>
+                    </section>
+                </div>
+            </main>
+
+            <footer class="app-footer">
+                <div class="app-footer-meta">
+                    <strong>Zaman Sayar</strong> - 2026
+                </div>
+                <div class="app-footer-links">
+                    <a class="app-footer-link" asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+                </div>
+            </footer>
         </div>
-    </footer>
+    </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 
-    <!-- 🔽 Chatbot HTML Bileşeni -->
-    <button id="chat-launcher" type="button" aria-label="Chatbotu aç">💬 Asistan</button>
-    <div id="chatbot-container">
+    <button id="chat-launcher" type="button" aria-label="ZamanChat'i ac">
+        <span class="launcher-icon" aria-hidden="true"><i class="bi bi-chat-dots-fill"></i></span>
+        <span class="launcher-label">ZamanChat</span>
+    </button>
+
+    <div id="chatbot-container" class="closed" aria-live="polite">
         <div id="chat-header">
             <div class="chat-title-wrap">
-                <span class="chat-title">Asistan</span>
-                <span class="chat-subtitle">Tablo sorguları • Salt Okunur</span>
+                <span class="chat-title"><i class="bi bi-robot me-1"></i>ZamanChat</span>
+                <span id="chat-status" class="chat-subtitle">Baglaniyor...</span>
             </div>
             <div class="chat-header-actions">
-                <button id="chat-minimize" type="button">Küçült</button>
+                <button id="chat-expand" type="button">Buyut</button>
+                <button id="chat-minimize" type="button">Kucult</button>
                 <button id="chat-close" type="button">Kapat</button>
             </div>
         </div>
+
         <div id="chat-messages"></div>
+
         <div id="chat-quick-actions">
-            <button type="button" class="chat-chip" data-template="Görev Atama sekmesindeki Id:19 olan veriyi özetle">Özetle</button>
-            <button type="button" class="chat-chip" data-template="Görev Atama sekmesindeki Id:19 olan veriyi yorumla">Yorumla</button>
-            <button type="button" class="chat-chip" data-template="Görev Atama sekmesindeki Id:19 olan verinin bütün özelliklerini yaz">Tüm Özellikler</button>
+            <button type="button" class="chat-chip" data-template="Takvim de 22.10.2025 gununu ozetle">Takvim Ozet</button>
+            <button type="button" class="chat-chip" data-template="Gorev Atama da Id:5 olan veriyi ozetle">Gorev Ozet</button>
+            <button type="button" class="chat-chip" data-template="RACI de Id:10 olan verinin butun bilgilerini yaz">RACI Bilgi</button>
         </div>
+
         <div id="chat-input-row">
-            <input type="text" id="chat-input" placeholder="Mesajınızı yazın..." />
-            <button id="chat-send" type="button">Gönder</button>
+            <input type="text" id="chat-input" placeholder="Mesajinizi yazin..." />
+            <button id="chat-send" type="button">Gonder</button>
         </div>
+
         <div id="chat-footer-actions">
-            <button id="chat-clear" type="button">Konuşmaları Sil</button>
+            <button id="chat-clear" type="button">Konusmalari Sil</button>
         </div>
     </div>
 
-    <!-- 🔽 Chatbot Socket ve JS -->
     <script src="https://cdn.socket.io/4.6.1/socket.io.min.js"></script>
     <script src="~/chatbot/chatbot.js"></script>
 </body>
 </html>
+
+
+
+

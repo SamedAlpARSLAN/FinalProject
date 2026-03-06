@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace CRM.Models
 {
@@ -18,5 +12,7 @@ namespace CRM.Models
         public double Confidence { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public int? CreatedTaskAssignmentId { get; set; }
+
+        public TaskAssignment? CreatedTaskAssignment { get; set; }
     }
 }

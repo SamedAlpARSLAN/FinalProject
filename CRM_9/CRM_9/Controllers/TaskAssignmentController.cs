@@ -65,13 +65,24 @@ namespace CRM_9.Controllers
             {
                 var extraction = await _ocrTaskExtractionService.ExtractFromImageAsync(absoluteFilePath);
 
+                var taskContent = string.IsNullOrWhiteSpace(extraction.TaskContent)
+                    ? "OCR ile çıkarılan görev"
+                    : extraction.TaskContent.Trim();
+                var assignedTo = string.IsNullOrWhiteSpace(extraction.AssignedTo)
+                    ? "Belirsiz"
+                    : extraction.AssignedTo.Trim();
+                var assignedBy = string.IsNullOrWhiteSpace(extraction.AssignedBy)
+                    ? "OCR"
+                    : extraction.AssignedBy.Trim();
+                var structuredTaskNotes = BuildStructuredTaskNotes(extraction.TaskDueDate, assignedTo, taskContent);
+
                 var newTask = new TaskAssignment
                 {
-                    TaskContent = string.IsNullOrWhiteSpace(extraction.TaskContent) ? "OCR ile çıkarılan görev" : extraction.TaskContent,
+                    TaskContent = taskContent,
                     TaskStatus = "Bekliyor",
                     TaskDueDate = extraction.TaskDueDate ?? DateTime.Now.AddDays(1),
-                    AssignedBy = string.IsNullOrWhiteSpace(extraction.AssignedBy) ? "OCR" : extraction.AssignedBy,
-                    AssignedTo = string.IsNullOrWhiteSpace(extraction.AssignedTo) ? "Belirsiz" : extraction.AssignedTo,
+                    AssignedBy = assignedBy,
+                    AssignedTo = assignedTo,
                     AssignedDate = DateTime.Now,
                     CompletedDate = null,
                     TaskPriority = "Orta",
@@ -79,7 +90,7 @@ namespace CRM_9.Controllers
                     TaskCategory = "Otomatik",
                     TaskSubCategory = extraction.Engine,
                     TaskLocation = "Belirtilmedi",
-                    TaskNotes = extraction.TaskNotes ?? string.Empty,
+                    TaskNotes = structuredTaskNotes,
                     TaskAttachments = $"/uploads/ocr/{generatedFileName}",
                     TaskComments = $"OCR motoru: {extraction.Engine} | Güven: {Math.Round(extraction.Confidence, 2)}",
                     RequiresFollowUp = false,
@@ -95,9 +106,6 @@ namespace CRM_9.Controllers
                     FollowUpAssignedTo = string.Empty
                 };
 
-                _db.TaskAssignments.Add(newTask);
-                _db.SaveChanges();
-
                 var ocrLog = new OcrTaskLog
                 {
                     SourceImagePath = $"/uploads/ocr/{generatedFileName}",
@@ -105,11 +113,12 @@ namespace CRM_9.Controllers
                     Engine = string.IsNullOrWhiteSpace(extraction.Engine) ? "unknown" : extraction.Engine,
                     Confidence = extraction.Confidence,
                     CreatedAt = DateTime.Now,
-                    CreatedTaskAssignmentId = newTask.TaskAssignmentId
+                    CreatedTaskAssignment = newTask
                 };
 
+                _db.TaskAssignments.Add(newTask);
                 _db.OcrTaskLogs.Add(ocrLog);
-                _db.SaveChanges();
+                await _db.SaveChangesAsync();
 
                 TempData["SuccessMessage"] = "Görev OCR ile otomatik oluşturuldu. Düzenlemek için listeden 'Edit' kullanabilirsin.";
                 return RedirectToAction(nameof(Index));
@@ -203,6 +212,15 @@ namespace CRM_9.Controllers
                 return RedirectToAction("Index");
             }
             return View(obj);
+        }
+
+        private static string BuildStructuredTaskNotes(DateTime? dueDate, string assignedTo, string taskContent)
+        {
+            var dueDateDisplay = dueDate.HasValue ? dueDate.Value.ToString("dd.MM.yyyy") : "Belirtilmedi";
+            var assignedDisplay = string.IsNullOrWhiteSpace(assignedTo) ? "Belirtilmedi" : assignedTo.Trim();
+            var contentDisplay = string.IsNullOrWhiteSpace(taskContent) ? "Belirtilmedi" : taskContent.Trim();
+
+            return $"Teslim Tarihi: {dueDateDisplay} // Atanan: {assignedDisplay} // İçerik: {contentDisplay}";
         }
     }
 }

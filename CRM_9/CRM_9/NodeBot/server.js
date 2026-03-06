@@ -1,42 +1,70 @@
 ﻿// ============ server.js ============
-// Read-only Chatbot for MSSQL + Ollama (llama3.2:3b)
-// .env yok — tüm ayarlar burada.
+// Read-only chatbot server (MSSQL)
 
 import express from 'express';
 import http from 'http';
 import { Server as IOServer } from 'socket.io';
 import cors from 'cors';
-import axios from 'axios';
 
-// ---- MSSQL (Windows Auth için msnodesqlv8) ----
 let mssql = null;
 try {
     mssql = (await import('mssql/msnodesqlv8.js')).default;
-} catch (e) {
-    console.error('❌ msnodesqlv8 yok. Kur: npm i msnodesqlv8');
-    console.error('   Ayrıca “ODBC Driver 17/18 for SQL Server” kurulu olmalı.');
+} catch {
+    console.error('msnodesqlv8 yok. Kur: npm i msnodesqlv8');
     process.exit(1);
 }
 
-// ---------- SABİT AYARLAR ----------
 const PORT = 3001;
-
-// Ollama
-const OLLAMA_URL = 'http://127.0.0.1:11434';
-const OLLAMA_MODEL = 'llama3.2:3b';
-
-// MSSQL — .NET appsettings.json ile aynı hedef
 const sqlConfig = {
     driver: 'msnodesqlv8',
     connectionString:
         'Driver={ODBC Driver 17 for SQL Server};' +
         'Server=LAPTOP-HTD71DAA\\SQLEXPRESS;' +
-        'Database=OTU_Final_Project;' +
+        'Database=OTU_Final_Project_Bireysel;' +
         'Trusted_Connection=Yes;' +
         'TrustServerCertificate=Yes;'
 };
 
-// ---------- APP / IO ----------
+const READ_ONLY_WARNING = 'Nazik bir hatirlatma: Bu sohbet yardimcisi sadece okuma modunda calisir. Veri ekleme, silme veya guncelleme islemi yapamam.';
+const VOICE_UNAVAILABLE_WARNING = 'Ses kaydi dosyasini gorebilirim ama icerigini ozetleyip yorumlayamam. Istersen ses disindaki alanlari detayli aktarabilirim.';
+const ACTION_HINT = 'Sadece su islemleri yapabilirim: ozetle, yorumla, butun bilgilerini yaz.';
+const TAB_HINT = 'Lutfen sekmenin tam adini yaz: Takvim, Gorev Atama, Dinamik Tablo, Hazir Tablo Yukle, Not, Gorev/Gorevler, RACI.';
+
+const PROFILE = Object.freeze({
+    CALENDAR: 'calendar',
+    TASK_ASSIGNMENT: 'task_assignment',
+    TASK_ITEMS: 'task_items',
+    NOTE: 'note',
+    RACI: 'raci',
+    DYNAMIC_TABLE: 'dynamic_table',
+    UPLOADED_TABLE: 'uploaded_table'
+});
+
+const PROFILE_UI_NAME = Object.freeze({
+    [PROFILE.CALENDAR]: 'Takvim',
+    [PROFILE.TASK_ASSIGNMENT]: 'Gorev Atama',
+    [PROFILE.TASK_ITEMS]: 'Gorev/Gorevler',
+    [PROFILE.NOTE]: 'Not',
+    [PROFILE.RACI]: 'RACI',
+    [PROFILE.DYNAMIC_TABLE]: 'Dinamik Tablo',
+    [PROFILE.UPLOADED_TABLE]: 'Hazir Tablo Yukle'
+});
+
+const PROFILE_TABLE_PATTERNS = Object.freeze({
+    [PROFILE.CALENDAR]: [/^CalendarTasks?$/i, /^Calendar/i],
+    [PROFILE.TASK_ASSIGNMENT]: [/^TaskAssignments?$/i, /^TaskAssignment/i],
+    [PROFILE.TASK_ITEMS]: [/^TaskItems?$/i, /^Tasks?$/i],
+    [PROFILE.NOTE]: [/^Notes?$/i, /^Note/i],
+    [PROFILE.RACI]: [/^DynamicBoardItems?$/i, /^DynamicBoard/i],
+    [PROFILE.DYNAMIC_TABLE]: [/^DynamicTableDefinitions?$/i, /^DynamicTable/i],
+    [PROFILE.UPLOADED_TABLE]: [/^UploadedTables?$/i, /^Uploaded/i]
+});
+
+const PROFILE_CHILD_TABLE_PATTERNS = Object.freeze({
+    [PROFILE.DYNAMIC_TABLE]: [/^DynamicTableData$/i, /^DynamicTableDatas$/i],
+    [PROFILE.UPLOADED_TABLE]: [/^UploadedRows?$/i]
+});
+
 const app = express();
 const server = http.createServer(app);
 const io = new IOServer(server, {
@@ -50,438 +78,839 @@ const io = new IOServer(server, {
         methods: ['GET', 'POST']
     }
 });
+
 app.use(cors());
 app.use(express.json());
 
-// ---------- Yardımcılar ----------
 function normalizeTR(s = '') {
     return String(s || '')
-        .toLowerCase()
-        .normalize('NFKD')
-        .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ı/g, 'i')
-        .replace(/ö/g, 'o').replace(/ç/g, 'c')
-        .replace(/[^\p{L}\p{N}\s_]/gu, ' ')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/\u0131/g, 'i')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s_]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 }
-const compact = s => normalizeTR(s).replace(/\s+|_/g, '');
-const uniq = a => [...new Set(a)];
-function splitCamelOrUnderscore(n) { if (!n) return []; const u = n.replace(/[_\-]+/g, ' '); const c = u.replace(/([a-z0-9])([A-Z])/g, '$1 $2'); return c.split(/\s+/).filter(Boolean); }
-function ngrams(ws, maxN = 3) { const arr = []; for (let n = 1; n <= maxN; n++) { for (let i = 0; i <= ws.length - n; i++) { arr.push(ws.slice(i, i + n).join(' ')); } } return arr; }
 
-// kök sözlük (TR/EN)
+const compact = (s) => normalizeTR(s).replace(/[\s_]+/g, '');
+const uniq = (arr) => [...new Set(arr)];
+
+function detectAction(text) {
+    const low = normalizeTR(text);
+    if (/(^|\s)(yorumla|yorum)($|\s)/.test(low)) return 'comment';
+    if (/(^|\s)(ozetle|ozet)($|\s)/.test(low)) return 'summary';
+    if (/(butun|tum).*(bilgi|ozellik)|bilgilerini\s*yaz|ozelliklerini\s*yaz|tum\s*bilgileri\s*yaz/.test(low)) return 'full';
+    return null;
+}
+
+function detectProfileFromText(text) {
+    const low = normalizeTR(text);
+
+    if (/hazir\s*tablo\s*yukle|hazir\s*tablo|uploaded\s*table/.test(low)) return PROFILE.UPLOADED_TABLE;
+    if (/dinamik\s*tablo|dynamic\s*table/.test(low)) return PROFILE.DYNAMIC_TABLE;
+    if (/gorev\s*atama|task\s*assignment|assignment\s*list|atama\s*listesi/.test(low)) return PROFILE.TASK_ASSIGNMENT;
+    if (/gorev\s*gorevler|gorev\/gorevler|\bgorevler\b|task\s*items?|task\s*list/.test(low)) return PROFILE.TASK_ITEMS;
+    if (/(^|\s)not($|\s)|\bnotes?\b/.test(low)) return PROFILE.NOTE;
+    if (/\braci\b|dynamic\s*board|\bboard\b/.test(low)) return PROFILE.RACI;
+    if (/\btakvim\b|\bcalendar\b/.test(low)) return PROFILE.CALENDAR;
+
+    return null;
+}
+
+function parseDateFromText(text) {
+    const raw = String(text || '');
+
+    const tr = raw.match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+    if (tr) {
+        const day = Number(tr[1]);
+        const month = Number(tr[2]);
+        const year = Number(tr[3]);
+        const d = new Date(year, month - 1, day);
+        if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) {
+            return { year, month, day, label: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}` };
+        }
+    }
+
+    const iso = raw.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (iso) {
+        const year = Number(iso[1]);
+        const month = Number(iso[2]);
+        const day = Number(iso[3]);
+        const d = new Date(year, month - 1, day);
+        if (d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day) {
+            return { year, month, day, label: `${String(day).padStart(2, '0')}.${String(month).padStart(2, '0')}.${year}` };
+        }
+    }
+
+    return null;
+}
+
+function extractIdFromText(raw) {
+    const text = String(raw || '');
+    const m = text.match(/(?:\bid\b|\u0131d)\s*[:#]?\s*(\d{1,12})/i) || text.match(/#(\d{1,12})/);
+    return m ? Number(m[1]) : null;
+}
+
+function isWriteLike(text) {
+    const low = normalizeTR(text);
+    return ['insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate', 'merge', 'ekle', 'sil', 'guncelle', 'olustur', 'degistir', 'duzelt']
+        .some((k) => low.includes(k));
+}
+
+function isVoiceQuery(text) {
+    const low = normalizeTR(text);
+    return /ses\s*kaydi|ses\s*dosyasi|audio|voice|wav|mp3/.test(low);
+}
+
+function splitCamelOrUnderscore(name) {
+    if (!name) return [];
+    const base = String(name)
+        .replace(/[_\-]+/g, ' ')
+        .replace(/([a-z0-9])([A-Z])/g, '$1 $2');
+    return base.split(/\s+/).filter(Boolean);
+}
+
+function ngrams(words, maxN = 3) {
+    const out = [];
+    for (let n = 1; n <= maxN; n++) {
+        for (let i = 0; i <= words.length - n; i++) {
+            out.push(words.slice(i, i + n).join(' '));
+        }
+    }
+    return out;
+}
+
 const WORD_MAP = new Map(Object.entries({
-    task: 'gorev', tasks: 'gorev',
-    assignment: 'atama', assignments: 'atama',
-    employee: 'calisan', employees: 'calisan',
-    person: 'kisi', people: 'kisi',
-    contact: 'iletisim', contacts: 'iletisim',
-    company: 'firma', companies: 'firma',
-    customer: 'musteri', customers: 'musteri',
-    supplier: 'tedarikci', suppliers: 'tedarikci',
-    product: 'urun', products: 'urun',
-    brand: 'marka', brands: 'marka',
-    category: 'kategori', categories: 'kategori',
-    account: 'hesap', accounts: 'hesap',
-    bank: 'banka', banks: 'banka',
-    grant: 'hibe', grants: 'hibe',
-    pos: 'pos',
-    sale: 'satis', sales: 'satis',
-    report: 'rapor', reports: 'rapor',
-    statistic: 'istatistik', statistics: 'istatistik', stats: 'istatistik',
-    calendar: 'takvim', note: 'not',
-    board: 'board', raci: 'raci',
-    dynamic: 'dinamik'
+    task: 'gorev',
+    tasks: 'gorev',
+    assignment: 'atama',
+    assignments: 'atama',
+    calendar: 'takvim',
+    note: 'not',
+    notes: 'not',
+    dynamic: 'dinamik',
+    board: 'board',
+    raci: 'raci'
 }));
-const toTrStem = w => WORD_MAP.get(compact(w)) || compact(w);
-
-const READ_ONLY_WARNING = 'Üzgünüm, bu chatbot sadece okuma amaçlıdır. Veri ekleme, silme, güncelleme veya oluşturma işlemi yapamam.';
-const VOICE_UNAVAILABLE_WARNING = 'Üzgünüm, ses kaydı içeriklerini bu chatbot üzerinden analiz edemem. Bu bir metin tabanlı chatbot ve ses dosyası çözümleyemez.';
+const toStem = (w) => WORD_MAP.get(compact(w)) || compact(w);
 
 const TABLE_ALIASES = {
-    taskassignments: ['gorevatama', 'gorev atama', 'task assignment', 'task assignments', 'atama listesi', 'assignment list', 'gorev listesi', 'gorev listesti', 'gorev listesi tablosu'],
-    tasks: ['gorev', 'gorevler', 'task', 'tasks', 'gorev listesi', 'task list'],
-    notes: ['not', 'notlar', 'note', 'notes'],
-    calendartasks: ['takvim', 'calendar', 'takvim gorev', 'calendar tasks'],
-    dynamictabledefinitions: ['dinamik tablo', 'dynamic table', 'tablo tanim', 'table definition'],
-    dynamictabledata: ['dinamik tablo veri', 'dynamic table data', 'tablo verisi'],
-    uploadedtables: ['hazir tablo', 'hazir tablo yukle', 'uploaded tables', 'loaded tables'],
-    uploadedrows: ['hazir tablo satir', 'uploaded rows', 'table rows'],
-    dynamicboarditems: ['raci', 'board', 'dynamic board', 'raci matrix'],
-    dynamicboardcomments: ['board yorum', 'board comments', 'raci yorum'],
-    ocrtasklogs: ['ocr log', 'ocr logs', 'ocr kayit', 'ocr kayitlari']
+    taskassignments: ['gorev atama', 'task assignment', 'assignment list'],
+    taskitems: ['gorev gorevler', 'gorevler', 'task items', 'task list'],
+    notes: ['not', 'note', 'notlar'],
+    calendartasks: ['takvim', 'calendar'],
+    dynamictabledefinitions: ['dinamik tablo', 'dynamic table'],
+    dynamictabledata: ['dinamik tablo veri', 'dynamic table data'],
+    uploadedtables: ['hazir tablo', 'hazir tablo yukle', 'uploaded table'],
+    uploadedrows: ['hazir tablo satir', 'uploaded rows'],
+    dynamicboarditems: ['raci', 'dynamic board', 'board'],
+    dynamicboardcomments: ['raci yorum', 'board yorum']
 };
 
-
-// ---------- SQL Havuzu ----------
 let poolPromise = null;
 async function getPool() {
     if (!poolPromise) {
-        poolPromise = mssql.connect(sqlConfig).catch(err => { poolPromise = null; throw err; });
+        poolPromise = mssql.connect(sqlConfig).catch((err) => {
+            poolPromise = null;
+            throw err;
+        });
     }
     return poolPromise;
 }
 
-// ---------- Şema ----------
 let SCHEMA = { tables: [], byNorm: new Map(), alias: new Map() };
 
-function buildAltKeysForTable(t) {
-    const parts = splitCamelOrUnderscore(t.name).map(toTrStem).map(normalizeTR);
+function buildAltKeysForTable(table) {
+    const parts = splitCamelOrUnderscore(table.name).map(toStem).map(normalizeTR);
     const keys = new Set();
-    parts.forEach(p => keys.add(p));
-    ngrams(parts, 3).forEach(k => keys.add(k));
-    keys.add(normalizeTR(t.name));
-    keys.add(compact(t.name));
-    if (keys.has('gorev') && keys.has('atama')) { keys.add('gorev atama'); keys.add('gorevatama'); }
-    // sayfa/özellik isimleri
-    if (/calendar/i.test(t.name)) { keys.add('takvim'); keys.add('calendar'); }
-    if (/note/i.test(t.name)) { keys.add('not'); }
-    if (/dynamic/i.test(t.name)) { keys.add('dinamik'); keys.add('hazir tablo'); keys.add('hazir tablo yukle'); }
-    if (/board/i.test(t.name)) { keys.add('raci'); keys.add('dynamicboard'); }
 
-    const aliasKeys = TABLE_ALIASES[compact(t.name)] || [];
-    aliasKeys.forEach(a => keys.add(a));
-    return { keys: uniq([...keys]).map(compact), parts };
+    parts.forEach((p) => keys.add(p));
+    ngrams(parts, 3).forEach((k) => keys.add(k));
+    keys.add(normalizeTR(table.name));
+    keys.add(compact(table.name));
+
+    (TABLE_ALIASES[compact(table.name)] || []).forEach((alias) => keys.add(alias));
+    return uniq([...keys]).map(compact);
 }
 
 async function refreshSchema() {
     const pool = await getPool();
     const tablesRes = await pool.request().query(`
-    SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE
-    FROM INFORMATION_SCHEMA.TABLES
-    WHERE TABLE_TYPE IN ('BASE TABLE','VIEW')
-      AND TABLE_SCHEMA NOT IN ('sys','INFORMATION_SCHEMA')
-  `);
+        SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE
+        FROM INFORMATION_SCHEMA.TABLES
+        WHERE TABLE_TYPE IN ('BASE TABLE','VIEW')
+          AND TABLE_SCHEMA NOT IN ('sys','INFORMATION_SCHEMA')
+        ORDER BY TABLE_SCHEMA, TABLE_NAME
+    `);
 
-    const tableList = tablesRes.recordset.map(r => ({
-        schema: r.TABLE_SCHEMA,
-        name: r.TABLE_NAME,
-        type: r.TABLE_TYPE,
-        fqName: `[${r.TABLE_SCHEMA}].[${r.TABLE_NAME}]`,
-        norm: compact(r.TABLE_NAME),
-        parts: splitCamelOrUnderscore(r.TABLE_NAME).map(p => toTrStem(p))
-    }));
+    const tables = [];
 
-    const newTables = [];
-    for (const t of tableList) {
+    for (const row of tablesRes.recordset) {
         const colsRes = await pool.request()
-            .input('schema', mssql.NVarChar, t.schema)
-            .input('table', mssql.NVarChar, t.name)
+            .input('schema', mssql.NVarChar, row.TABLE_SCHEMA)
+            .input('table', mssql.NVarChar, row.TABLE_NAME)
             .query(`
-        SELECT c.COLUMN_NAME, c.DATA_TYPE, c.IS_NULLABLE,
-               COLUMNPROPERTY(OBJECT_ID(CONCAT(c.TABLE_SCHEMA,'.',c.TABLE_NAME)), c.COLUMN_NAME, 'IsIdentity') AS IsIdentity
-        FROM INFORMATION_SCHEMA.COLUMNS c
-        WHERE c.TABLE_SCHEMA=@schema AND c.TABLE_NAME=@table
-        ORDER BY c.ORDINAL_POSITION
-      `);
+                SELECT c.COLUMN_NAME, c.DATA_TYPE, c.IS_NULLABLE,
+                       COLUMNPROPERTY(OBJECT_ID(CONCAT(c.TABLE_SCHEMA,'.',c.TABLE_NAME)), c.COLUMN_NAME, 'IsIdentity') AS IsIdentity
+                FROM INFORMATION_SCHEMA.COLUMNS c
+                WHERE c.TABLE_SCHEMA=@schema AND c.TABLE_NAME=@table
+                ORDER BY c.ORDINAL_POSITION
+            `);
 
-        const cols = colsRes.recordset.map(c => ({
+        const columns = colsRes.recordset.map((c) => ({
             name: c.COLUMN_NAME,
             type: c.DATA_TYPE,
             isNullable: c.IS_NULLABLE === 'YES',
             isIdentity: !!c.IsIdentity
         }));
 
-        const idCandidates = cols.filter(c => /(^id$)|(_id$)|(id$)/i.test(c.name)).map(c => c.name);
-        const nameCandidates = cols.filter(c => /(name|ad|isim|title|aciklama|description)/i.test(c.name)).map(c => c.name);
+        const idCandidates = columns.filter((c) => /(^id$)|(_id$)|(id$)/i.test(c.name)).map((c) => c.name);
 
-        const { keys } = buildAltKeysForTable(t);
-        newTables.push({ ...t, columns: cols, idCandidates, nameCandidates, altKeys: keys });
+        const table = {
+            schema: row.TABLE_SCHEMA,
+            name: row.TABLE_NAME,
+            type: row.TABLE_TYPE,
+            fqName: `[${row.TABLE_SCHEMA}].[${row.TABLE_NAME}]`,
+            norm: compact(row.TABLE_NAME),
+            parts: splitCamelOrUnderscore(row.TABLE_NAME).map((p) => toStem(p)),
+            columns,
+            idCandidates,
+            altKeys: []
+        };
+
+        table.altKeys = buildAltKeysForTable(table);
+        tables.push(table);
     }
 
-    SCHEMA.tables = newTables;
-    SCHEMA.byNorm = new Map(newTables.map(t => [t.norm, t]));
-    const alias = new Map(); newTables.forEach(t => t.altKeys.forEach(k => alias.set(k, t)));
+    SCHEMA.tables = tables;
+    SCHEMA.byNorm = new Map(tables.map((t) => [t.norm, t]));
+
+    const alias = new Map();
+    tables.forEach((t) => t.altKeys.forEach((k) => alias.set(k, t)));
     SCHEMA.alias = alias;
+
     return SCHEMA;
 }
 
-// ---------- Güvenli SELECT / COUNT ----------
-const bracketIdentifier = id => `[${String(id).replace(/]/g, ']]')}]`;
+const bracketIdentifier = (name) => `[${String(name).replace(/]/g, ']]')}]`;
 
-function buildSelectQuery(table, filters = [], limit = 200, selectCols = null) {
-    const allCols = table.columns.map(c => c.name);
-    let colsArr = allCols;
-    if (Array.isArray(selectCols) && selectCols.length) {
-        const wanted = new Set(selectCols.map(c => compact(c)));
-        colsArr = allCols.filter(c => wanted.has(compact(c)));
-        if (!colsArr.length) colsArr = allCols;
-    }
-    const cols = colsArr.map(c => bracketIdentifier(c)).join(', ');
-    const tableName = table.fqName;
-    const safeLimit = Math.max(1, Math.min(limit || 200, 1000));
+function buildSelectQuery(table, filters = [], limit = 200) {
+    const safeLimit = Math.max(1, Math.min(limit || 200, 2000));
+    const cols = table.columns.map((c) => bracketIdentifier(c.name)).join(', ');
 
-    const whereParts = [], inputs = {};
+    const whereParts = [];
+    const inputs = {};
+
     filters.forEach((f, i) => {
-        const p = `p${i}`, col = bracketIdentifier(f.col);
-        if (f.op === 'like') { whereParts.push(`${col} LIKE @${p}`); inputs[p] = { type: mssql.NVarChar, value: `%${f.val}%` }; }
-        else { whereParts.push(`${col} = @${p}`); inputs[p] = { type: mssql.NVarChar, value: f.val }; }
+        const key = `p${i}`;
+        const col = bracketIdentifier(f.col);
+        whereParts.push(`${col} = @${key}`);
+        inputs[key] = { type: f.type || mssql.NVarChar, value: f.val };
     });
 
     const where = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
-    return { sql: `SELECT TOP (${safeLimit}) ${cols} FROM ${tableName} ${where}`, inputs };
+
+    return {
+        sql: `SELECT TOP (${safeLimit}) ${cols} FROM ${table.fqName} ${where}`,
+        inputs
+    };
 }
 
-function buildCountQuery(table, filters = []) {
-    const tableName = table.fqName;
-    const whereParts = [], inputs = {};
-    filters.forEach((f, i) => {
-        const p = `p${i}`, col = bracketIdentifier(f.col);
-        if (f.op === 'like') { whereParts.push(`${col} LIKE @${p}`); inputs[p] = { type: mssql.NVarChar, value: `%${f.val}%` }; }
-        else { whereParts.push(`${col} = @${p}`); inputs[p] = { type: mssql.NVarChar, value: f.val }; }
-    });
-    const where = whereParts.length ? `WHERE ${whereParts.join(' AND ')}` : '';
-    return { sql: `SELECT COUNT(1) AS TotalCount FROM ${tableName} ${where}`, inputs };
+async function runSelect(table, filters = [], limit = 200) {
+    const { sql, inputs } = buildSelectQuery(table, filters, limit);
+    const req = (await getPool()).request();
+
+    Object.keys(inputs).forEach((k) => req.input(k, inputs[k].type, inputs[k].value));
+    const rs = await req.query(sql);
+    return rs.recordset || [];
 }
 
-// ---------- LLM Sınıflandırma ----------
-async function classifyIntent(userText) {
-    const prompt = `
-ONLY JSON. No prose.
-Extract: {"intent":"read|write|unknown","action":string,"table":string|null,"id":string|number|null,"column":string|null,"value":string|null}
-If the user wants INSERT/UPDATE/DELETE/CREATE/ALTER/TRUNCATE/MERGE or "ekle/sil/güncelle/olustur/değiştir", intent="write".
-If the user wants list/show/find/summary/search/details/count/describe/columns/özet/yorumla, intent="read".
-User: """${userText}"""
-`;
-    try {
-        const res = await axios.post(`${OLLAMA_URL}/v1/responses`, { model: OLLAMA_MODEL, input: prompt }, { timeout: 20000 });
-        let txt = '';
-        if (Array.isArray(res.data?.output)) txt = res.data.output.map(o => o?.content?.[0]?.text || '').join(' ');
-        else if (typeof res.data === 'string') txt = res.data;
-        else txt = JSON.stringify(res.data);
-        const m = txt.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : txt);
-    } catch {
-        const low = (userText || '').toLowerCase();
-        const writeKeys = ['insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate', 'merge', 'ekle', 'sil', 'güncelle', 'olustur', 'değiştir'];
-        if (writeKeys.some(k => low.includes(k))) return { intent: 'write' };
-        return { intent: 'read' };
+function getTableByPatterns(patterns = []) {
+    for (const p of patterns) {
+        const found = SCHEMA.tables.find((t) => p.test(t.name));
+        if (found) return found;
     }
+    return null;
 }
 
-// ---------- Yazma Niyetini Katı Engelle ----------
-function isWriteLike(text) {
-    const low = (text || '').toLowerCase();
-    return ['insert', 'update', 'delete', 'drop', 'create', 'alter', 'truncate', 'merge', 'ekle', 'sil', 'güncelle', 'oluştur', 'olustur', 'değiştir', 'degistir'].some(k => low.includes(k));
-}
-
-function isVoiceQuery(text) {
-    const low = normalizeQueryTypos(text);
-    return /ses\s*kaydi|ses\s*dosyasi|audio|voice|wav|mp3/.test(low);
-}
-
-
-function normalizeQueryTypos(text) {
-    const low = normalizeTR(text);
-    return low
-        .replace(/listesti/g, 'listesi')
-        .replace(/gorev\s*listesti/g, 'gorev listesi')
-        .replace(/görev\s*listesti/g, 'gorev listesi');
-}
-
-function extractIdFromText(raw, cls) {
-    if (cls?.id != null) {
-        return String(cls.id).trim();
+function resolveProfileByTable(table) {
+    if (!table) return null;
+    for (const key of Object.keys(PROFILE_TABLE_PATTERNS)) {
+        if (PROFILE_TABLE_PATTERNS[key].some((r) => r.test(table.name))) return key;
     }
-
-    const m = raw.match(/(?:id|ıd|idsi|id'si)\s*[:#]?\s*(\d{1,12})/i) || raw.match(/#(\d{1,12})/);
-    return m ? m[1] : null;
+    return null;
 }
 
-function buildIdFilterCandidates(table, idValue) {
-    if (!idValue) return [];
-    const names = [];
-    const first = pickIdColumn(table);
-    if (first) names.push(first);
-    for (const c of table.idCandidates || []) {
-        if (!names.includes(c)) names.push(c);
-    }
-    return names.map(name => ({ col: name, op: '=', val: idValue }));
-}
+function pickBestTableFallback(text) {
+    const words = normalizeTR(text).split(/\s+/).map(toStem).filter(Boolean);
+    const phrases = ngrams(words, 3).map(compact);
+    const tokens = new Set(words.map(compact).concat(phrases));
 
-// ---------- Tablo Bulma (güçlü kurallar) ----------
-const NEG_IDENTITY_HINTS = ['role', 'rol', 'claim', 'kimlik', 'identity', 'kullanici', 'user', 'login', 'token', 'auth', 'yetki', 'authorization'];
+    let best = null;
+    let bestScore = -Infinity;
 
-function baseTokensAndPhrases(text) {
-    const words = normalizeTR(text).split(/\s+/).map(toTrStem).filter(Boolean);
-    const phrasesArr = ngrams(words, 3);
-    return { tokens: new Set(phrasesArr.map(compact).concat(words.map(compact))), phrases: new Set(phrasesArr.map(compact)), partsSet: new Set(words) };
-}
+    for (const table of SCHEMA.tables) {
+        let score = 0;
+        if (tokens.has(table.norm)) score += 8;
+        table.altKeys.forEach((k) => { if (tokens.has(k)) score += 5; });
 
-function scoreTableForQuery(table, tokens, phrases, partsSet) {
-    let score = 0;
-    if (tokens.has(table.norm) || phrases.has(table.norm)) score += 8;
-    for (const ak of table.altKeys) { if (tokens.has(ak) || phrases.has(ak)) score += 6; }
-    for (const ak of table.altKeys) { for (const q of phrases) { if (ak.includes(q) || q.includes(ak)) score += 3; } }
-    for (const t of tokens) { if (table.altKeys.includes(t)) score += 1; }
+        const partOverlap = table.parts.map(compact).filter((p) => tokens.has(p)).length;
+        score += partOverlap;
 
-    // özel: task+assignment / gorev+atama
-    const tp = new Set(table.parts.map(p => toTrStem(p)));
-    const hasTA = (tp.has('task') || tp.has('gorev')) && (tp.has('assignment') || tp.has('atama'));
-    const qTA = (partsSet.has('task') || partsSet.has('gorev')) && (partsSet.has('assignment') || partsSet.has('atama'));
-    if (hasTA && qTA) score += 10;
-
-    // AspNet* negatif, kullanıcı istemiyorsa
-    if (/^AspNet/i.test(table.name) || /User|Role|Claim|Login|Token/i.test(table.name)) {
-        const hasIdentityHint = [...partsSet].some(w => NEG_IDENTITY_HINTS.includes(w));
-        if (!hasIdentityHint) score -= 8;
-    }
-    return score;
-}
-
-function bestTableFromText(text) {
-    const { tokens, phrases, partsSet } = baseTokensAndPhrases(text);
-    let best = null, bestScore = -999;
-    for (const t of SCHEMA.tables) {
-        const s = scoreTableForQuery(t, tokens, phrases, partsSet);
-        if (s > bestScore) { best = t; bestScore = s; }
-    }
-    return { table: best, score: bestScore };
-}
-
-// Kesin eşleme kuralları (önce bunlar)
-function strictKeywordRoute(text) {
-    const low = normalizeQueryTypos(text);
-
-    // yardımcı: isim regex ile ara
-    const findBy = (regexArr, prefer = []) => {
-        const arr = SCHEMA.tables.filter(t => regexArr.some(r => r.test(t.name)));
-        if (!arr.length) return null;
-        for (const p of prefer) {
-            const f = arr.find(t => new RegExp(p, 'i').test(t.name));
-            if (f) return f;
+        if (score > bestScore) {
+            best = table;
+            bestScore = score;
         }
-        return arr[0];
+    }
+
+    return best;
+}
+
+function resolveFriendlyTabName(table, profileKey = null) {
+    if (profileKey && PROFILE_UI_NAME[profileKey]) return PROFILE_UI_NAME[profileKey];
+    const inferred = resolveProfileByTable(table);
+    if (inferred && PROFILE_UI_NAME[inferred]) return PROFILE_UI_NAME[inferred];
+    return table?.name || 'Sekme';
+}
+
+function pickDateColumn(table) {
+    const preferred = ['TaskDate', 'CalendarDate', 'Date', 'DueDate', 'ReminderTime', 'AssignedDate', 'CreatedAt'];
+    for (const c of preferred) {
+        const found = table.columns.find((x) => x.name.toLowerCase() === c.toLowerCase());
+        if (found) return found.name;
+    }
+
+    const typed = table.columns.find((c) => /(date|datetime|smalldatetime|datetime2|time)/i.test(c.type));
+    return typed ? typed.name : null;
+}
+
+function orderedIdColumns(table) {
+    const idCols = table.columns.filter((c) => /(^id$)|(_id$)|(id$)/i.test(c.name));
+
+    const weight = (col) => {
+        let w = 0;
+        if (col.isIdentity) w += 100;
+        if (/^id$/i.test(col.name)) w += 80;
+        if (new RegExp(`^${table.name}id$`, 'i').test(col.name)) w += 60;
+        if (/(tableid|parenttaskid|boarditemid|racimatrixid)$/i.test(col.name)) w -= 40;
+        return w;
     };
 
-    // 1) TAKVİM
-    if (/\btakvim\b|calendar/.test(low)) {
-        const t = findBy([/^Calendar/i, /Calendar/i, /Event/i, /Schedule/i], ['CalendarTasks', 'Calendar']);
-        if (t) return t;
-    }
-    // 2) DİNAMİK TABLO / HAZIR TABLO
-    if (/dinamik|hazir\s*tablo|hazir\s*tablo\s*yukle/.test(low)) {
-        const t = findBy([/^DynamicTable/i, /DynamicTables?/i, /Dynamic/i], ['DynamicTableDefinitions', 'DynamicTables']);
-        if (t) return t;
-    }
-    // 3) NOT
-    if (/\bnot\b|note/.test(low)) {
-        const t = findBy([/^Notes?/i, /Note/i], ['Notes']);
-        if (t) return t;
-    }
-    // 4) RACI / BOARD
-    if (/\braci\b|dynamicboard|board/.test(low)) {
-        const t = findBy([/^DynamicBoard/i, /Board/i], ['DynamicBoardItems', 'DynamicBoardComments']);
-        if (t) return t;
-    }
-    // 5) GÖREV ATAMA
-    if (/(gorev\s*atama)|\btask\s*assign|assignment\s*list|atama\s*listesi|gorev\s*listesi|gorev\s*listesti/.test(low)) {
-        const t = findBy([/^TaskAssignments?/i, /^TaskAssignment/i], ['TaskAssignments']);
-        if (t) return t;
-    }
-    // 6) GÖREV (sadece task derse önce Tasks, yoksa Assignments)
-    if (/\bgorev\b|\btask\b|gorev\s*listesi|task\s*list/.test(low)) {
-        const tasks = SCHEMA.tables.find(t => /^Tasks$/i.test(t.name) || /^Task$/i.test(t.name));
-        if (tasks) return tasks;
-        const ta = SCHEMA.tables.find(t => /^TaskAssignments?/i.test(t.name));
-        if (ta) return ta;
-    }
-    return null;
+    return idCols.slice().sort((a, b) => weight(b) - weight(a)).map((c) => c.name);
 }
 
-function findTableByHint(hint) {
-    if (!hint) return null;
-    const h = compact(hint);
-    if (SCHEMA.byNorm.has(h)) return SCHEMA.byNorm.get(h);
-    if (SCHEMA.alias.has(h)) return SCHEMA.alias.get(h);
-    for (const [k, t] of SCHEMA.alias.entries()) { if (k.includes(h) || h.includes(k)) return t; }
-    return null;
+async function fetchRowsById(table, idValue, limit = 100) {
+    const cols = orderedIdColumns(table);
+    if (!cols.length) return { rows: [], matchedColumn: null };
+
+    for (const col of cols) {
+        const rows = await runSelect(table, [{ col, val: Number(idValue), type: mssql.Int }], limit);
+        if (rows.length) return { rows, matchedColumn: col };
+    }
+
+    return { rows: [], matchedColumn: cols[0] || null };
 }
 
-function pickIdColumn(table) {
-    if (table?.idCandidates?.length) return table.idCandidates[0];
-    const cand = table?.columns?.find(c => /(^id$)|(_id$)/i.test(c.name));
-    return cand ? cand.name : (table?.columns?.[0]?.name || null);
-}
+async function fetchRowsByCalendarDate(table, dateParts, limit = 300) {
+    const dateColumn = pickDateColumn(table);
+    if (!dateColumn) throw new Error('Takvim tablosunda tarih alani bulunamadi.');
 
-// seçilecek alanları kullanıcı cümlesinden çek
-function parseRequestedColumns(text, table) {
-    const m = text.match(/(?:alan|kolon|sütun|sutun)(?:lar[ıi]?|lar)?\s*(?:[:\-]|\s+)(.+)$/i);
-    if (!m) return null;
-    const raw = m[1]
-        .replace(/ ve /gi, ',')
-        .replace(/[,;]+/g, ',')
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-    if (!raw.length) return null;
-    const set = new Set(table.columns.map(c => compact(c.name)));
-    const cols = raw.filter(x => set.has(compact(x)));
-    return cols.length ? cols : null;
-}
+    const safeLimit = Math.max(1, Math.min(limit || 300, 1000));
+    const sql = `
+        SELECT TOP (${safeLimit}) *
+        FROM ${table.fqName}
+        WHERE YEAR(${bracketIdentifier(dateColumn)}) = @y
+          AND MONTH(${bracketIdentifier(dateColumn)}) = @m
+          AND DAY(${bracketIdentifier(dateColumn)}) = @d
+        ORDER BY ${bracketIdentifier(dateColumn)} ASC
+    `;
 
-// ---------- Özet ----------
-async function summarizeTable(table, filters = [], selectCols = null) {
-    const pool = await getPool();
-    const { sql: cSql, inputs: cIn } = buildCountQuery(table, filters);
-    const cReq = pool.request(); for (const k of Object.keys(cIn || {})) { const { type, value } = cIn[k]; cReq.input(k, type, value); }
-    const cRs = await cReq.query(cSql);
-    const total = cRs.recordset?.[0]?.TotalCount ?? 0;
+    const req = (await getPool()).request();
+    req.input('y', mssql.Int, dateParts.year);
+    req.input('m', mssql.Int, dateParts.month);
+    req.input('d', mssql.Int, dateParts.day);
 
-    const { sql, inputs } = buildSelectQuery(table, filters, 5, selectCols);
-    const req = pool.request(); for (const k of Object.keys(inputs || {})) { const { type, value } = inputs[k]; req.input(k, type, value); }
     const rs = await req.query(sql);
-    const rows = rs.recordset || [];
-
-    const cols = table.columns.map(c => `${c.name} (${c.type})${c.isIdentity ? ' [IDENTITY]' : ''}${c.isNullable ? ' [NULL]' : ''}`);
-    return [
-        `🗂️ Tablo: ${table.fqName} (${table.type === 'VIEW' ? 'view' : 'table'})`,
-        `🔢 Kayıt sayısı: ${total}`,
-        table.idCandidates.length ? `🆔 ID aday(ları): ${table.idCandidates.join(', ')}` : '',
-        table.nameCandidates.length ? `🏷️ İsim/başlık alan(ları): ${table.nameCandidates.join(', ')}` : '',
-        `📑 Sütunlar (ilk 12):`,
-        ...cols.slice(0, 12).map(s => '  - ' + s),
-        `📌 Örnek ilk 5 kayıt:`,
-        '```json',
-        JSON.stringify(rows, null, 2),
-        '```'
-    ].filter(Boolean).join('\n');
+    return { rows: rs.recordset || [], dateColumn };
 }
 
-// ---------- DEBUG ----------
+async function fetchChildRowsByTableId(profileKey, tableId, limit = 500) {
+    const childTable = getTableByPatterns(PROFILE_CHILD_TABLE_PATTERNS[profileKey] || []);
+    if (!childTable) return [];
+
+    const fkCols = childTable.columns
+        .filter((c) => /(tableid|parentid|boarditemid|taskid)$/i.test(c.name))
+        .map((c) => c.name);
+
+    const candidates = fkCols.length
+        ? fkCols
+        : childTable.columns.filter((c) => /(^id$)|(_id$)|(id$)/i.test(c.name)).map((c) => c.name);
+
+    for (const col of uniq(candidates)) {
+        const rows = await runSelect(childTable, [{ col, val: Number(tableId), type: mssql.Int }], limit);
+        if (rows.length) return rows;
+    }
+
+    return [];
+}
+
+function toDate(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const d = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function formatDateTR(value, withTime = true) {
+    const d = toDate(value);
+    if (!d) return String(value);
+
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    if (!withTime) return `${dd}.${mm}.${yyyy}`;
+
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}.${mm}.${yyyy} ${hh}:${min}`;
+}
+
+function isDateLikeValue(value, key = '') {
+    if (value instanceof Date) return true;
+    if (typeof value !== 'string') return false;
+
+    const hasDateHint = /(date|time|tarih|saat)/i.test(String(key || ''));
+    const isoLike = /^\d{4}-\d{2}-\d{2}(t|\s)?/i.test(value.trim());
+    return hasDateHint || isoLike;
+}
+
+function formatValue(value, key = '') {
+    if (value === null || value === undefined || value === '') return 'Belirtilmedi';
+    if (typeof value === 'boolean') return value ? 'Evet' : 'Hayir';
+    if (isDateLikeValue(value, key)) return formatDateTR(value, true);
+    if (typeof value === 'string') return value.trim() || 'Belirtilmedi';
+    if (Array.isArray(value)) return value.map((x) => formatValue(x, key)).join(', ');
+    if (typeof value === 'object') {
+        try { return JSON.stringify(value); } catch { return String(value); }
+    }
+    return String(value);
+}
+
+function prettifyFieldName(name) {
+    return String(name || '')
+        .replace(/_/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .trim();
+}
+
+function truncateText(text, limit = 160) {
+    const s = String(text || '').trim();
+    if (s.length <= limit) return s;
+    return `${s.slice(0, Math.max(0, limit - 3))}...`;
+}
+
+function parseJsonSafely(raw) {
+    if (raw === null || raw === undefined || raw === '') return { ok: false, value: null };
+    if (typeof raw === 'object') return { ok: true, value: raw };
+    if (typeof raw !== 'string') return { ok: false, value: raw };
+
+    try {
+        return { ok: true, value: JSON.parse(raw) };
+    } catch {
+        return { ok: false, value: raw };
+    }
+}
+
+function flattenObjectsFromRows(rows, jsonField = 'JsonData') {
+    const parsed = [];
+    let parseErrorCount = 0;
+
+    rows.forEach((row) => {
+        const p = parseJsonSafely(row?.[jsonField]);
+        if (!p.ok) {
+            parseErrorCount += 1;
+            return;
+        }
+
+        if (Array.isArray(p.value)) {
+            p.value.forEach((item) => {
+                if (item && typeof item === 'object' && !Array.isArray(item)) parsed.push(item);
+            });
+            return;
+        }
+
+        if (p.value && typeof p.value === 'object') parsed.push(p.value);
+    });
+
+    return { parsed, parseErrorCount };
+}
+
+function allKeysFromObjects(objects = [], maxKeys = 30) {
+    const set = new Set();
+    for (const obj of objects) {
+        if (!obj || typeof obj !== 'object' || Array.isArray(obj)) continue;
+        Object.keys(obj).forEach((k) => set.add(k));
+        if (set.size >= maxKeys) break;
+    }
+    return [...set];
+}
+
+function summarizeObjectLine(obj, maxFields = 6) {
+    return Object.entries(obj || {})
+        .slice(0, maxFields)
+        .map(([k, v]) => `${prettifyFieldName(k)}: ${truncateText(formatValue(v, k), 45)}`)
+        .join(' | ');
+}
+
+function daysUntil(value) {
+    const d = toDate(value);
+    if (!d) return null;
+
+    const now = new Date();
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    return Math.round((b - a) / (24 * 60 * 60 * 1000));
+}
+
+function statusDone(status) {
+    return /tamam|done|complete|bitti|kapandi/.test(normalizeTR(String(status || '')));
+}
+
+function sectionTitle(label, mode) {
+    return `${label} | ${mode}`;
+}
+
+function buildSummary(profileKey, table, rows, label, extra = {}) {
+    if (!rows.length) return `${label} icin kayit bulunamadi.`;
+
+    if (profileKey === PROFILE.CALENDAR) {
+        const completed = rows.filter((r) => r.IsCompleted === true || statusDone(r.TaskStatus)).length;
+        const open = Math.max(0, rows.length - completed);
+        const recurring = rows.filter((r) => r.IsRecurring === true || !!r.RecurrencePattern).length;
+
+        const lines = [sectionTitle(label, 'Ozet')];
+        lines.push(`- Toplam kayit: ${rows.length}`);
+        lines.push(`- Tamamlanan: ${completed}`);
+        lines.push(`- Bekleyen: ${open}`);
+        lines.push(`- Tekrarlayan: ${recurring}`);
+
+        const assignees = new Map();
+        rows.forEach((r) => {
+            const a = String(r.AssignedTo || '').trim();
+            if (!a) return;
+            assignees.set(a, (assignees.get(a) || 0) + 1);
+        });
+
+        if (assignees.size) {
+            const top = [...assignees.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5)
+                .map(([n, c]) => `${n} (${c})`).join(', ');
+            lines.push(`- Sorumlu dagilimi: ${top}`);
+        }
+
+        lines.push('');
+        lines.push('Gun ici kayitlar:');
+        rows.slice().sort((a, b) => (toDate(a.TaskDate)?.getTime() || 0) - (toDate(b.TaskDate)?.getTime() || 0))
+            .slice(0, 10)
+            .forEach((r, i) => {
+                const hhmm = toDate(r.TaskDate) ? formatDateTR(r.TaskDate, true).split(' ')[1] : '--:--';
+                lines.push(`${i + 1}. ${hhmm} | ${formatValue(r.Title, 'Title')} | ${r.IsCompleted ? 'Tamamlandi' : 'Bekliyor'}`);
+            });
+
+        if (rows.length > 10) lines.push(`- Not: Ilk 10 kayit gosterildi (toplam ${rows.length}).`);
+        return lines.join('\n');
+    }
+
+    const row = rows[0];
+    const lines = [sectionTitle(label, 'Ozet')];
+
+    if (profileKey === PROFILE.TASK_ASSIGNMENT) {
+        lines.push(`- Gorev: ${formatValue(row.TaskContent, 'TaskContent')}`);
+        lines.push(`- Durum: ${formatValue(row.TaskStatus, 'TaskStatus')}`);
+        lines.push(`- Oncelik: ${formatValue(row.TaskPriority, 'TaskPriority')}`);
+        lines.push(`- Atama: ${formatValue(row.AssignedBy)} -> ${formatValue(row.AssignedTo)}`);
+        lines.push(`- Son tarih: ${formatValue(row.TaskDueDate, 'TaskDueDate')}`);
+        lines.push(`- Takip gerekli: ${row.RequiresFollowUp ? 'Evet' : 'Hayir'}`);
+        if (row.RequiresFollowUp) lines.push(`- Takip tarihi: ${formatValue(row.FollowUpDate, 'FollowUpDate')}`);
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.TASK_ITEMS) {
+        lines.push(`- Baslik: ${formatValue(row.Title, 'Title')}`);
+        lines.push(`- Durum: ${row.IsCompleted ? 'Tamamlandi' : 'Devam ediyor'}`);
+        lines.push(`- Oncelik: ${formatValue(row.Priority, 'Priority')}`);
+        lines.push(`- Son tarih: ${formatValue(row.DueDate, 'DueDate')}`);
+        lines.push(`- Atanan: ${formatValue(row.AssignedTo, 'AssignedTo')}`);
+        lines.push(`- RACI baglantisi: ${row.IncludeRACI ? 'Var' : 'Yok'}`);
+        if (row.Description) lines.push(`- Aciklama: ${truncateText(formatValue(row.Description, 'Description'), 220)}`);
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.NOTE) {
+        lines.push(`- Baslik: ${formatValue(row.Title, 'Title')}`);
+        lines.push(`- Icerik ozeti: ${truncateText(formatValue(row.Content, 'Content'), 220)}`);
+        lines.push(`- Kategori: ${formatValue(row.Category, 'Category')}`);
+        lines.push(`- Etiketler: ${formatValue(row.Tags, 'Tags')}`);
+        lines.push(`- Olusturma: ${formatValue(row.CreatedAt, 'CreatedAt')}`);
+        lines.push(`- Guncelleme: ${formatValue(row.UpdatedAt, 'UpdatedAt')}`);
+        if (row.VoiceNotePath) lines.push('- Not: Ses dosyasi bagli; icerigi cozumleyemem, sadece dosya bilgisini gosterebilirim.');
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.RACI) {
+        lines.push(`- Baslik: ${formatValue(row.Title, 'Title')}`);
+        lines.push(`- Tarih araligi: ${formatValue(row.StartDate, 'StartDate')} -> ${formatValue(row.EndDate, 'EndDate')}`);
+        lines.push(`- Ilerleme: ${formatValue(row.Progress, 'Progress')}%`);
+        lines.push(`- Roller: R=${formatValue(row.RoleR)} | A=${formatValue(row.RoleA)} | C=${formatValue(row.RoleC)} | I=${formatValue(row.RoleI)}`);
+        lines.push(`- Olusturan: ${formatValue(row.CreatedBy, 'CreatedBy')}`);
+        if (row.Notes) lines.push(`- Notlar: ${truncateText(formatValue(row.Notes, 'Notes'), 220)}`);
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.DYNAMIC_TABLE || profileKey === PROFILE.UPLOADED_TABLE) {
+        const childRows = extra.childRows || [];
+        const { parsed, parseErrorCount } = flattenObjectsFromRows(childRows, 'JsonData');
+        const cols = allKeysFromObjects(parsed);
+
+        if (profileKey === PROFILE.DYNAMIC_TABLE) {
+            lines.push(`- Tablo adi: ${formatValue(row.Name, 'Name')}`);
+            lines.push(`- Aciklama: ${formatValue(row.Description, 'Description')}`);
+            lines.push(`- Alan tanimi: ${formatValue(row.Fields, 'Fields')}`);
+        } else {
+            lines.push(`- Yuklenen tablo: ${formatValue(row.TableName, 'TableName')}`);
+        }
+
+        lines.push(`- Satir sayisi: ${childRows.length}`);
+        if (cols.length) lines.push(`- Kolonlar: ${cols.map((x) => prettifyFieldName(x)).join(', ')}`);
+
+        if (parsed.length) {
+            lines.push('');
+            lines.push('Ornek satirlar:');
+            parsed.slice(0, 3).forEach((obj, i) => lines.push(`${i + 1}. ${summarizeObjectLine(obj, 6)}`));
+        }
+
+        if (parseErrorCount > 0) lines.push(`- Not: ${parseErrorCount} satirin JsonData alani parse edilemedi.`);
+        return lines.join('\n');
+    }
+
+    Object.entries(row).slice(0, 10).forEach(([k, v]) => lines.push(`- ${prettifyFieldName(k)}: ${truncateText(formatValue(v, k), 220)}`));
+    return lines.join('\n');
+}
+
+function buildComment(profileKey, table, rows, label, extra = {}) {
+    if (!rows.length) return `${label} icin kayit bulunamadi.`;
+
+    const lines = [sectionTitle(label, 'Yorum')];
+
+    if (profileKey === PROFILE.CALENDAR) {
+        const completed = rows.filter((r) => r.IsCompleted === true || statusDone(r.TaskStatus)).length;
+        const open = Math.max(0, rows.length - completed);
+        const recurring = rows.filter((r) => r.IsRecurring === true || !!r.RecurrencePattern).length;
+        const missingAssignee = rows.filter((r) => !String(r.AssignedTo || '').trim()).length;
+        const queryDate = new Date(extra.dateParts.year, extra.dateParts.month - 1, extra.dateParts.day);
+        const diff = daysUntil(queryDate);
+
+        if (open > 0 && diff !== null && diff < 0) lines.push(`- Bu gun icin ${open} acik kayit var; gecikmis isler olabilir.`);
+        else if (open > completed) lines.push('- Bekleyen kayitlar tamamlananlardan fazla; gunluk yogunluk yuksek.');
+        else lines.push('- Tamamlanan/bekleyen dengesi iyi gorunuyor.');
+
+        if (recurring > 0) lines.push(`- ${recurring} kayit tekrarlayan yapida; periyodik kontrol listesi faydali olur.`);
+        if (missingAssignee > 0) lines.push(`- ${missingAssignee} kayitta sorumlu kisi belirtilmemis.`);
+
+        const noReminder = rows.filter((r) => r.ReminderTime === null || r.ReminderTime === undefined).length;
+        if (noReminder > 0) lines.push(`- ${noReminder} kayitta hatirlatma saati yok.`);
+
+        return lines.join('\n');
+    }
+
+    const row = rows[0];
+
+    if (profileKey === PROFILE.TASK_ASSIGNMENT) {
+        const done = statusDone(row.TaskStatus) || !!row.CompletedDate;
+        const dueIn = daysUntil(row.TaskDueDate);
+        if (!done && dueIn !== null && dueIn < 0) lines.push('- Gorevin son tarihi gecmis; gecikme var.');
+        if (!done && dueIn !== null && dueIn >= 0 && dueIn <= 2) lines.push('- Son tarih cok yakin; onceliklendirme gerekli.');
+        if (/yuksek|high|acil|kritik/.test(normalizeTR(row.TaskPriority || ''))) lines.push('- Oncelik yuksek; sureci yakindan takip etmek iyi olur.');
+        if (!row.AssignedTo) lines.push('- Atanan kisi bos; sorumluluk netlestirilmeli.');
+        if (row.RequiresFollowUp && !row.FollowUpDate) lines.push('- Takip gerekli ama takip tarihi bos.');
+        if (statusDone(row.TaskStatus) && !row.CompletedDate) lines.push('- Durum tamamlandi gorunuyor ancak CompletedDate bos.');
+        if (lines.length === 1) lines.push('- Kayitta belirgin risk sinyali gorunmuyor.');
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.TASK_ITEMS) {
+        const dueIn = daysUntil(row.DueDate);
+        if (!row.IsCompleted && dueIn !== null && dueIn < 0) lines.push('- Gorev tamamlanmamis ve son tarih gecmis.');
+        if (!row.IsCompleted && dueIn !== null && dueIn >= 0 && dueIn <= 2) lines.push('- Son tarih yakin; zaman planlamasi kritik.');
+        if (row.IsCompleted && !row.CompletedAt) lines.push('- Tamamlandi isaretli fakat CompletedAt bos.');
+        if (row.IncludeRACI && !row.RACI) lines.push('- IncludeRACI acik fakat RACI alani bos.');
+        if (!row.AssignedTo) lines.push('- Atanan kisi belirtilmemis; sahiplik netlestirilebilir.');
+        if (lines.length === 1) lines.push('- Gorev kaydi dengeli gorunuyor.');
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.NOTE) {
+        const content = String(row.Content || '').trim();
+        if (!content) lines.push('- Not icerigi bos.');
+        else if (content.length < 15) lines.push('- Not icerigi cok kisa; aciklama genisletilebilir.');
+        else lines.push('- Not icerigi yeterli uzunlukta.');
+
+        if (!row.Category) lines.push('- Kategori bos; filtreleme icin kategori eklenebilir.');
+        if (!row.Tags) lines.push('- Etiketler bos; aramayi kolaylastirmak icin etiket eklenebilir.');
+        if (row.VoiceNotePath) lines.push('- Ses dosyasi bagli, ancak ses icerigini cozumleyemem.');
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.RACI) {
+        const missing = ['RoleR', 'RoleA', 'RoleC', 'RoleI'].filter((k) => !String(row[k] || '').trim());
+        const endIn = daysUntil(row.EndDate);
+        const progress = Number(row.Progress || 0);
+
+        if (missing.length) lines.push(`- Eksik RACI rolleri var: ${missing.map((x) => x.replace('Role', '')).join(', ')}.`);
+        else lines.push('- Tum RACI rolleri doldurulmus gorunuyor.');
+
+        if (endIn !== null && endIn < 0 && progress < 100) lines.push('- Bitis tarihi gecmis ama ilerleme %100 degil.');
+        if (endIn !== null && endIn >= 0 && endIn <= 3 && progress < 100) lines.push('- Bitis tarihi yakin ve ilerleme tamamlanmamis.');
+        if (!row.VisibleToRoles) lines.push('- Gorunurluk rolleri bos; erisim kapsami netlestirilebilir.');
+        return lines.join('\n');
+    }
+
+    if (profileKey === PROFILE.DYNAMIC_TABLE || profileKey === PROFILE.UPLOADED_TABLE) {
+        const childRows = extra.childRows || [];
+        const { parsed, parseErrorCount } = flattenObjectsFromRows(childRows, 'JsonData');
+        const cols = allKeysFromObjects(parsed);
+
+        if (!childRows.length) lines.push('- Bu tabloda satir yok.');
+        else lines.push(`- Bu tabloda ${childRows.length} satir var.`);
+
+        if (cols.length) lines.push(`- Kolon kapsami: ${cols.map((x) => prettifyFieldName(x)).join(', ')}`);
+        if (parseErrorCount > 0) lines.push(`- ${parseErrorCount} satirin JsonData alani parse edilemedi.`);
+
+        if (lines.length === 1) lines.push('- Veri yapisi genel olarak tutarli gorunuyor.');
+        return lines.join('\n');
+    }
+
+    lines.push('- Kayit alanlari okundu; sekmeye ozel yorum kurali bulunamadi.');
+    return lines.join('\n');
+}
+
+function buildFull(profileKey, table, rows, label, extra = {}) {
+    if (!rows.length) return `${label} icin kayit bulunamadi.`;
+
+    if (profileKey === PROFILE.DYNAMIC_TABLE || profileKey === PROFILE.UPLOADED_TABLE) {
+        const parent = rows[0];
+        const childRows = extra.childRows || [];
+        const lines = [sectionTitle(label, 'Butun Bilgiler')];
+
+        lines.push('');
+        lines.push('Ana kayit:');
+        Object.entries(parent).forEach(([k, v]) => lines.push(`- ${prettifyFieldName(k)}: ${formatValue(v, k)}`));
+
+        lines.push('');
+        lines.push(`Bagli satir sayisi: ${childRows.length}`);
+
+        const safeRows = childRows.slice(0, 100);
+        safeRows.forEach((row, i) => {
+            lines.push('');
+            lines.push(`Satir ${i + 1}:`);
+            Object.entries(row).forEach(([k, v]) => {
+                if (compact(k) === 'jsondata') return;
+                lines.push(`- ${prettifyFieldName(k)}: ${formatValue(v, k)}`);
+            });
+
+            const parsed = parseJsonSafely(row.JsonData);
+            if (parsed.ok && parsed.value && typeof parsed.value === 'object') {
+                lines.push('- JsonData (cozumlenmis):');
+                const obj = Array.isArray(parsed.value) ? { items: parsed.value } : parsed.value;
+                Object.entries(obj).forEach(([k, v]) => lines.push(`  ${prettifyFieldName(k)}: ${formatValue(v, k)}`));
+            } else {
+                lines.push(`- JsonData: ${formatValue(row.JsonData, 'JsonData')}`);
+            }
+        });
+
+        if (childRows.length > safeRows.length) lines.push(`\nNot: Performans icin ilk ${safeRows.length} satir gosterildi.`);
+        return lines.join('\n');
+    }
+
+    const safeRows = rows.slice(0, 80);
+    const lines = [sectionTitle(label, 'Butun Bilgiler'), `Kayit sayisi: ${rows.length}`, ''];
+
+    safeRows.forEach((row, i) => {
+        lines.push(`Kayit ${i + 1}:`);
+
+        const knownCols = table.columns.map((c) => c.name);
+        knownCols.forEach((c) => lines.push(`- ${prettifyFieldName(c)}: ${formatValue(row[c], c)}`));
+
+        const extras = Object.keys(row).filter((k) => !knownCols.includes(k));
+        extras.forEach((k) => lines.push(`- ${prettifyFieldName(k)}: ${formatValue(row[k], k)}`));
+
+        if (profileKey === PROFILE.NOTE && row.VoiceNotePath) {
+            lines.push('- Not: Ses dosyasi icerigini cozumleyemem; yalnizca dosya bilgisini aktarabilirim.');
+        }
+
+        if (i < safeRows.length - 1) lines.push('');
+    });
+
+    if (rows.length > safeRows.length) lines.push(`\nNot: Performans icin ilk ${safeRows.length} kayit gosterildi.`);
+    return lines.join('\n');
+}
+
+function chooseTableAndProfile(rawText) {
+    const explicitProfile = detectProfileFromText(rawText);
+
+    if (explicitProfile) {
+        const table = getTableByPatterns(PROFILE_TABLE_PATTERNS[explicitProfile]);
+        if (table) return { table, profileKey: explicitProfile };
+    }
+
+    const fallback = pickBestTableFallback(rawText);
+    if (fallback) return { table: fallback, profileKey: resolveProfileByTable(fallback) };
+
+    return { table: null, profileKey: explicitProfile };
+}
+
 app.get('/debug/tables', async (_, res) => {
     try {
         if (!SCHEMA.tables.length) await refreshSchema();
+
         res.json({
             count: SCHEMA.tables.length,
-            items: SCHEMA.tables.map(t => ({
-                table: t.fqName, type: t.type,
-                idCandidates: t.idCandidates, nameCandidates: t.nameCandidates,
-                altKeyCount: t.altKeys.length
+            items: SCHEMA.tables.map((t) => ({
+                table: t.fqName,
+                type: t.type,
+                idCandidates: t.idCandidates,
+                columns: t.columns.map((c) => ({ name: c.name, type: c.type, isIdentity: c.isIdentity }))
             }))
         });
-    } catch (e) { res.status(500).json({ error: String(e.message || e) }); }
+    } catch (e) {
+        res.status(500).json({ error: String(e?.message || e) });
+    }
 });
 
-app.get('/', (_, res) => res.send('Read-only Chatbot (MSSQL + Ollama) çalışıyor.'));
+app.get('/', (_, res) => {
+    res.send('ZamanChat server calisiyor.');
+});
 
-// ---------- SOCKET ----------
-io.on('connection', socket => {
-    socket.emit('bot-response', 'Read-only chatbot hazır (yazma istekleri reddedilir).');
-
+io.on('connection', (socket) => {
     socket.on('refresh-schema', async (_, cb) => {
-        try { await refreshSchema(); cb && cb({ ok: true, tables: SCHEMA.tables.map(t => t.fqName) }); }
-        catch (e) { cb && cb({ ok: false, error: String(e.message || e) }); }
+        try {
+            await refreshSchema();
+            cb && cb({ ok: true, tables: SCHEMA.tables.map((t) => t.fqName) });
+        } catch (e) {
+            cb && cb({ ok: false, error: String(e?.message || e) });
+        }
     });
 
     socket.on('user-message', async (text, cb) => {
         try {
-            const raw = text || '';
-            const low = normalizeQueryTypos(raw);
-
-            // 0) yazma engeli
-            if (isWriteLike(raw)) {
-                const msg = READ_ONLY_WARNING;
+            const raw = String(text || '').trim();
+            if (!raw) {
+                const msg = 'Bos mesaj gonderemezsin.';
                 socket.emit('bot-response', msg);
+                return cb && cb({ ok: false, message: msg });
+            }
+
+            if (isWriteLike(raw)) {
+                socket.emit('bot-response', READ_ONLY_WARNING);
                 return cb && cb({ ok: false, reason: 'write_forbidden' });
             }
 
@@ -490,130 +919,95 @@ io.on('connection', socket => {
                 return cb && cb({ ok: false, reason: 'voice_unavailable' });
             }
 
-            // 1) şema
             if (!SCHEMA.tables.length) await refreshSchema();
 
-            // 2) niyet
-            const cls = await classifyIntent(raw);
-            if (String(cls?.intent || '') === 'write') {
-                const msg = READ_ONLY_WARNING;
-                socket.emit('bot-response', msg);
-                return cb && cb({ ok: false, reason: 'write_forbidden' });
+            const action = detectAction(raw);
+            if (!action) {
+                socket.emit('bot-response', ACTION_HINT);
+                return cb && cb({ ok: false, message: 'unsupported_action' });
             }
 
-            // 3) tablo seçimi: kesin kurallar -> LLM ipucu -> skor -> sayfa-anahtar kelime
-            let table = strictKeywordRoute(raw);
-            if (!table && cls?.table) table = findTableByHint(cls.table);
+            const { table, profileKey } = chooseTableAndProfile(raw);
             if (!table) {
-                const { table: best } = bestTableFromText(raw);
-                if (best) table = best;
-            }
-            if (!table) table = null; // guessByPageKeywords artık strictKeywordRoute içinde
-
-            if (!table) {
-                socket.emit('bot-response', 'Hangi tabloyu kastettiğini anlayamadım. Net tablo adı ver (örn. "TaskAssignment").');
+                socket.emit('bot-response', TAB_HINT);
                 return cb && cb({ ok: false, reason: 'no_table' });
             }
 
-            // 4) filtre ve kolon
-            const filters = [];
-            const requestedId = extractIdFromText(raw, cls);
-            const idCandidates = buildIdFilterCandidates(table, requestedId);
-            if (idCandidates.length) {
-                filters.push(idCandidates[0]);
-            } else {
-                const nameCol = table.nameCandidates?.[0];
-                if (nameCol) {
-                    const q = raw.match(/"([^"]+)"/) || raw.match(/'([^']+)'/);
-                    const guess = q ? q[1] : null;
-                    if (guess?.trim()) filters.push({ col: nameCol, op: 'like', val: guess.trim() });
-                }
-            }
-            const selectCols = parseRequestedColumns(raw, table);
+            const friendlyTab = resolveFriendlyTabName(table, profileKey);
 
-            // 5) “özet/yorum/bilgi”
-            const wantsSummary = /özet|ozet|yorum|yorumla|describe|summary|columns?|schema|bilgi|analiz|istatistik|yorumlar\s*misin/.test(low);
-            if (wantsSummary) {
-                let summaryFilters = filters;
-                let payload = await summarizeTable(table, summaryFilters, selectCols);
-
-                if (requestedId && idCandidates.length > 1 && payload.includes('🔢 Kayıt sayısı: 0')) {
-                    for (const candidateFilter of idCandidates.slice(1)) {
-                        const nextPayload = await summarizeTable(table, [candidateFilter], selectCols);
-                        if (!nextPayload.includes('🔢 Kayıt sayısı: 0')) {
-                            summaryFilters = [candidateFilter];
-                            payload = nextPayload;
-                            break;
-                        }
-                    }
+            if (profileKey === PROFILE.CALENDAR) {
+                const dateParts = parseDateFromText(raw);
+                if (!dateParts) {
+                    const msg = 'Takvim sorgusu icin tarih gerekli. Ornek: Takvim de 02.01.2026 gununu ozetle';
+                    socket.emit('bot-response', msg);
+                    return cb && cb({ ok: false, message: msg });
                 }
+
+                const { rows } = await fetchRowsByCalendarDate(table, dateParts, action === 'full' ? 300 : 120);
+                if (!rows.length) {
+                    const msg = `Takvim icin ${dateParts.label} tarihinde kayit bulunamadi.`;
+                    socket.emit('bot-response', msg);
+                    return cb && cb({ ok: true, count: 0, table: table.fqName, rows: [] });
+                }
+
+                const label = `${friendlyTab} - ${dateParts.label}`;
+                const payload = action === 'summary'
+                    ? buildSummary(profileKey, table, rows, label, { dateParts })
+                    : action === 'comment'
+                        ? buildComment(profileKey, table, rows, label, { dateParts })
+                        : buildFull(profileKey, table, rows, label, { dateParts });
+
                 socket.emit('bot-response', payload);
-                return cb && cb({ ok: true, summary: true, table: table.fqName });
+                return cb && cb({ ok: true, count: rows.length, table: table.fqName, profile: profileKey });
             }
 
-            // 6) listeleme
-            const wantsAll = /bütün verileri yaz|butun verileri yaz|tüm verileri yaz|tum verileri yaz|hepsini yaz|all data|write all data/.test(low);
-            const wantsAllProperties = /tum ozellik|tüm özellik|butun ozellik|all properties|all fields/.test(low);
-            const limit = wantsAll ? 1000 : (wantsAllProperties ? 50 : 200);
-
-            const { sql, inputs } = buildSelectQuery(table, filters, limit, selectCols);
-            const req = (await getPool()).request();
-            for (const k of Object.keys(inputs || {})) { const { type, value } = inputs[k]; req.input(k, type, value); }
-            const rs = await req.query(sql);
-            const rows = rs.recordset || [];
-
-            if (!rows.length && requestedId && idCandidates.length > 1) {
-                for (const candidateFilter of idCandidates.slice(1)) {
-                    const retry = buildSelectQuery(table, [candidateFilter], limit, selectCols);
-                    const retryReq = (await getPool()).request();
-                    for (const k of Object.keys(retry.inputs || {})) { const { type, value } = retry.inputs[k]; retryReq.input(k, type, value); }
-                    const retryRs = await retryReq.query(retry.sql);
-                    if ((retryRs.recordset || []).length) {
-                        rows.length = 0;
-                        rows.push(...retryRs.recordset);
-                        break;
-                    }
-                }
+            const requestedId = extractIdFromText(raw);
+            if (requestedId === null || Number.isNaN(requestedId)) {
+                const msg = `Bu islem icin ID gerekli. Ornek: ${friendlyTab} de Id:1 olan veriyi ozetle`;
+                socket.emit('bot-response', msg);
+                return cb && cb({ ok: false, message: msg });
             }
-            
+
+            const { rows } = await fetchRowsById(table, requestedId, action === 'full' ? 100 : 10);
             if (!rows.length) {
-                socket.emit('bot-response', `🔎 ${table.name} tablosunda kriterlere uygun kayıt bulunamadı.`);
+                const msg = `${friendlyTab} sekmesinde Id:${requestedId} icin kayit bulunamadi.`;
+                socket.emit('bot-response', msg);
                 return cb && cb({ ok: true, count: 0, table: table.fqName, rows: [] });
             }
 
-            const sampleKeys = wantsAllProperties ? Object.keys(rows[0] || {}) : Object.keys(rows[0] || {}).slice(0, 12);
-            const visibleCount = wantsAllProperties ? Math.min(10, rows.length) : Math.min(5, rows.length);
-            const preview = rows.slice(0, visibleCount).map(r => {
-                const o = {}; sampleKeys.forEach(k => o[k] = r[k]); return o;
-            });
+            let childRows = [];
+            if (profileKey === PROFILE.DYNAMIC_TABLE || profileKey === PROFILE.UPLOADED_TABLE) {
+                childRows = await fetchChildRowsByTableId(profileKey, requestedId, action === 'full' ? 1000 : 300);
+            }
 
-            socket.emit('bot-response', [
-                `✅ ${table.name} (${rows.length} kayıt — ilk ${visibleCount} gösterildi):`,
-                '```json', JSON.stringify(preview, null, 2), '```',
-                wantsAll && rows.length > preview.length ? 'ℹ️ Tüm kayıtlar çekildi; önizlemede ilk satırlar gösterildi.' : ''
-            ].join('\n'));
+            const label = `${friendlyTab} - Id:${requestedId}`;
+            const payload = action === 'summary'
+                ? buildSummary(profileKey, table, rows, label, { childRows })
+                : action === 'comment'
+                    ? buildComment(profileKey, table, rows, label, { childRows })
+                    : buildFull(profileKey, table, rows, label, { childRows });
 
-            return cb && cb({ ok: true, count: rows.length, table: table.fqName, rows: preview });
-
+            socket.emit('bot-response', payload);
+            return cb && cb({ ok: true, count: rows.length, table: table.fqName, profile: profileKey });
         } catch (err) {
             const msg = String(err?.message || err);
-            socket.emit('bot-response', `⚠️ Hata: ${msg}`);
+            socket.emit('bot-response', `Chatbot hatasi: ${msg}`);
             cb && cb({ ok: false, error: msg });
         }
     });
 });
 
-// ---------- Sunucu ----------
 (async () => {
     try {
         await refreshSchema();
-        console.log('📘 Veritabanı şeması yüklendi. Tablo sayısı:', SCHEMA.tables.length);
+        console.log('Veritabani semasi yuklendi. Tablo sayisi:', SCHEMA.tables.length);
     } catch (e) {
-        console.error('Şema yüklenirken hata:', e);
+        console.error('Sema yuklenemedi:', e);
         process.exit(1);
     }
+
     server.listen(PORT, () => {
-        console.log(`✔ Read-only Chatbot port ${PORT} üzerinde çalışıyor`);
-        console.log('GET  http://localhost:' + PORT + '/debug/tables');
+        console.log(`ZamanChat ${PORT} portunda calisiyor.`);
+        console.log(`Debug: http://localhost:${PORT}/debug/tables`);
     });
 })();

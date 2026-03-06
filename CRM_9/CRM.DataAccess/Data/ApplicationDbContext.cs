@@ -65,6 +65,11 @@ namespace CRM.DataAccess.Data
             // OCR log özellikleri
             modelBuilder.Entity<OcrTaskLog>().Property(i => i.SourceImagePath).HasMaxLength(500).IsRequired();
             modelBuilder.Entity<OcrTaskLog>().Property(i => i.Engine).HasMaxLength(100).IsRequired();
+            modelBuilder.Entity<OcrTaskLog>()
+                .HasOne(i => i.CreatedTaskAssignment)
+                .WithMany(t => t.OcrTaskLogs)
+                .HasForeignKey(i => i.CreatedTaskAssignmentId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             // Örnek TaskAssignment verileri (tüm alanlar dolduruldu, migration hatası vermez)
             modelBuilder.Entity<TaskAssignment>().HasData(
@@ -132,3 +137,4 @@ namespace CRM.DataAccess.Data
         }
     }
 }
+

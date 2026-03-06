@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace CRM.Models
 {
@@ -63,8 +64,9 @@ namespace CRM.Models
         public string FollowUpLocation { get; set; }
         public string FollowUpAssignedTo { get; set; }
 
+        public ICollection<OcrTaskLog> OcrTaskLogs { get; set; } = new List<OcrTaskLog>();
+
         // Silinmiş mi (soft delete için)
         public bool IsCompleted => CompletedDate.HasValue;
-
     }
 }
