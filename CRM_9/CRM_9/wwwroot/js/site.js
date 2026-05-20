@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     const body = document.body;
     if (!body) return;
 
@@ -30,7 +30,7 @@
 
     function updateModeButtons(mode) {
         const isTop = mode === "topnav";
-        const text = isTop ? "Sol Menuye Gec" : "Ust Menuye Gec";
+        const text = isTop ? "Sol Menüye Geç" : "Üst Menüye Geç";
 
         if (modeToggle) modeToggle.textContent = text;
         if (modeToggleTop) modeToggleTop.textContent = text;
@@ -58,7 +58,7 @@
     }
 
     function updateCollapseButtons(collapsed) {
-        const text = collapsed ? "Menuyu Genislet" : "Menuyu Daralt";
+        const text = collapsed ? "Menüyü Genişlet" : "Menüyü Daralt";
         if (sidebarCollapse) sidebarCollapse.textContent = text;
         if (sidebarCollapseTop) sidebarCollapseTop.textContent = text;
     }
@@ -81,7 +81,7 @@
     }
 
     function updateThemeButtons(isDark) {
-        const nextText = isDark ? "Aydin Mod" : "Siyah Mod";
+        const nextText = isDark ? "Aydın Mod" : "Siyah Mod";
         if (themeToggleSide) themeToggleSide.textContent = nextText;
         if (themeToggleTop) themeToggleTop.textContent = nextText;
     }
@@ -186,7 +186,7 @@
 
         const title = document.createElement("div");
         title.className = "board-item-title";
-        title.innerHTML = `<strong>${toSafeHtml(task.title || "Isimsiz Gorev")}</strong>`;
+        title.innerHTML = `<strong>${toSafeHtml(task.title || "İsimsiz Görev")}</strong>`;
 
         const meta = document.createElement("div");
         meta.className = "board-item-meta";
@@ -264,9 +264,9 @@
         const selectedDate = parseIsoDateInput(safeDate);
         selectedBadge.textContent = selectedDate ? formatDateTR(selectedDate) : safeDate;
 
-        renderTaskList(allBox, [], "Takvim verisi yukleniyor...", "all");
-        renderTaskList(openBox, [], "Takvim verisi yukleniyor...", "open");
-        renderTaskList(doneBox, [], "Takvim verisi yukleniyor...", "done");
+        renderTaskList(allBox, [], "Takvim verisi yükleniyor...", "all");
+        renderTaskList(openBox, [], "Takvim verisi yükleniyor...", "open");
+        renderTaskList(doneBox, [], "Takvim verisi yükleniyor...", "done");
 
         try {
             const res = await fetch(`/Statistics/Details?date=${encodeURIComponent(safeDate)}`, {
@@ -282,14 +282,14 @@
             const openTasks = tasks.filter((t) => !normalizeText(t.status).includes("tamam"));
             const doneTasks = tasks.filter((t) => normalizeText(t.status).includes("tamam"));
 
-            renderTaskList(allBox, tasks, "Bu tarihte takvim gorevi bulunamadi.", "all");
-            renderTaskList(openBox, openTasks, "Bu tarihte devam eden gorev yok.", "open");
-            renderTaskList(doneBox, doneTasks, "Bu tarihte tamamlanan gorev yok.", "done");
+            renderTaskList(allBox, tasks, "Bu tarihte takvim görevi bulunamadı.", "all");
+            renderTaskList(openBox, openTasks, "Bu tarihte devam eden görev yok.", "open");
+            renderTaskList(doneBox, doneTasks, "Bu tarihte tamamlanan görev yok.", "done");
         } catch (err) {
-            renderTaskList(allBox, [], "Takvim verisi alinamadi.", "all");
-            renderTaskList(openBox, [], "Takvim verisi alinamadi.", "open");
-            renderTaskList(doneBox, [], "Takvim verisi alinamadi.", "done");
-            console.warn("Gunluk plan panosu veri hatasi:", err);
+            renderTaskList(allBox, [], "Takvim verisi alınamadı.", "all");
+            renderTaskList(openBox, [], "Takvim verisi alınamadı.", "open");
+            renderTaskList(doneBox, [], "Takvim verisi alınamadı.", "done");
+            console.warn("Günlük plan panosu veri hatası:", err);
         }
     }
 
@@ -315,3 +315,4 @@
     restorePreferences();
     initDailyPlanBoard();
 })();
+

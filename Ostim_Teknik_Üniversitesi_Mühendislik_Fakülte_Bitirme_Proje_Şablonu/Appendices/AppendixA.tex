@@ -1,0 +1,42 @@
+\section{Ek-1: Teknik Bileşen Envanteri}
+\label{ek1}
+
+Bu ek bölümde, raporun ana gövdesinde açıklanan yazılım bileşenlerinin teknik envanteri özetlenmiştir. Amaç, geliştirilen sistemin kaynak kodu düzeyinde hangi ana parçalardan oluştuğunu toplu halde göstermektir.
+
+\begin{table}[H]
+\centering
+\caption{Proje bileşenlerinin teknik özeti}
+\label{tab:ek_bilesenler}
+\small
+\begin{tabularx}{\textwidth}{|L{4.1cm}|Y|}
+\hline
+\textbf{Bileşen} & \textbf{Açıklama} \\ \hline
+\code{CRM\_9} web projesi & ASP.NET Core MVC controller sınıfları, Razor görünümleri, servisler, statik dosyalar ve ana uygulama ayarlarını içerir. \\ \hline
+\code{CRM.Models} & Takvim, görev, görev atama, not, RACI, dinamik tablo, hazır tablo ve OCR log entity sınıflarını içerir. \\ \hline
+\code{CRM.DataAccess} & \code{ApplicationDbContext}, EF Core migration dosyaları ve veritabanı ilişkilerini içerir. \\ \hline
+\code{CRM.Utility} & Ortak sabit ve yardımcı yapıların tutulduğu projedir. \\ \hline
+\code{Python/ocr\_to\_task.py} & Görsel doğrulama, ön işleme, Tesseract/EasyOCR metin çıkarımı, alan eşleme ve JSON sonuç üretimi yapar. \\ \hline
+\code{Services/OcrTaskExtractionService.cs} & Web uygulaması ile Python OCR betiği arasındaki süreç yönetimini sağlar. \\ \hline
+\code{NodeBot/server.js} & ZamanChat için Express ve Socket.IO tabanlı salt-okunur sorgu servisidir. \\ \hline
+\code{wwwroot} & CSS, JavaScript, chatbot istemci dosyaları, yüklenen görseller ve statik arayüz varlıklarını içerir. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Önerilen kalite güvence kontrol listesi}
+\label{tab:ek_kalite}
+\small
+\begin{tabularx}{\textwidth}{|L{3.8cm}|Y|}
+\hline
+\textbf{Kontrol alanı} & \textbf{Önerilen işlem} \\ \hline
+Derleme & .NET 9 SDK ile çözümün hatasız derlendiği doğrulanmalıdır. \\ \hline
+Model güvenliği & Zorunlu alanlar, nullable/required kullanımı ve varsayılan değerler gözden geçirilerek veri tutarlılığı güçlendirilmelidir. \\ \hline
+Veri doğrulama & Form girişleri, dosya yükleme sınırları ve JSON alanları için doğrulama kuralları genişletilmelidir. \\ \hline
+OCR testi & Farklı kalite ve dil içeren görsellerle OCR başarı senaryoları test edilmelidir. \\ \hline
+ZamanChat güvenliği & Yazma niyeti, SQL injection ve yetkisiz tablo erişimi senaryoları ayrıca test edilmelidir. \\ \hline
+Arayüz testi & Masaüstü ve mobil ekranlarda okunabilirlik, taşma ve hata mesajları kontrol edilmelidir. \\ \hline
+\end{tabularx}
+\end{table}
+
+\clearpage

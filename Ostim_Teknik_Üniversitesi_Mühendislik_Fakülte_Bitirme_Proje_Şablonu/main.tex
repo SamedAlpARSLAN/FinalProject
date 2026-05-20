@@ -1,0 +1,166 @@
+\documentclass[12pt,a4paper,oneside]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english,turkish,shorthands=off]{babel}
+\selectlanguage{turkish}
+
+\usepackage[a4paper,left=3cm,right=2.5cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{ragged2e}
+\usepackage{adjustbox}
+\usepackage{xurl}
+\usepackage{seqsplit}
+\usepackage{listings}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{times}
+\usepackage{amsmath}
+
+\DeclareUnicodeCharacter{0130}{\.{I}}
+\DeclareUnicodeCharacter{0131}{\i}
+\DeclareUnicodeCharacter{011E}{\u{G}}
+\DeclareUnicodeCharacter{011F}{\u{g}}
+\DeclareUnicodeCharacter{015E}{\c{S}}
+\DeclareUnicodeCharacter{015F}{\c{s}}
+\DeclareUnicodeCharacter{00C7}{\c{C}}
+\DeclareUnicodeCharacter{00E7}{\c{c}}
+\DeclareUnicodeCharacter{00D6}{\"{O}}
+\DeclareUnicodeCharacter{00F6}{\"{o}}
+\DeclareUnicodeCharacter{00DC}{\"{U}}
+\DeclareUnicodeCharacter{00FC}{\"{u}}
+
+\onehalfspacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\graphicspath{{Figures/}}
+\sloppy
+\emergencystretch=3em
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\fboxsep}{5pt}
+\urlstyle{same}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}m{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}m{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcolumntype{Z}{>{\centering\arraybackslash}X}
+\newcommand{\code}[1]{\begingroup\ttfamily\seqsplit{#1}\endgroup}
+\newcommand{\screenimage}[1]{\includegraphics[width=\linewidth,height=0.24\textheight,keepaspectratio]{#1}}
+
+\lstdefinestyle{academiccode}{
+    basicstyle=\ttfamily\scriptsize,
+    numbers=left,
+    numberstyle=\tiny,
+    stepnumber=1,
+    numbersep=6pt,
+    frame=single,
+    framerule=0.4pt,
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=fullflexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    aboveskip=8pt,
+    belowskip=8pt,
+    xleftmargin=1.2em,
+    framexleftmargin=1em,
+    literate=
+        {Ç}{{\c{C}}}1 {ç}{{\c{c}}}1
+        {Ğ}{{\u{G}}}1 {ğ}{{\u{g}}}1
+        {İ}{{\.{I}}}1 {ı}{{\i}}1
+        {Ö}{{\"{O}}}1 {ö}{{\"{o}}}1
+        {Ş}{{\c{S}}}1 {ş}{{\c{s}}}1
+        {Ü}{{\"{U}}}1 {ü}{{\"{u}}}1
+}
+\renewcommand{\lstlistingname}{Kod Parçası}
+
+\renewcommand{\contentsname}{İÇİNDEKİLER}
+\renewcommand{\listtablename}{TABLOLAR LİSTESİ}
+\renewcommand{\listfigurename}{ŞEKİLLER LİSTESİ}
+
+\titleformat{\section}{\normalfont\bfseries\centering}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalfont\itshape}{\thesubsubsection}{0.6em}{}
+
+\captionsetup{labelfont=bf,font=small,skip=6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\input{./FormalSections/00_Initialize}
+
+\begin{document}
+\pagenumbering{roman}
+
+\input{./FormalSections/01_TitlePage}
+\input{./FormalSections/02_Approval}
+\input{./FormalSections/03_Acknowledgements}
+\input{./FormalSections/04_Abstract_Turkish}
+\input{./FormalSections/05_Abstract_English}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{İÇİNDEKİLER}
+\pdfbookmark[1]{İçindekiler}{toc}
+\tableofcontents
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{TABLOLAR LİSTESİ}
+\pdfbookmark[1]{Tablolar Listesi}{lot}
+\listoftables
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{ŞEKİLLER LİSTESİ}
+\pdfbookmark[1]{Şekiller Listesi}{lof}
+\listoffigures
+
+\input{./FormalSections/06_Abbreviations}
+
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+\setcounter{table}{0}
+\setcounter{figure}{0}
+
+\input{./MainSections/10_Introduction}
+\input{./MainSections/11_Background}
+\input{./MainSections/12_RelatedWork}
+\input{./MainSections/13_Method}
+\input{./MainSections/14_Results}
+\input{./MainSections/15_Conclusion}
+
+\clearpage
+\renewcommand{\refname}{KAYNAKLAR}
+\addcontentsline{toc}{section}{KAYNAKLAR}
+\bibliographystyle{StyleFiles/hufenbilimleri}
+\bibliography{references}
+
+\clearpage
+\appendix
+\input{./Appendices/AppendixA}
+\input{./Appendices/AppendixB}
+\input{./Appendices/AppendixC}
+
+\clearpage
+\input{./FormalSections/CV}
+
+\end{document}

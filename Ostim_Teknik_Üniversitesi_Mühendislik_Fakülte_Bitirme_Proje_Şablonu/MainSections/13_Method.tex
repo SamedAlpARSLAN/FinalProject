@@ -1,0 +1,243 @@
+\section{MATERYAL VE YÖNTEM}
+\label{bolum4}
+
+\subsection{Geliştirme yaklaşımı}
+\label{gelistirme_yaklasimi}
+
+Zaman Sayar, gereksinimlerin modüllere ayrıldığı, her modülün kendi veri modeli ve arayüz akışıyla geliştirildiği, daha sonra ortak ana sayfa ve ortak veritabanı üzerinden bütünleştirildiği artımlı bir geliştirme yaklaşımıyla hazırlanmıştır. Çalışmada öncelikle çekirdek görev ve takvim akışları oluşturulmuş, ardından not, RACI, dinamik tablo, hazır tablo yükleme, istatistik, OCR ve ZamanChat bileşenleri sisteme eklenmiştir. Bu yaklaşım, projenin yalnızca tek bir ekran olarak değil, birbirini tamamlayan yazılım bileşenleri bütünü olarak ele alınmasını sağlamıştır.
+
+Yöntemsel olarak çalışma üç eksende yürütülmüştür. Birinci eksen, kullanıcı gereksinimlerinin modüllere dönüştürülmesidir. İkinci eksen, bu modülleri taşıyacak katmanlı yazılım mimarisinin kurulmasıdır. Üçüncü eksen ise uygulama çıktılarının arayüz, veri modeli, algoritma ve sınırlılık açısından değerlendirilmesidir.
+
+\subsection{Sistem gereksinimleri}
+\label{sistem_gereksinimleri}
+
+Sistemin işlevsel gereksinimleri, kullanıcının bir iş kaydını oluşturma, zamanla ilişkilendirme, notlarla destekleme, sorumluluk paylaşımını tanımlama, yapılandırılmış veriyle çalışma ve kayıtları daha sonra yorumlayabilme ihtiyacından türetilmiştir. İşlevsel olmayan gereksinimler ise sürdürülebilirlik, modülerlik, izlenebilirlik, veri bütünlüğü ve geliştirilebilirlik üzerinde yoğunlaşmaktadır.
+
+\begin{table}[H]
+\centering
+\caption{Zaman Sayar sistem gereksinimleri}
+\label{tab:sistem_gereksinimleri}
+\small
+\begin{tabularx}{\textwidth}{|L{3.1cm}|Y|Y|}
+\hline
+\textbf{Gereksinim sınıfı} & \textbf{Gereksinim} & \textbf{Karşılayan bileşen} \\ \hline
+Planlama & Görevlerin tarih ve zaman bağlamında izlenmesi & Takvim, günlük plan panosu \\ \hline
+Görev takibi & Durum, öncelik, atanan kişi ve alt görev bilgisi & Görev/Görevler, Görev Atama \\ \hline
+Bilgi kaydı & Yazılı ve sesli notların saklanması & Not modülü, MediaRecorder desteği \\ \hline
+Sorumluluk yönetimi & R, A, C ve I rollerinin ayrıştırılması & RACI matrisi ve rol filtreleri \\ \hline
+Esnek veri & Kullanıcı tanımlı tablo ve dosya aktarımı & Dinamik Tablo, Hazır Tablo Yükle \\ \hline
+Otomasyon & Görselden görev alanı üretimi & Python OCR servisi \\ \hline
+Bilgi erişimi & Doğal dil ile kayıt okuma & ZamanChat salt-okunur servis \\ \hline
+Görselleştirme & Tamamlama ve dağılım bilgilerinin izlenmesi & İstatistik ekranları, Chart.js \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Yazılım mimarisi}
+\label{yazilim_mimarisi}
+
+Uygulama katmanlı bir web mimarisi üzerinde çalışmaktadır. Ana uygulama ASP.NET Core MVC ile geliştirilmiş, Razor görünümleri üzerinden kullanıcı arayüzü üretilmiş, veritabanı işlemleri Entity Framework Core aracılığıyla SQL Server üzerinde gerçekleştirilmiştir \cite{aspnetMvcDocs,efcoreDocs,sqlserverDocs}. OCR ve ZamanChat bileşenleri çekirdek web uygulamasına yardımcı servisler olarak bağlanmıştır. Bu yapı Şekil \ref{fig:mimari} üzerinde gösterilmektedir.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.93\textwidth}
+\centering
+\small
+\begin{tabular}{C{4.1cm} C{4.1cm} C{4.1cm}}
+\textbf{Kullanıcı Tarayıcısı} & \textbf{İstemci Etkileşimi} & \textbf{ZamanChat Servisi} \\
+Razor View + Bootstrap & JavaScript, Chart.js, MediaRecorder & Node.js, Express, Socket.IO \\
+\(\downarrow\) & \(\downarrow\) & \(\downarrow\) \\
+\textbf{ASP.NET Core MVC} & \textbf{Servis Katmanı} & \textbf{Şema Farkında Sorgu} \\
+Controller ve View akışı & OCR çağrısı, session, yardımcı işlemler & Salt-okunur SELECT yaklaşımı \\
+\(\downarrow\) & \(\downarrow\) & \(\downarrow\) \\
+\textbf{Entity Framework Core} & \textbf{Python OCR} & \textbf{SQL Server} \\
+DbContext, migrations & Tesseract, EasyOCR, Pillow & Uygulama veritabanı \\
+\end{tabular}
+\end{minipage}}
+\caption{Zaman Sayar yazılım mimarisi}
+\label{fig:mimari}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Mimaride kullanılan başlıca teknolojiler}
+\label{tab:mimari_teknolojiler}
+\small
+\begin{tabularx}{\textwidth}{|L{3.0cm}|L{4.0cm}|Y|}
+\hline
+\textbf{Katman} & \textbf{Teknoloji} & \textbf{Kullanım amacı} \\ \hline
+Web uygulaması & ASP.NET Core MVC, Razor & Controller tabanlı iş akışı ve sunucu taraflı sayfa üretimi \\ \hline
+Veri erişimi & Entity Framework Core 9, SQL Server & Entity sınıflarının ilişkisel veritabanında saklanması \\ \hline
+İstemci tarafı & Bootstrap, JavaScript, Chart.js & Arayüz etkileşimi ve grafik görselleştirme \cite{chartjsDocs,mdnMediaRecorder} \\ \hline
+Dosya işlemleri & EPPlus, CSV işleme & Hazır tabloların yüklenmesi ve dışa aktarılması \cite{epplusFeatures} \\ \hline
+OCR & Python, Pillow, Tesseract, EasyOCR & Görsel ön işleme ve metin çıkarımı \\ \hline
+Sohbet servisi & Node.js, Express, Socket.IO, MSSQL sürücüsü & Doğal dil ile salt-okunur veri sorgulama \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Proje yapısı}
+\label{proje_yapisi}
+
+Kaynak kodu dört ana .NET projesi ve iki yardımcı servis alanı üzerinden düzenlenmiştir. \code{CRM\_9} web uygulamasını, controller sınıflarını, Razor görünümlerini, servisleri ve statik dosyaları içerir. \code{CRM.Models} entity sınıfları ile view model yapılarını tutar. \code{CRM.DataAccess} veritabanı bağlamını ve migration dosyalarını içerir. \code{CRM.Utility} ortak sabit ve yardımcı yapıların tutulduğu projedir. Yardımcı bileşenler olarak \code{Python/ocr\_to\_task.py} OCR iş akışını, \code{NodeBot/server.js} ise ZamanChat servisini yürütmektedir.
+
+\begin{table}[H]
+\centering
+\caption{Controller ve sorumluluk haritası}
+\label{tab:controller_haritasi}
+\small
+\begin{tabularx}{\textwidth}{|L{3.8cm}|Y|}
+\hline
+\textbf{Controller} & \textbf{Temel sorumluluk} \\ \hline
+\code{HomeController} & Ana sayfa ve günlük plan panosu için genel görünüm. \\ \hline
+\code{TaskController} & Kişisel görevler, alt görevler, durum ve soft-delete akışı. \\ \hline
+\code{TaskAssignmentController} & Ayrıntılı görev atama ve OCR ile görselden görev oluşturma. \\ \hline
+\code{CalendarController} & Gün, hafta ve ay bağlamında takvim görevleri. \\ \hline
+\code{NoteController} & Yazılı not, kategori, etiket ve sesli not işlemleri. \\ \hline
+\code{DynamicBoardController} & RACI matrisi, yorumlar ve rol bazlı özetler. \\ \hline
+\code{DynamicTableController} & Kullanıcı tanımlı dinamik tablo ve JSON satır verisi. \\ \hline
+\code{DynamicTablesController} & Excel/CSV yükleme, başlık güncelleme, satır ekleme ve dışa aktarma. \\ \hline
+\code{StatisticsController} & Tamamlama, dağılım ve yoğun gün istatistikleri. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Veri modeli}
+\label{veri_modeli}
+
+Veri modeli, Identity tabanlı kullanıcı altyapısı ve uygulamaya özgü modül tablolarından oluşmaktadır. Görev atama kayıtları OCR logları ile ilişkilendirilebilmekte, görev öğeleri kendi içinde alt görev ilişkisi kurabilmekte, RACI panosu yorumlarla genişleyebilmekte, dinamik tablolar ve hazır tablo yükleme akışları ise JSON tabanlı satır verisi saklamaktadır. Bu yapı, hem ilişkisel tutarlılığı hem de esnek veri girişini desteklemektedir.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.93\textwidth}
+\centering
+\small
+\begin{tabularx}{\linewidth}{L{4.0cm} Y}
+\textbf{Tablo / Varlık} & \textbf{İlişki ve görev} \\ \hline
+\code{TaskAssignments} & Ayrıntılı görev atama kayıtlarını tutar; \code{OcrTaskLogs} ile 1-N ilişki kurabilir. \\
+\code{OcrTaskLogs} & OCR motoru, ham metin, güven değeri ve oluşturulan görev izini saklar. \\
+\code{TaskItems} & Kişisel görevleri ve ana-alt görev ilişkisini içerir. \\
+\code{CalendarTasks} & Zaman planlama, tekrar, hatırlatma ve renk etiketi bilgilerini saklar. \\
+\code{Notes} & Metin, kategori, etiket ve sesli not yolunu tutar. \\
+\code{DynamicBoardItems} & RACI görevlerini, rol dağılımını ve ilerleme yüzdesini saklar. \\
+\code{DynamicBoardComments} & RACI kayıtlarına bağlı yorumları tutar. \\
+\code{DynamicTableDefinitions} / \code{DynamicTableData} & Kullanıcı tanımlı tablo alanları ve JSON satır verisi için kullanılır. \\
+\code{UploadedTables} / \code{UploadedRows} & Excel/CSV dosya kökü ve aktarılan JSON satır verilerini saklar. \\
+\end{tabularx}
+\end{minipage}}
+\caption{Zaman Sayar veri modeli özeti}
+\label{fig:veri_modeli}
+\end{figure}
+
+\subsection{Modül tasarımı}
+\label{modul_tasarimi}
+
+Uygulamada her modül belirli bir kullanıcı ihtiyacına karşılık gelmektedir. Takvim modülü zaman eksenini, görev modülü iş parçalarını, görev atama modülü resmi takip kayıtlarını, not modülü bağlam bilgisini, RACI modülü sorumluluk paylaşımını, tablo modülleri esnek veri girişini, istatistik modülü yorumlanabilir çıktıyı, OCR ve ZamanChat ise yardımcı otomasyonu temsil etmektedir. Modüllerin tasarımında ortak ilke, kullanıcının tek panelden çoklu iş akışını yönetebilmesidir.
+
+\begin{table}[H]
+\centering
+\caption{Modül bazlı tasarım özeti}
+\label{tab:modul_tasarim}
+\small
+\begin{tabularx}{\textwidth}{|L{3.0cm}|L{4.2cm}|Y|}
+\hline
+\textbf{Modül} & \textbf{Ana veri yapısı} & \textbf{Mühendislik değeri} \\ \hline
+Takvim & \code{CalendarTask} & Görevleri tarih, tekrar, hatırlatma ve renk etiketiyle izler. \\ \hline
+Görev/Görevler & \code{TaskItem} & Alt görev, tamamlanma, hatırlatma ve soft-delete desteği sağlar. \\ \hline
+Görev Atama & \code{TaskAssignment} & Atayan, atanan, öncelik, takip ve tamamlanma bilgilerini tutar. \\ \hline
+Not & \code{Note} & Metin, kategori, etiket ve sesli not verisini aynı kayıt altında saklar. \\ \hline
+RACI & \code{DynamicBoardItem} & R, A, C, I rollerini ve ilerleme yüzdesini görünür kılar. \\ \hline
+Dinamik Tablo & \code{DynamicTableDefinition}, \code{DynamicTableData} & Kullanıcı tanımlı alanlarla esnek tablo yapısı sunar. \\ \hline
+Hazır Tablo Yükle & \code{UploadedTable}, \code{UploadedRow} & CSV/XLSX dosyalarını JSON satır verisine dönüştürür. \\ \hline
+İstatistik & \code{StatisticsViewModel} & Görev dağılımı ve yoğunluk bilgisini grafikleştirir. \\ \hline
+OCR & \code{OcrTaskLog}, \code{OcrTaskExtractionResult} & Görselden görev alanı üretir ve ham çıktıyı izlenebilir kılar. \\ \hline
+ZamanChat & Canlı SQL şema okuma & Kayıtları doğal dille ve salt-okunur şekilde özetler. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{OCR iş akışı}
+\label{ocr_is_akisi}
+
+OCR bileşeni iki aşamalı tasarlanmıştır. Birinci aşamada görsel hazırlanmakta ve Tesseract ile EasyOCR motorlarından metin çıkarılmaktadır. İkinci aşamada ham metin, Türkçe ve İngilizce etiket eş anlamlıları yardımıyla görev alanlarına dönüştürülmektedir. Sistem, yalnızca en uzun metni değil, görev alanı çıkarımı açısından en kullanışlı sonucu seçmeye çalışmaktadır.
+
+\begin{figure}[H]
+\centering
+\fbox{\begin{minipage}{0.93\textwidth}
+\centering
+\small
+\textbf{Görsel yükleme}
+\(\rightarrow\)
+\textbf{Ön işleme}
+\(\rightarrow\)
+\textbf{Tesseract/EasyOCR}
+\(\rightarrow\)
+\textbf{Kalite puanlama}
+\(\rightarrow\)
+\textbf{Alan çıkarımı}
+\(\rightarrow\)
+\textbf{Görev taslağı ve OCR log kaydı}
+
+\vspace{2mm}
+\small
+Ön işleme adımı büyütme, gri tonlama, kontrast artırma ve keskinleştirme işlemlerini; alan çıkarımı adımı ise görev içeriği, atanan kişi, atayan kişi, son tarih ve not bilgilerinin yorumlanmasını kapsar.
+\end{minipage}}
+\caption{OCR destekli görev çıkarımı iş akışı}
+\label{fig:ocr_akisi}
+\end{figure}
+
+Motor seçimi kavramsal olarak Denklem \ref{eq:ocr_score} ile ifade edilebilir. Burada \(F_m\) çıkarılabilen görev alanı sayısını, \(E_m\) etiket eşleşme başarısını, \(Q_m\) ham metin okunabilirliğini, \(C_m\) ise motorun güven değerini temsil etmektedir.
+
+\begin{equation}
+S_m = 0.35F_m + 0.25E_m + 0.20Q_m + 0.20C_m
+\label{eq:ocr_score}
+\end{equation}
+
+Uygulamadaki Python betiği bu kavramı doğrudan tek formüle indirgemeden, alan varlığı, yapılandırılmış etiket sayısı, Türkçe karakter yoğunluğu, metin bozukluğu ve motor güveni gibi ölçütleri birlikte değerlendirir. Bu yaklaşım, OCR çıktısının yalnızca teknik olarak okunmuş olmasını değil, görev üretimi için kullanılabilir olmasını önemser.
+
+\subsection{ZamanChat iş akışı ve güvenlik sınırı}
+\label{zamanchat_akisi}
+
+ZamanChat, uygulamadaki veriye doğal dil ile erişimi kolaylaştırmak için geliştirilmiş yardımcı bir bileşendir. Servis, veritabanı şemasını \code{INFORMATION\_SCHEMA} üzerinden okuyarak tablo ve kolon bilgilerini çıkarır. Kullanıcı metninde sekme adı, işlem tipi ve kayıt kimliği aranır. İşlem tipi yalnızca özetleme, yorumlama veya bütün bilgileri yazma seçenekleriyle sınırlıdır. Veri ekleme, silme, güncelleme veya tablo değiştirme niyeti algılandığında servis işlem yapmaz ve kullanıcıya salt-okunur çalıştığını bildirir.
+
+\begin{table}[H]
+\centering
+\caption{ZamanChat karar akışı}
+\label{tab:zamanchat_karar}
+\small
+\begin{tabularx}{\textwidth}{|L{3.5cm}|Y|}
+\hline
+\textbf{Adım} & \textbf{İşlem} \\ \hline
+Girdi temizleme & Kullanıcı metni normalize edilir, boş girdi reddedilir. \\ \hline
+Yazma niyeti denetimi & Ekleme, silme, güncelleme, düşürme veya değiştirme anlamı taşıyan ifadeler yakalanır. \\ \hline
+Eylem belirleme & ``Özetle'', ``yorumla'' veya ``bütün bilgilerini yaz'' eylemlerinden biri aranır. \\ \hline
+Profil belirleme & Takvim, Görev Atama, Not, RACI, Dinamik Tablo gibi sekme adları eşleştirilir. \\ \hline
+Kayıt seçimi & Takvim için tarih, diğer profiller için ID bilgisi beklenir. \\ \hline
+Sorgu çalıştırma & Parametreli ve sınırlandırılmış SELECT sorgusu üretilir. \\ \hline
+Yanıt üretimi & Sonuçlar kullanıcıya özet, yorum veya ayrıntılı bilgi formatında döndürülür. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Değerlendirme göstergeleri}
+\label{degerlendirme_gostergeleri}
+
+Uygulamanın değerlendirilmesinde yalnızca ekranların varlığı değil, bu ekranların hangi ölçülebilir işlevleri desteklediği de dikkate alınmıştır. Görev tamamlama oranı Denklem \ref{eq:completion} ile ifade edilebilir.
+
+\begin{equation}
+T = \frac{N_{tamamlanan}}{N_{toplam}} \times 100
+\label{eq:completion}
+\end{equation}
+
+Belirli bir gün için iş yoğunluğu, o güne düşen görev sayısı ve öncelik ağırlıklarıyla birlikte Denklem \ref{eq:workload} biçiminde modellenebilir. Burada \(w(p_i)\), görevin önceliğine verilen ağırlığı; \(c_i\), görevin tamamlanma durumunu göstermektedir.
+
+\begin{equation}
+Y(d) = \sum_{i=1}^{n} I(tarih_i=d) \cdot w(p_i) \cdot (1-c_i)
+\label{eq:workload}
+\end{equation}
+
+RACI rol kapsaması ise Denklem \ref{eq:raci} ile gösterilebilir. \(r_R\), \(r_A\), \(r_C\) ve \(r_I\) ilgili rol alanının dolu olması durumunda 1, boş olması durumunda 0 değerini alır.
+
+\begin{equation}
+C_{RACI} = \frac{r_R + r_A + r_C + r_I}{4}
+\label{eq:raci}
+\end{equation}
+
+Bu göstergeler, uygulamanın yalnızca kayıt tutan bir sistem değil, kaydedilen bilgiyi yorumlanabilir hale getiren bir karar destek altyapısı olarak da kullanılabileceğini göstermektedir.
+
+\clearpage

@@ -1,0 +1,92 @@
+\clearpage
+\section{Ek-3: Veritabanı Şeması}
+\label{ek3}
+
+Bu ek bölümde, Zaman Sayar uygulamasının veritabanı omurgası özetlenmiştir. Şema, uygulamada kullanılan \code{ApplicationDbContext} sınıfı ve ilişkili model sınıfları temel alınarak hazırlanmıştır. Amaç, sistemin yalnızca arayüzlerden oluşmadığını; görev, takvim, not, RACI, dinamik tablo, hazır tablo ve OCR kayıtlarını ilişkisel bir veri modeli üzerinde yönettiğini açık biçimde göstermektir.
+
+\newcommand{\dbentity}[3]{%
+\fbox{%
+\begin{minipage}{#1}
+\centering
+\textbf{#2}\\[-1mm]
+\rule{0.92\linewidth}{0.2pt}\\[-1mm]
+\scriptsize #3
+\end{minipage}}}
+
+\begin{figure}[H]
+\centering
+\small
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{C{3.7cm} C{0.8cm} C{3.7cm} C{0.8cm} C{3.7cm}}
+\dbentity{3.4cm}{AspNetUsers}{Identity kullanıcı altyapısı\\Kimlik doğrulama\\Kullanıcı bağlamı}
+& \(\rightarrow\) &
+\dbentity{3.4cm}{Uygulama Modülleri}{Takvim\\Görev\\Not\\RACI\\Tablo\\OCR}
+& \(\rightarrow\) &
+\dbentity{3.4cm}{TaskAssignments}{TaskAssignmentId PK\\TaskContent\\TaskDueDate\\AssignedTo} \\
+[4mm]
+&
+&
+\(\downarrow\)
+&
+&
+\(\downarrow\) \\
+[2mm]
+\dbentity{3.4cm}{TaskItems}{TaskItemId PK\\ParentTaskId FK\\SubTasks\\CompletedDate}
+& \(\leftrightarrow\) &
+\dbentity{3.4cm}{CalendarTasks / Notes}{Tarih, tekrar, hatırlatma\\Kategori, etiket\\Sesli not yolu}
+& \(\leftarrow\) &
+\dbentity{3.4cm}{OcrTaskLogs}{OcrTaskLogId PK\\CreatedTaskAssignmentId FK\\RawText\\Engine\\Confidence} \\
+[4mm]
+\dbentity{3.4cm}{DynamicBoardItems}{Id PK\\RoleR, RoleA, RoleC, RoleI\\Progress\\VisibleToRoles}
+& \(\rightarrow\) &
+\dbentity{3.4cm}{DynamicBoardComments}{Id PK\\BoardItemId FK\\Content\\Author}
+& &
+\dbentity{3.4cm}{İzlenebilirlik}{Görev bağlantısı\\OCR ham metni\\Motor ve güven değeri} \\
+[4mm]
+\dbentity{3.4cm}{DynamicTableDefinitions}{Id PK\\Tablo adı\\Alan tanımı}
+& \(\rightarrow\) &
+\dbentity{3.4cm}{DynamicTableData}{Id PK\\DefinitionId FK\\JSON satır verisi}
+& &
+\dbentity{3.4cm}{UploadedTables / UploadedRows}{Yüklenen dosya kökü\\CSV/XLSX satırları\\JSON veri alanı} \\
+\end{tabular}
+\end{adjustbox}
+\caption{Zaman Sayar veritabanı şeması ve temel ilişki grupları}
+\label{fig:veritabani_semasi}
+\end{figure}
+
+Şekil \ref{fig:veritabani_semasi}, veritabanının modül bazlı ancak ortak bir uygulama bağlamı içinde çalıştığını göstermektedir. Görev atama modülü, OCR günlükleriyle ilişkilendirilerek görselden üretilen görevlerin daha sonra denetlenebilmesine olanak verir. RACI modülünde görev kayıtları ile yorumlar ayrı varlıklar olarak tutulur. Dinamik tablo ve hazır tablo modüllerinde satır verisi JSON biçiminde saklanarak farklı tablo yapılarına esneklik kazandırılır.
+
+\begin{table}[H]
+\centering
+\caption{Veritabanı ilişki özeti}
+\label{tab:veritabani_iliski_ozeti}
+\small
+\begin{tabularx}{\textwidth}{|L{3.7cm}|L{3.7cm}|L{2.2cm}|Y|}
+\hline
+\textbf{Kaynak varlık} & \textbf{Hedef varlık} & \textbf{İlişki} & \textbf{Açıklama} \\ \hline
+\code{TaskAssignment} & \code{OcrTaskLog} & 1-N & Bir görev atama kaydı, birden fazla OCR günlük kaydıyla ilişkilendirilebilir. Silme davranışı \code{SetNull} olarak tasarlanmıştır. \\ \hline
+\code{TaskItem} & \code{TaskItem} & 1-N & Alt görev yapısı aynı tablo üzerinde ana-alt görev ilişkisiyle temsil edilir. \\ \hline
+\code{DynamicBoardItem} & \code{DynamicBoardComment} & 1-N & RACI kaydına bağlı yorumlar ayrı tabloda tutulur ve ana kayıt silindiğinde ilişkili yorumlar da kaldırılır. \\ \hline
+\code{DynamicTableDefinition} & \code{DynamicTableData} & 1-N & Kullanıcı tanımlı tablo yapısı ile bu tabloya ait JSON satır verileri ayrıştırılır. \\ \hline
+\code{UploadedTable} & \code{UploadedRow} & 1-N & Excel/CSV dosyası üst kayıt olarak saklanır, dosyadan okunan satırlar ilişkili alt kayıtlar olarak tutulur. \\ \hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Başlıca veri varlıkları ve sorumlulukları}
+\label{tab:veritabani_varlik_sorumluluk}
+\small
+\begin{tabularx}{\textwidth}{|L{4.0cm}|Y|}
+\hline
+\textbf{Varlık grubu} & \textbf{Sorumluluk} \\ \hline
+Görev ve takvim varlıkları & Kullanıcının iş kayıtlarını, tarih bilgilerini, tekrar ve hatırlatma alanlarını yönetir. \\ \hline
+Not varlıkları & Metin, kategori, etiket ve sesli not dosyası yolunu aynı bilgi yönetimi bağlamında saklar. \\ \hline
+RACI varlıkları & Sorumlu, onaylayan, danışılan ve bilgilendirilen rollerini izlenebilir hale getirir. \\ \hline
+Dinamik tablo varlıkları & Kullanıcı tarafından tanımlanan esnek tablo yapısını ve satır verisini saklar. \\ \hline
+OCR varlıkları & Görselden çıkarılan ham metni, kullanılan motoru, güven değerini ve oluşturulan görev bağlantısını denetlenebilir biçimde tutar. \\ \hline
+Identity varlıkları & Uygulamanın kullanıcı kimliği ve oturum bağlamı için temel altyapıyı sağlar. \\ \hline
+\end{tabularx}
+\end{table}
+
+\clearpage

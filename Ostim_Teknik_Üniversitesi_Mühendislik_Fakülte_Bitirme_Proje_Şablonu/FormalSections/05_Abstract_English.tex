@@ -1,0 +1,13 @@
+\clearpage
+\selectlanguage{english}
+\section*{ABSTRACT}
+
+This study presents Zaman Sayar, a web-based system that integrates time planning, task tracking, note taking, role-based responsibility management, and rapid access to information within a single application. The developed system consists of calendar management, task and subtask management, detailed task assignment, audio notes, RACI matrix support, dynamic tables, Excel/CSV data import, statistical dashboards, OCR-supported task extraction from images, and a read-only natural language querying component. In this respect, the project is not merely an interface prototype; it is an integrated software engineering application with separated presentation, business logic, data access, and auxiliary service layers.
+
+The system was implemented on a layered architecture based on ASP.NET Core MVC, Razor, Entity Framework Core, and SQL Server. The OCR component uses Python, Tesseract, EasyOCR, and Pillow to perform image preprocessing, text extraction, label matching, and task field generation. The ZamanChat component is a read-only assistant interface based on Node.js, Express, and Socket.IO; it inspects the database schema and answers user queries within controlled boundaries. The report evaluates architectural decisions, data models, module designs, user interface outputs, algorithmic flows, and engineering constraints together.
+
+The evaluation shows that Zaman Sayar combines fragmented digital work tools into a single operational panel, makes the relationship between tasks and time visible, improves traceability of responsibility sharing through RACI, and reduces manual data entry and data retrieval effort through OCR and ZamanChat support layers. In its current state, the project provides a working, buildable, and defensible technical foundation for an undergraduate graduation project. Future improvements should focus on role-based authorization, automated test coverage, error monitoring, data validation, and user experience maturity before production-level use.
+
+\vspace{4mm}
+\textbf{Keywords:} ASP.NET Core MVC, task management, calendar application, RACI, OCR, Entity Framework Core, SQL Server, ZamanChat
+\selectlanguage{turkish}

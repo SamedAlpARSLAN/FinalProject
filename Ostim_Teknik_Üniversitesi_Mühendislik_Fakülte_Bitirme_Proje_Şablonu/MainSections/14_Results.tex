@@ -1,0 +1,123 @@
+\section{ARAŞTIRMA SONUÇLARI VE TARTIŞMA}
+\label{bolum5}
+
+\subsection{Uygulama çıktıları}
+\label{uygulama_ciktilari}
+
+Çalışma sonucunda Zaman Sayar adı verilen, çok modüllü ve web tabanlı bir zaman-görev yönetimi uygulaması elde edilmiştir. Uygulamanın ana ekranı, kullanıcıyı tek bir çalışma panelinde karşılamakta; sol menü üzerinden görev atama, dinamik tablo, takvim, hazır tablo yükleme, not, görev/görevler, RACI ve istatistik modüllerine erişim sağlamaktadır. Ana sayfada ayrıca günlük plan panosu ve ZamanChat bileşeni yer almaktadır. Bu yapı, projenin yalnızca belirli bir ekranı değil, bütünleşik bir ürün akışını hedeflediğini göstermektedir.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth,height=0.38\textheight,keepaspectratio]{screens/arayuz_kolaj.png}
+\caption{Zaman Sayar ana paneli, görev listesi ve ZamanChat görünümü}
+\label{fig:arayuz_kolaj}
+\end{figure}
+
+Uygulama kaynak kodu yerel geliştirme ortamında .NET 9 SDK ile derlenmiş, derleme 0 hata ve 0 uyarı ile tamamlanmıştır. Bu durum sistemin çalıştırılabilir ve teknik olarak tutarlı bir temel sunduğunu göstermektedir. Bununla birlikte üretim kalitesine yaklaşmak için model null güvenliği, form doğrulama, hata izleme ve kullanıcı deneyimi tarafındaki kalite güvence adımlarının ayrıca sürdürülmesi gerekmektedir.
+
+\subsection{Fonksiyonel doğrulama}
+\label{fonksiyonel_dogrulama}
+
+Fonksiyonel değerlendirme, her modülün beklenen temel görevi yerine getirip getirmediği ve uygulama bütünlüğüne nasıl katkı sağladığı üzerinden yapılmıştır. Tablo \ref{tab:fonksiyonel_dogrulama}, geliştirilen modüllerin gözlenen çıktılarını özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Fonksiyonel doğrulama özeti}
+\label{tab:fonksiyonel_dogrulama}
+\small
+\begin{tabularx}{\textwidth}{|L{3.0cm}|Y|Y|}
+\hline
+\textbf{Modül} & \textbf{Doğrulanan işlev} & \textbf{Değerlendirme} \\ \hline
+Ana panel & Modüllere hızlı erişim ve günlük plan panosu & Kullanıcıyı tek merkezden yönlendiren bütünleşik giriş noktası oluşmuştur. \\ \hline
+Görev Atama & Atayan, atanan, öncelik, tarih ve takip alanları & Resmi görev takibi için ayrıntılı kayıt yapısı sağlanmıştır. \\ \hline
+Görev/Görevler & Alt görev, tamamlanma ve hatırlatma & Kişisel iş parçalama ve izleme akışı desteklenmiştir. \\ \hline
+Takvim & Aylık, haftalık ve günlük zaman görünümü & Görevlerin zaman bağlamı görünür hale getirilmiştir. \\ \hline
+Not & Metin, kategori, etiket ve sesli not & Çalışma bağlamı görevlerden bağımsız fakat aynı sistem içinde saklanabilmektedir. \\ \hline
+RACI & R, A, C, I rolleri ve yorumlar & Sorumluluk paylaşımı görev kayıtlarından ayrı bir görünürlük kazanmıştır. \\ \hline
+Dinamik tablo & Kullanıcı tanımlı alan ve JSON satır verisi & Esnek veri saklama ihtiyacı karşılanmıştır. \\ \hline
+Hazır tablo & Excel/CSV yükleme ve dışa aktarma & Dış veri kaynakları uygulama içine alınabilir hale gelmiştir. \\ \hline
+OCR & Görselden görev alanı çıkarımı & Manuel veri girişini azaltan yardımcı otomasyon sağlanmıştır. \\ \hline
+ZamanChat & Salt-okunur doğal dil sorgulama & Kullanıcı veriye daha hızlı erişebilmekte, yazma işlemleri engellenmektedir. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Arayüz sonuçları}
+\label{arayuz_sonuclari}
+
+Arayüz tarafında ana hedef, kullanıcının modüller arasında kaybolmadan iş akışını sürdürebilmesidir. Bu nedenle sol menü sabit tutulmuş, modüller kartlar ve formlar üzerinden ayrıştırılmış, günlük plan panosu ve grafik ekranları ile kullanıcının genel durumunu hızlıca görmesi sağlanmıştır. Şekil \ref{fig:takvim_istatistik}, Şekil \ref{fig:raci_dinamik} ve Şekil \ref{fig:ocr_chat} farklı modüllerin arayüz çıktılarından örnekler sunmaktadır.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\screenimage{screens/arayuz_takvim.png}
+{\small (a) Takvim modülü}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\screenimage{screens/arayuz_istatistik.png}
+{\small (b) İstatistik modülü}
+\end{minipage}
+\caption{Takvim ve istatistik modülleri}
+\label{fig:takvim_istatistik}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\screenimage{screens/arayuz_raci.png}
+{\small (a) RACI görevi oluşturma}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\screenimage{screens/arayuz_dinamik_tablo.png}
+{\small (b) Dinamik tablo oluşturma}
+\end{minipage}
+\caption{RACI ve dinamik tablo arayüzleri}
+\label{fig:raci_dinamik}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.49\textwidth}
+\centering
+\screenimage{screens/arayuz_ocr.png}
+{\small (a) OCR ile görev oluşturma}
+\end{minipage}
+\hfill
+\begin{minipage}{0.49\textwidth}
+\centering
+\screenimage{screens/arayuz_zamanchat.png}
+{\small (b) ZamanChat sorgulama}
+\end{minipage}
+\caption{OCR ve ZamanChat destek ekranları}
+\label{fig:ocr_chat}
+\end{figure}
+
+\subsection{Mühendislik açısından güçlü yönler}
+\label{guclu_yonler}
+
+Çalışmanın en güçlü yönü, farklı modüllerin aynı problem alanı etrafında birleştirilmiş olmasıdır. Takvim, görev, not ve RACI bileşenlerinin tek panelde yer alması kullanıcıya bağlam sürekliliği sağlamaktadır. Dinamik tablo ve hazır tablo yükleme modülleri ise sistemin yalnızca sabit formlara bağlı kalmamasını, kullanıcı tanımlı veriyle çalışabilmesini sağlamaktadır.
+
+İkinci güçlü yön, yardımcı servislerin çekirdek uygulamaya kontrollü biçimde eklenmesidir. OCR bileşeni ayrı bir Python betiği olarak çalışmakta, ASP.NET Core servis katmanı bu betiği çağırmakta ve dönen JSON sonucunu uygulama modeline dönüştürmektedir. ZamanChat bileşeni ise ayrı bir Node.js servisi olarak kurgulanmış, ancak veritabanına yazma işlemi yapmayacak şekilde sınırlandırılmıştır. Bu ayrım, sistemin genişletilebilirliğini artırırken çekirdek iş mantığının karmaşıklaşmasını azaltmaktadır.
+
+Üçüncü güçlü yön, izlenebilirliktir. OCR sonucunda ham metin, motor bilgisi, güven değeri ve oluşturulan görev bağlantısı \code{OcrTaskLogs} tablosunda tutulmaktadır. RACI modülünde yorumlar ayrı bir tablo ile ilişkilendirilmekte, dinamik tablo ve hazır tablo modüllerinde satır verisi JSON olarak saklanmaktadır. Bu yaklaşım, uygulamanın ileride denetim, hata analizi ve raporlama açısından geliştirilebileceğini göstermektedir.
+
+\subsection{Sınırlılıklar}
+\label{sinirliliklar}
+
+Çalışmanın geliştirmeye açık yönleri de bulunmaktadır. İlk olarak, uygulamada Identity altyapısı ve ilgili paketler yer almakla birlikte üretim seviyesinde ayrıntılı rol tabanlı yetkilendirme henüz tamamlanmış değildir. İkinci olarak, otomatik birim testi ve entegrasyon testi paketi bulunmamaktadır. Üçüncü olarak, üretim kalitesi için model null güvenliği, form doğrulama ve beklenmeyen boş değer senaryoları ayrıca gözden geçirilmelidir. Dördüncü olarak, OCR ve ZamanChat bileşenleri işlevsel olmakla birlikte daha gelişmiş doğal dil işleme, hata toleransı ve kullanıcı geri bildirimi mekanizmalarıyla güçlendirilebilir.
+
+Bu sınırlılıklar projenin değerini ortadan kaldırmamaktadır; aksine sistemin hangi yönlerden olgunlaştırılabileceğini açık hale getirmektedir. Bitirme projesi açısından değerlendirildiğinde Zaman Sayar, çalışan ve mimari olarak savunulabilir bir temel sunmakta; üretim seviyesi ürünleşme için ise güvenlik, test, izleme ve kullanıcı deneyimi alanlarında ek çalışma gerektirmektedir.
+
+\subsection{Tartışma}
+\label{tartisma}
+
+Zaman Sayar'ın akademik açıdan güçlü tarafı, projenin yalnızca ``bir uygulama yaptım'' düzeyinde kalmaması, uygulamanın mimari bileşenleri ve veri akışlarıyla açıklanabilir olmasıdır. MVC yapısı, EF Core veri erişimi, Python OCR servisi ve Node.js ZamanChat bileşeni farklı teknolojilerin bir amaç etrafında birleştirildiğini göstermektedir. Bu tür çok katmanlı bir kurgu, öğrencinin hem web geliştirme hem veritabanı tasarımı hem de yardımcı otomasyon konularında uygulamalı mühendislik becerisi ortaya koyduğunu göstermektedir.
+
+Bununla birlikte raporda vurgulanması gereken nokta, sistemin yapay zeka iddiasının dikkatli ifade edilmesidir. OCR bileşeni görselden görev alanı çıkarımı yapmakta, ZamanChat doğal dil ile veri okuma deneyimi sunmaktadır; ancak bu bileşenler kontrolsüz öğrenen sistemler olarak değil, kural tabanlı ve denetlenebilir yardımcı katmanlar olarak konumlandırılmalıdır. Bu akademik dürüstlük, raporun savunulabilirliğini artırmaktadır.
+
+\clearpage

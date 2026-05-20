@@ -4,71 +4,71 @@
 
 <section class="home-hero">
     <div class="home-hero-main">
-        <p class="home-hero-eyebrow">Tum planlama akisini tek merkezde yonet</p>
-        <h1 class="home-hero-title">Planla, Atama Yap, Takip Et ve Sonuclari Tek Ekrandan Yonet.</h1>
+        <p class="home-hero-eyebrow">Tüm planlama akışını tek merkezde yönet</p>
+        <h1 class="home-hero-title">Planla, Atama Yap, Takip Et ve Sonuçları Tek Ekrandan Yönet.</h1>
         <p class="home-hero-lead">
-            Zaman Sayar; takvim, gorev, not ve analiz modullerini bir araya getirerek gunluk operasyonu sade ve hizli hale getirir.
-            Sol menu ile tum modullere hizli erisim sagla, istersen tek tusla ust menu gorunumune gec.
+            Zaman Sayar; takvim, görev, not ve analiz modüllerini bir araya getirerek günlük operasyonu sade ve hızlı hale getirir.
+            Sol menü ile tüm modüllere hızlı erişim sağla, istersen tek tuşla üst menü görünümüne geç.
         </p>
 
         <div class="home-hero-actions">
             <a asp-controller="TaskAssignment" asp-action="Index" class="btn btn-primary btn-lg">
-                <i class="bi bi-play-fill"></i> Gorev Akisini Baslat
+                <i class="bi bi-play-fill"></i> Görev Akışını Başlat
             </a>
             <a asp-controller="Calendar" asp-action="Index" class="btn btn-outline-primary btn-lg">
-                <i class="bi bi-calendar2-check"></i> Takvimi Ac
+                <i class="bi bi-calendar2-check"></i> Takvimi Aç
             </a>
             <a asp-controller="Statistics" asp-action="Index" class="btn btn-outline-success btn-lg">
-                <i class="bi bi-bar-chart"></i> Istatistiklere Git
+                <i class="bi bi-bar-chart"></i> İstatistiklere Git
             </a>
         </div>
 
         <div class="home-stat-grid">
             <div class="home-stat">
-                <strong>7 Modul</strong>
-                <span>Tek panelden yonetim</span>
+                <strong>7 Modül</strong>
+                <span>Tek panelden yönetim</span>
             </div>
             <div class="home-stat">
-                <strong>ZamanChat ile 3 Islem Modu</strong>
-                <span>Ozet, yorum, tum bilgiler</span>
+                <strong>ZamanChat ile 3 İşlem Modu</strong>
+                <span>Özet, yorum, tüm bilgiler</span>
             </div>
             <div class="home-stat">
-                <strong>Canli Takip</strong>
-                <span>Takvim + gorev + not</span>
+                <strong>Canlı Takip</strong>
+                <span>Takvim + görev + not</span>
             </div>
         </div>
     </div>
 
     <div class="home-hero-board" id="daily-plan-board">
         <div class="board-head">
-            <h3 class="board-title"><i class="bi bi-kanban"></i> Gunluk Plan Panosu</h3>
-            <p class="board-subtitle">Secilen tarihin takvim gorevleri anlik olarak bu panoda gosterilir.</p>
+            <h3 class="board-title"><i class="bi bi-kanban"></i> Günlük Plan Panosu</h3>
+            <p class="board-subtitle">Seçilen tarihin takvim görevleri anlık olarak bu panoda gösterilir.</p>
         </div>
 
         <div class="board-toolbar">
             <label for="daily-plan-date" class="board-toolbar-label">Tarih</label>
             <input type="date" id="daily-plan-date" class="form-control form-control-sm board-date-input" />
-            <button type="button" id="daily-plan-load" class="btn btn-sm btn-primary">Gunu Getir</button>
+            <button type="button" id="daily-plan-load" class="btn btn-sm btn-primary">Günü Getir</button>
             <span id="daily-plan-selected" class="board-selected-date">-</span>
         </div>
 
         <div class="board-columns">
             <div class="board-col">
-                <h4>Secilen Gun</h4>
+                <h4>Seçilen Gün</h4>
                 <div class="board-list" id="daily-plan-all">
-                    <div class="board-item board-item-muted">Takvim verisi yukleniyor...</div>
+                    <div class="board-item board-item-muted">Takvim verisi yükleniyor...</div>
                 </div>
             </div>
             <div class="board-col">
                 <h4>Devam Eden</h4>
                 <div class="board-list" id="daily-plan-open">
-                    <div class="board-item board-item-muted">Takvim verisi yukleniyor...</div>
+                    <div class="board-item board-item-muted">Takvim verisi yükleniyor...</div>
                 </div>
             </div>
             <div class="board-col">
                 <h4>Tamamlanan</h4>
                 <div class="board-list" id="daily-plan-done">
-                    <div class="board-item board-item-muted">Takvim verisi yukleniyor...</div>
+                    <div class="board-item board-item-muted">Takvim verisi yükleniyor...</div>
                 </div>
             </div>
         </div>
@@ -78,43 +78,43 @@
 <section class="home-module-grid">
     <a asp-controller="TaskAssignment" asp-action="Index" class="home-module-card">
         <i class="bi bi-list-task"></i>
-        <h5>Gorev Atama</h5>
-        <p>Atama, oncelik ve takip surecini yonet.</p>
+        <h5>Görev Atama</h5>
+        <p>Atama, öncelik ve takip sürecini yönet.</p>
     </a>
     <a asp-controller="Task" asp-action="Index" class="home-module-card">
         <i class="bi bi-check2-square"></i>
-        <h5>Gorev/Gorevler</h5>
-        <p>Kisisel gorevlerini alt adimlarla planla.</p>
+        <h5>Görev/Görevler</h5>
+        <p>Kişisel görevlerini alt adımlarla planla.</p>
     </a>
     <a asp-controller="Calendar" asp-action="Index" class="home-module-card">
         <i class="bi bi-calendar-week"></i>
         <h5>Takvim</h5>
-        <p>Gunluk, haftalik ve aylik takibi birlestir.</p>
+        <p>Günlük, haftalık ve aylık takibi birleştir.</p>
     </a>
     <a asp-controller="Note" asp-action="Index" class="home-module-card">
         <i class="bi bi-journal-richtext"></i>
         <h5>Not</h5>
-        <p>Kategorili notlarla bilgiye hizli don.</p>
+        <p>Kategorili notlarla bilgiye hızlı dön.</p>
     </a>
     <a asp-controller="DynamicTable" asp-action="Index" class="home-module-card">
         <i class="bi bi-table"></i>
         <h5>Dinamik Tablo</h5>
-        <p>Ihtiyaca gore tablo kur ve satir ekle.</p>
+        <p>İhtiyaca göre tablo kur ve satır ekle.</p>
     </a>
     <a asp-controller="DynamicTables" asp-action="Index" class="home-module-card">
         <i class="bi bi-upload"></i>
-        <h5>Hazir Tablo Yukle</h5>
-        <p>CSV/Excel yukle, satirlari aninda isle.</p>
+        <h5>Hazır Tablo Yükle</h5>
+        <p>CSV/Excel yükle, satırları anında işle.</p>
     </a>
     <a asp-controller="DynamicBoard" asp-action="Index" class="home-module-card">
         <i class="bi bi-diagram-3-fill"></i>
         <h5>RACI</h5>
-        <p>Sorumluluk dagitimini rollere gore netlestir.</p>
+        <p>Sorumluluk dağıtımını rollere göre netleştir.</p>
     </a>
     <a asp-controller="Statistics" asp-action="Index" class="home-module-card">
         <i class="bi bi-graph-up-arrow"></i>
-        <h5>Istatistik</h5>
-        <p>Surec performansini grafiklerle yorumla.</p>
+        <h5>İstatistik</h5>
+        <p>Süreç performansını grafiklerle yorumla.</p>
     </a>
 </section>
 

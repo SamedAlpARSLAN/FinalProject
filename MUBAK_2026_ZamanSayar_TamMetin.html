@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="tr" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">
+<head>
+<meta charset="utf-8">
+<title>Zaman Sayar — MÜBAK 2026 Tam Metin Bildiri</title>
+<!--[if gte mso 9]>
+<xml>
+  <w:WordDocument>
+    <w:View>Print</w:View>
+    <w:Zoom>100</w:Zoom>
+    <w:DoNotOptimizeForBrowser/>
+  </w:WordDocument>
+</xml>
+<![endif]-->
+<style type="text/css">
+@page WordSection1 { size: 21cm 29.7cm; margin: 2.5cm 2.5cm 2.5cm 2.5cm; mso-header-margin: 1.25cm; mso-footer-margin: 1.25cm; mso-paper-source: 0; }
+div.WordSection1 { page: WordSection1; }
+body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.15; color: #000; }
+h1.title { text-align: center; font-size: 16pt; font-weight: bold; margin: 0 0 6pt 0; }
+h2.subtitle { text-align: center; font-size: 13pt; font-style: italic; font-weight: normal; margin: 0 0 18pt 0; }
+.authors { text-align: center; font-size: 12pt; margin-bottom: 4pt; }
+.affil { text-align: center; font-size: 11pt; font-style: italic; margin-bottom: 2pt; }
+.email { text-align: center; font-size: 11pt; margin-bottom: 22pt; }
+h2.section { font-size: 13pt; font-weight: bold; margin-top: 18pt; margin-bottom: 8pt; }
+h3.subsection { font-size: 12pt; font-weight: bold; margin-top: 12pt; margin-bottom: 6pt; }
+p { text-align: justify; text-indent: 1.0cm; margin: 0 0 8pt 0; }
+p.noindent { text-indent: 0; }
+p.abstractbody { text-align: justify; text-indent: 0; font-size: 11pt; margin: 0 0 8pt 0; }
+.kw { font-size: 11pt; margin: 0 0 14pt 0; text-align: justify; }
+.figure { text-align: center; margin: 14pt 0; page-break-inside: avoid; }
+.figure img { max-width: 100%; height: auto; border: 1pt solid #888; }
+.figcaption { text-align: center; font-size: 11pt; font-style: italic; margin-top: 4pt; }
+pre.codebox { font-family: "Consolas", "Courier New", monospace; font-size: 9pt; line-height: 1.15; white-space: pre; border: 1pt solid #888; padding: 8pt; background: #f5f5f5; margin: 10pt 0; }
+.refs p { text-indent: 0; padding-left: 1.0cm; text-indent: -1.0cm; font-size: 11pt; margin-bottom: 4pt; }
+hr.sep { border: none; border-top: 1px solid #999; margin: 14pt 0; }
+table.data { border-collapse: collapse; margin: 10pt auto; width: 100%; font-size: 11pt; }
+table.data th, table.data td { border: 1pt solid #444; padding: 4pt 6pt; vertical-align: top; }
+table.data th { background: #e9e9e9; text-align: left; font-weight: bold; }
+.tabcaption { text-align: center; font-size: 11pt; font-style: italic; margin: 4pt 0 12pt 0; }
+.kod-baslik { font-family: "Consolas", "Courier New", monospace; font-size: 9.5pt; font-weight: bold; margin: 10pt 0 2pt 0; }
+</style>
+</head>
+<body>
+<div class="WordSection1">
+
+<h1 class="title">Zaman Sayar: Çift Motorlu OCR ve Doğal Dil Sorgu Asistanı ile Bütünleşik Bir Görev ve Müşteri İlişkileri Yönetim Sistemi</h1>
+<h2 class="subtitle">Zaman Sayar: An Integrated Task and Customer Relationship Management System with Dual-Engine OCR and a Natural Language Query Assistant</h2>
+
+<p class="authors"><b>Samed Alp Arslan<sup>1</sup>, Ramin Abbaszadi<sup>1</sup></b></p>
+<p class="affil"><sup>1</sup> Yapay Zeka Mühendisliği Bölümü, Mühendislik Fakültesi, Ostim Teknik Üniversitesi, Ankara, Türkiye</p>
+<p class="email">samedalp98@gmail.com &nbsp;•&nbsp; ramin.abbaszadi@ostimteknik.edu.tr</p>
+
+<h2 class="section">Özet</h2>
+<p class="abstractbody">Modern organizasyonlarda görev verisi takvimler, kâğıt çıktılar, e-posta ekleri, Excel dosyaları ve mesajlaşma uygulamaları arasında parçalanmış hâlde tutulmaktadır. Bu parçalanma bir yandan görev kaybına ve son tarih ihlallerine yol açarken, diğer yandan sorumluluk dağılımının (RACI) izlenmesini güçleştirmektedir. Bu çalışmada, bireysel ve küçük takım kullanıcıları için tek bir panelden yönetilen, sekiz modüllü bir görev ve müşteri ilişkileri yönetim sistemi olan <b>Zaman Sayar</b> önerilmiştir. Sistem ASP.NET Core 9 ve Entity Framework Core 9 ile inşa edilmiş, üç çekirdek özgün katkı barındırmaktadır. Birincisi, Tesseract ve EasyOCR motorlarının paralel kullanıldığı, Türkçe metin morfolojisine duyarlı bir heuristik puanlama fonksiyonu ile en iyi çıktının seçildiği <b>çift motorlu bir OCR boru hattıdır</b>; pipeline yapısal alan çıkarımı (atanan, atayan, teslim tarihi, içerik) ile bir görseli doğrudan veritabanına işlenebilir bir görev kaydına dönüştürmektedir. İkincisi, <b>ZamanChat</b> olarak adlandırılan, Express ve Socket.IO üzerinde çalışan, Türkçe sekme adlarından profil çıkaran ve şema canlı keşfi yapan, salt-okunur bir doğal dil sorgu asistanıdır; sistem üç işlem modunu (özetle / yorumla / bütün bilgilerini yaz) destekler ve yazma niyetli sorguları reddeder. Üçüncüsü, <b>RACI matrisinin işlemsel bir araca dönüştürülmesi</b> ve <b>şemasız dinamik tabloların</b> JSON tabanlı esnek veri modellemesidir. Geliştirilen sistem laboratuvar ortamında çalışır vaziyette test edilmiş; OCR boru hattı, Türkçe el yazısı ve baskı karışık örneklerde tek motorlu yaklaşımlara kıyasla daha tutarlı yapısal alan çıkarımı sağlamıştır. Sonuçlar, küçük ölçekli kuruluşların görev yönetiminde belge otomasyonunun düşük maliyetle gerçeklenebildiğini ve doğal dil köprülerinin SQL bilgisi gerektirmeden veriye erişimi mümkün kıldığını göstermektedir.</p>
+<p class="kw"><b>Anahtar Kelimeler:</b> Görev yönetimi, müşteri ilişkileri yönetimi, optik karakter tanıma, Tesseract, EasyOCR, doğal dil işleme, RACI matrisi, ASP.NET Core, şemasız veri modelleme.</p>
+
+<h2 class="section">Abstract</h2>
+<p class="abstractbody">Task data in modern organizations is fragmented across calendars, paper printouts, e-mail attachments, spreadsheet files and messaging applications. This fragmentation leads to lost tasks, missed deadlines and difficulties in tracking responsibility assignment (RACI). In this paper, we propose <b>Zaman Sayar</b>, an eight-module integrated task and customer relationship management system designed for individual and small-team users and operated from a single panel. The system is implemented on ASP.NET Core 9 with Entity Framework Core 9 and contributes three core novelties. First, a <b>dual-engine OCR pipeline</b> that runs Tesseract and EasyOCR in parallel and selects the best output through a heuristic scoring function tailored to Turkish text; the pipeline performs structured field extraction (assignee, assigner, due date, content) and converts an image directly into a database-ready task record. Second, <b>ZamanChat</b>, a read-only natural-language query assistant built on Express and Socket.IO that performs profile detection from Turkish UI tab names, live database schema discovery and supports three operation modes (summarise / interpret / write all information) while rejecting write-intent queries. Third, the system turns the <b>RACI matrix into an operational tool</b> and offers <b>schema-less dynamic tables</b> built on JSON for flexible data modelling. The system has been tested in laboratory conditions, and the OCR pipeline produced more consistent structured field extraction than single-engine baselines on samples mixing Turkish handwriting and print. The results indicate that document-to-task automation can be implemented at low cost in small organizations and that natural-language bridges enable database access without requiring SQL knowledge.</p>
+<p class="kw"><b>Keywords:</b> Task management, customer relationship management, optical character recognition, Tesseract, EasyOCR, natural language processing, RACI matrix, ASP.NET Core, schema-less data modelling.</p>
+
+<hr class="sep">
+
+<h2 class="section">1. Giriş</h2>
+<p>Küçük ölçekli işletmelerde, akademik araştırma gruplarında ve bireysel kullanıcı düzeyinde görev verisinin merkezîleşmemesi, kurumsal hafıza kaybının başlıca nedenlerinden biridir. Çağdaş kullanıcı; takvim uygulamasında bir randevuyu, mesajlaşma uygulamasında bir görev fotoğrafını, e-postada bir Excel ekini ve fiziksel masada bir el yazısı notu eş zamanlı olarak yönetmek zorunda kalmaktadır. Bu durum hem bilişsel yükü artırmakta hem de sorumluluk dağılımının izlenebilirliğini düşürmektedir. Büyük ölçekli kurumsal yazılımlar (ERP, CRM, proje yönetim platformları) bu sorunu, ücretli abonelik modelleriyle ve sıkı entegrasyon zorunluluklarıyla çözmeye çalışmaktadır; ancak bu çözümler bireysel kullanıcılar ve küçük takımlar için ekonomik ve operasyonel açıdan ulaşılabilir değildir.</p>
+<p>Bu çalışmanın motivasyonu, açık kaynak bileşenler ve yerel altyapı kullanılarak; (i) kâğıt veya görseldeki görevleri otomatik olarak sayısallaştıran, (ii) sorumluluk dağılımını matematiksel olarak izlenebilir kılan ve (iii) SQL bilgisi olmaksızın veriye doğal dil ile erişim sağlayan bütünleşik bir kişisel/takım yönetim sistemi tasarlamaktır. Bu hedeflere ulaşmak için <b>Zaman Sayar</b> adlı, sekiz modülü tek panelden sunan ve aşağıdaki üç özgün katkıyı barındıran bir sistem geliştirilmiştir. Sistemin ana sayfasındaki "Günlük Plan Panosu", sol kenardaki sekiz modülü tek bir gözetim noktasından erişilir kılmaktadır (Şekil 1).</p>
+
+<div class="figure">
+<img src="ANASAYFA1.png" alt="Zaman Sayar ana sayfa" style="max-width: 16cm;">
+<p class="figcaption">Şekil 1. Zaman Sayar ana sayfası: sol menüde sekiz modül, ortada "Günlük Plan Panosu" üç sütunlu Kanban görünümü, sağda ZamanChat sohbet penceresi.</p>
+</div>
+
+<p><b>(K1) Çift motorlu, Türkçe-duyarlı OCR boru hattı.</b> Görsel girdi, hem Tesseract (LSTM tabanlı <i>--oem 3</i>, <i>psm</i> modları 6, 7, 11) hem de EasyOCR (Türkçe + İngilizce dil paketleri) ile paralel olarak işlenir; metin kalitesi, etiket sıklığı, Türkçe-özel karakter yoğunluğu ve sınırlayıcı hatası gibi heuristik bileşenlerle puanlanır ve daha yüksek skorlu motor çıktısı seçilir. Sonuç, etiket eşanlamlı (<i>teslim tarihi</i>/<i>deadline</i>, <i>atanan</i>/<i>sorumlu</i>/<i>assigned to</i>, <i>atayan</i>/<i>veren</i>, <i>içerik</i>/<i>görev</i>/<i>task</i>) tabanlı yapısal alan çıkarımı ile bir görev kaydına dönüştürülür.</p>
+<p><b>(K2) ZamanChat: Salt-okunur, profil farkındalıklı bir doğal dil köprüsü.</b> Node.js / Express / Socket.IO ile geliştirilen yardımcı asistan, MSSQL şemasını canlı keşfeder, kullanıcı sorgusundan Türkçe modül adlarını (<i>Takvim</i>, <i>Görev Atama</i>, <i>Görev/Görevler</i>, <i>Not</i>, <i>Dinamik Tablo</i>, <i>Hazır Tablo Yükle</i>, <i>RACI</i>) tespit eder ve üç işlem modunu (özetle, yorumla, bütün bilgilerini yaz) destekler. INSERT / UPDATE / DELETE / DROP gibi yazma niyetli sorgular tespit edilip reddedilerek veri güvenliği korunur.</p>
+<p><b>(K3) RACI'nin işlemsel araca dönüşümü ve şemasız dinamik tablolar.</b> Sorumluluk Atama Matrisi (RACI) çoğunlukla statik bir doküman olarak hazırlanmaktadır; bu çalışmada matris, görev panosuna entegre edilmiş, kullanıcı–rol kesişimleri sayısal özetlerle desteklenmiş ve her görev kaydının <i>RoleR/A/C/I</i> alanlarıyla normalize edilmiş bir varlığa dönüştürülmesi sağlanmıştır. Buna ek olarak, kullanıcının önceden tanımlanmamış veri yapılarını JSON tabanlı <b>şemasız dinamik tablolar</b> olarak modelleyebilmesi için iki ayrı modül sunulmuştur (manuel oluşturma ve CSV/Excel yükleme).</p>
+<p>Çalışmanın geri kalanı şöyle yapılandırılmıştır: Bölüm 2 ilgili çalışmaları, Bölüm 3 sistem mimarisini, Bölüm 4 OCR boru hattını, Bölüm 5 ZamanChat'i, Bölüm 6 RACI ve şemasız tablo bileşenlerini, Bölüm 7 takvim, görev ve not modüllerini, Bölüm 8 uygulama detaylarını, Bölüm 9 bulguları ve Bölüm 10 sonucu sunmaktadır.</p>
+
+<h2 class="section">2. İlgili Çalışmalar</h2>
+<p>Görev ve süreç yönetimi yazılımları (Asana, Jira, Trello, Microsoft Planner, ClickUp gibi) son on yılda olgunlaşmış ve özellikle Kanban tarzı pano metaforunu standartlaştırmıştır [1]. Akademik literatürde ise CRM sistemlerinin küçük ve orta ölçekli işletmelerde benimsenmesinin önündeki başlıca engelin maliyet ve özelleştirme zorluğu olduğu vurgulanmaktadır [2], [3]. Anılan çalışmalar, açık kaynak ve modüler tasarımların benimsenmeyi artırdığını rapor etmektedir.</p>
+<p>OCR alanında Tesseract'ın LSTM tabanlı 4. ve 5. sürümleri, çok dilli destek ve <i>--oem</i> / <i>--psm</i> parametrik kontrol sayesinde mevcut durumda çoğu üretim sisteminin omurgasıdır [4]. Ne var ki Tesseract'ın el yazısı, dengesiz aydınlatma ve kompresyon yapay görüntülerine karşı kırılgan kaldığı bilinmektedir. Bu zayıflığı azaltmak için derin öğrenme tabanlı, dedektör + tanıyıcı mimarisini birleştiren EasyOCR gibi araçlar önerilmiştir [5]. Birden fazla motorun <b>birlikte</b> kullanılması ve birlikte değerlendirilmesi yaklaşımı (ensemble OCR), tek motorun hatalarını telafi etme potansiyeli taşımaktadır; ancak Türkçe için bu yaklaşımın ucuz, üretime alınabilir bir uygulamasının literatürde sık rapor edilmediği görülmüştür.</p>
+<p>Doğal dilden veritabanına köprü kurma (Text-to-SQL) konusunda son yıllarda büyük dil modelleriyle (LLM) anlamsal ayrıştırma çalışmaları yoğunlaşmıştır [6]. Üretim ortamında ise yazma izninin verilmesi (özellikle çok kullanıcılı sistemlerde) ciddi bir saldırı yüzeyi oluşturmaktadır. Bu nedenle <b>niyet sınıflandırması ve katı salt-okunur kısıtlamalar</b>, üretim Text-to-SQL benzeri köprüler için kritik bir tasarım öğesi olarak öne çıkmaktadır [7].</p>
+<p>RACI matrisi (Responsible, Accountable, Consulted, Informed) proje yönetiminde köklü bir araçtır [8]; çoğu zaman elektronik tablo tabanlı, statik bir biçimde kullanılmaktadır. Görev yönetim sistemine doğrudan entegre, atomik kayıt düzeyinde RACI alanları taşıyan örneklerin akademik literatürde göreli olarak az olduğu görülmüştür.</p>
+
+<h2 class="section">3. Sistem Mimarisi</h2>
+<p>Zaman Sayar dört projeden oluşan tek bir Visual Studio çözümü olarak yapılandırılmıştır: <i>CRM_9</i> (web), <i>CRM.DataAccess</i> (EF Core veri erişim katmanı), <i>CRM.Models</i> (alan varlıkları ve görünüm modelleri) ve <i>CRM.Utility</i> (yardımcı sınıflar). Hedef çatı .NET 9'dur. Mimari, üç ana üst-düzey bileşene ayrılır.</p>
+
+<table class="data">
+<thead><tr><th>Katman</th><th>Teknoloji</th><th>Sürüm</th><th>Amaç</th></tr></thead>
+<tbody>
+<tr><td>Sunum</td><td>ASP.NET Core MVC + Razor</td><td>9.0</td><td>HTTP isteklerinin yönlendirilmesi, sayfa render</td></tr>
+<tr><td>Veri Erişimi</td><td>Entity Framework Core</td><td>9.0.6</td><td>Code-first migration, LINQ sorgu</td></tr>
+<tr><td>Veritabanı</td><td>Microsoft SQL Server</td><td>SQL Express</td><td>Kalıcı veri depolama</td></tr>
+<tr><td>Kimlik</td><td>Microsoft.AspNetCore.Identity</td><td>9.0</td><td>Kullanıcı kayıt / oturum</td></tr>
+<tr><td>Excel/CSV</td><td>EPPlus</td><td>5.8.3</td><td>Çalışma kitabı içe ve dışa aktarımı</td></tr>
+<tr><td>JSON</td><td>Newtonsoft.Json</td><td>13.0.3</td><td>Şemasız veri serileştirme</td></tr>
+<tr><td>OCR</td><td>Tesseract + EasyOCR (Python köprüsü)</td><td>5.x / 1.7.x</td><td>Görselden görev metni çıkarımı</td></tr>
+<tr><td>Sohbet servisi</td><td>Node.js + Express + Socket.IO</td><td>20.x / 4.x / 4.x</td><td>Salt-okunur doğal dil sorgu (ZamanChat)</td></tr>
+<tr><td>Veri tabanı sürücüsü (Node)</td><td>msnodesqlv8 + ODBC Driver 17</td><td>—</td><td>Node.js'ten MSSQL bağlantısı</td></tr>
+<tr><td>Arayüz</td><td>Bootstrap 5 + Bootstrap Icons + Chart.js</td><td>5.x / 1.10 / 4.x</td><td>Sayfa düzeni, ikonlar, grafikler</td></tr>
+</tbody>
+</table>
+<p class="tabcaption">Tablo 1. Zaman Sayar'da kullanılan teknoloji yığını.</p>
+
+<p><b>(i) ASP.NET Core 9 web uygulaması.</b> MVC ve Razor View motoru ile geliştirilmiştir. Sekiz çekirdek denetleyici (<i>Home</i>, <i>Task</i>, <i>TaskAssignment</i>, <i>Calendar</i>, <i>Note</i>, <i>DynamicTable</i>, <i>DynamicTables</i>, <i>DynamicBoard</i>, <i>Statistics</i>) sunulan sekiz modülü besler. Bağımlılık enjeksiyonu üzerinden, OCR tarafı <i>IOcrTaskExtractionService</i> arayüzü ile soyutlanmıştır. Uygulamanın <i>Program.cs</i> dosyasındaki başlatma yapılandırması Listing 1'de gösterilmiştir.</p>
+
+<p class="kod-baslik">Listing 1. Program.cs — uygulama başlatma yapılandırması.</p>
+<pre class="codebox">using CRM.DataAccess.Data;
+using CRM_9.Services;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddScoped&lt;IOcrTaskExtractionService, OcrTaskExtractionService&gt;();
+
+builder.Services.AddDbContext&lt;ApplicationDbContext&gt;(options =&gt;
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+
+var app = builder.Build();
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseSession();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();</pre>
+
+<p><b>(ii) OCR alt sistemi (Python köprüsü).</b> Web katmanı, <i>OcrTaskExtractionService</i> aracılığıyla Python yorumlayıcısını alt-süreç olarak başlatır ve <i>Python/ocr_to_task.py</i> betiğini çağırır. Bu betik, Tesseract ve EasyOCR çağrılarını sarmalar, görsel ön işlemeyi yapar, en iyi metni seçer ve tek satırlık bir JSON döndürür.</p>
+<p><b>(iii) ZamanChat servisi (Node.js).</b> Express + Socket.IO üzerinde 3001 portunda dinleyen, MSSQL şemasını <i>INFORMATION_SCHEMA</i> üzerinden keşfeden ve istemciden gelen sorguları alan, salt-okunur bir asistandır. Web istemci tarafı ile WebSocket üzerinden iletişim kurar.</p>
+
+<div class="figure">
+<pre class="codebox">                +---------------------------+
+                |   Tarayıcı (Razor View)   |
+                +---------------------------+
+                  |          |          |
+                  v          v          v
+        +-------------+  +---------+  +-------------+
+        |  ASP.NET    |  |  WebSkt |  |  REST/AJAX  |
+        |  Core 9 MVC |  | (Sock.IO)|  |   uçları   |
+        +-------------+  +---------+  +-------------+
+              |               |
+              |               v
+              |        +-------------+
+              |        | ZamanChat   |
+              |        | (Node.js)   |
+              |        +------+------+
+              |               |
+              v               v
+       +--------------+  +----------------+
+       |  EF Core 9   |  |  msnodesqlv8   |
+       +------+-------+  +--------+-------+
+              |                   |
+              v                   v
+       +-------------------------------+
+       |    Microsoft SQL Server       |
+       +-------------------------------+
+              ^
+              |
+       +--------------+
+       |  Python 3 +  |
+       |  Tesseract / |
+       |  EasyOCR     |
+       +--------------+</pre>
+<p class="figcaption">Şekil 2. Zaman Sayar üst-düzey bileşen ve veri akış diyagramı.</p>
+</div>
+
+<p>Veritabanı modeli, AspNetUsers (Identity) tabloları üzerine inşa edilmiş ve uygulama tarafında on bir varlığı içermektedir: <i>TaskItems</i>, <i>TaskAssignments</i>, <i>CalendarTasks</i>, <i>Notes</i>, <i>DynamicBoardItems</i>, <i>DynamicBoardComments</i>, <i>DynamicTableDefinitions</i>, <i>DynamicTableData</i>, <i>UploadedTables</i>, <i>UploadedRows</i> ve <i>OcrTaskLogs</i>. Tüm varlıklarda zaman damgaları (<i>CreatedAt</i>, <i>UpdatedAt</i>) ve kritik varlıklarda yumuşak silme (<i>IsDeleted</i>) ile durum bayrakları (<i>IsCompleted</i>) bulunmaktadır.</p>
+
+<h2 class="section">4. Çift Motorlu OCR ile Görselden Görev Çıkarma</h2>
+<p>Görselden görev çıkarımı sürecinin amacı, kullanıcının sahip olduğu fiziksel veya dijital bir görev görselini (örneğin elle yazılmış bir not, basılı bir form veya bir mesajlaşma uygulaması ekran görüntüsü) sıfır manuel düzenlemeyle veritabanı görevine dönüştürmektir. Kullanıcı arayüzü, dosya seçici ve "OCR ile Görev Oluştur" düğmesini sunan basit bir sayfadır (Şekil 3). Önerilen boru hattı dört aşamalıdır.</p>
+
+<div class="figure">
+<img src="OCRAnaekran.png" alt="OCR ile Otomatik Görev Oluştur ekranı" style="max-width: 16cm;">
+<p class="figcaption">Şekil 3. "OCR ile Otomatik Görev Oluştur" arayüzü: kullanıcı bir görsel seçer; sistem PNG, JPG ve JPEG dosyalarını kabul eder.</p>
+</div>
+
+<h3 class="subsection">4.1 Görsel Ön İşleme</h3>
+<p>Pillow (PIL) kullanılarak, yüklenen görselin RGB sürümü <i>Image.open(...).convert("RGB")</i> ile elde edilir. Uzun kenar 1800 pikselin altında ise Lanczos yeniden örnekleme ile ölçeklendirilir (1200 px altı için 2.0×, aksi takdirde 1.5×). Bu ölçek seçimi deneysel olarak Tesseract'ın küçük punto Türkçe metinlerde tanıma başarısının doygunlaştığı eşik göz önünde bulundurularak belirlenmiştir. Ardından her görselden dört varyant türetilir: ham RGB, kontrastı 1.8× artırılmış gri tonlama, gri tonlama üzerine bir keskinleştirme filtresi ve 150 eşik değeriyle ikilileştirilmiş (<i>bw</i>) sürüm. Toplamda iki taban (<i>original</i>, <i>upscaled</i>) × dört filtre = sekiz varyant elde edilir (Listing 2).</p>
+
+<p class="kod-baslik">Listing 2. Görsel varyantı üretimi (Python).</p>
+<pre class="codebox">def prepare_image_variants(image_path: str):
+    with Image.open(image_path) as src:
+        rgb_original = src.convert("RGB")
+    base_images = {
+        "original": rgb_original,
+        "upscaled": _upscale_if_needed(rgb_original),
+    }
+    variants = {}
+    for base_name, base_image in base_images.items():
+        gray  = ImageEnhance.Contrast(base_image.convert("L")).enhance(1.8)
+        sharp = gray.filter(ImageFilter.SHARPEN)
+        bw    = sharp.point(lambda p: 255 if p &gt; 150 else 0)
+        variants[f"{base_name}_rgb"]   = base_image
+        variants[f"{base_name}_gray"]  = gray
+        variants[f"{base_name}_sharp"] = sharp
+        variants[f"{base_name}_bw"]    = bw
+    return variants</pre>
+
+<h3 class="subsection">4.2 Çift Motorlu Tanıma</h3>
+<p>Her varyant Tesseract için PSM 6, 7 ve 11 modlarında, dil seti <i>tur+eng</i> ile çağrılır; EasyOCR için de <i>["tr","en"]</i> ile <i>verbose=False, gpu=False</i> parametreleri kullanılır. Bu paralel deneyler sonucunda toplam 24'e yakın aday metin oluşur. Her aday metin için bir heuristik kalite skoru hesaplanır (Listing 3); ardından motor adayı, <b>yapısal alan çıkarımı</b> sonrasındaki bütünsel kalite ile yeniden puanlanır.</p>
+
+<p class="kod-baslik">Listing 3. Heuristik kalite skoru ve bütünsel çıkarım skoru.</p>
+<pre class="codebox">def score_ocr_text(text: str) -&gt; float:
+    normalized = re.sub(r"\s+", " ", text or "").strip()
+    if not normalized:
+        return 0.0
+    has_labels = sum(1 for k in ["teslim tarihi", "atanan", "atayan",
+                                  "icerik", "içerik", "task", "gorev"]
+                       if k in normalized.lower())
+    tr_chars  = len(re.findall(r"[çğıöşüÇĞİÖŞÜ]", normalized))
+    delim_art = len(re.findall(r"(//|\|\|)", normalized))
+    return len(normalized) + (has_labels * 40) + (tr_chars * 3) - (delim_art * 15)
+
+def score_extraction_quality(text, engine, confidence):
+    fields = extract_structured_fields(text)
+    score  = 0.0
+    if extract_due_date(text, fields):           score += 240
+    if extract_assigned_to(text, fields):        score += 200
+    content = extract_task_content(text, fields)
+    if content and content != "OCR metni okunamadı":
+        score += 260 + min(len(content), 240)
+    score += score_ocr_text(text) * 0.20
+    score += confidence * 15
+    return score</pre>
+
+<p>En yüksek <i>score_extraction_quality</i> değerine sahip metin seçilir. Bu yapı, tek motorlu mimarilere kıyasla bilgi kaybını sınırlandırır; özellikle Tesseract'ın gri tonlama keskin sürümde başarısız olduğu fakat EasyOCR'nin orijinal RGB üzerinde başarılı olduğu örneklerde kritik avantaj sağlamaktadır.</p>
+
+<h3 class="subsection">4.3 Yapısal Alan Çıkarımı</h3>
+<p>Seçilen metin, alan-değer ayrıştırması için segmentlere bölünür: <i>//</i> veya <i>|</i> sınırlayıcılarına göre <i>re.split</i> uygulanır. Her segment <i>^[^:=-]{2,64}\s*[:=-]\s*(.+)$</i> örüntüsüne karşı sınanır. Yakalanan etiket, küçük harfe normalize edilip aksanları kaldırılır ve aşağıdaki dört eşanlamlı kümeye eşlenir (Tablo 2).</p>
+
+<table class="data">
+<thead><tr><th>Alan</th><th>Türkçe / İngilizce eşanlamlılar</th><th>Kalite kuralları</th></tr></thead>
+<tbody>
+<tr><td><i>due_date</i></td><td>teslim tarihi, deadline, due date, son tarih</td><td><i>extract_date</i> başarılı olmazsa −200; aksi hâlde +200</td></tr>
+<tr><td><i>assigned_to</i></td><td>atanan, sorumlu, assigned to, görevli, kişi</td><td>≥ 2 kelime ise +40; yalnız 1 kısa kelimeyse −40</td></tr>
+<tr><td><i>assigned_by</i></td><td>atayan, veren, assigned by, görevi veren</td><td>≥ 2 kelime ise +40</td></tr>
+<tr><td><i>task_content</i></td><td>içerik, görev, task, konu, açıklama</td><td>cümle sonu noktalama (./?/!) ise +80; sınırlayıcı bulaşması (// veya |) ise −180</td></tr>
+</tbody>
+</table>
+<p class="tabcaption">Tablo 2. Yapısal alan çıkarımında kullanılan etiket eşanlamlıları ve değer puanlama kuralları.</p>
+
+<p>Bir alan birden çok adayla çakışırsa (örneğin OCR'nin "İçerik" satırını iki kez okuması), alan-özel <i>score_structured_value</i> fonksiyonu daha yüksek puanlı değeri saklar. Tarih çıkarımı, sırayla şu örüntüleri dener: <i>dd.mm.yyyy</i>, <i>dd/mm/yyyy</i>, <i>dd-mm-yyyy</i>, <i>yyyy-mm-dd</i>, <i>dd.mm.yy</i>. Tüm tarihler ISO 8601'e dönüştürülür, böylece veritabanı katmanı bölgesel formatlardan bağımsızlaşır.</p>
+
+<h3 class="subsection">4.4 Sonuç ve Denetim İzi</h3>
+<p>Boru hattının çıktısı tek satırlık bir JSON nesnesidir: <i>IsSuccess</i>, <i>TaskContent</i>, <i>AssignedTo</i>, <i>AssignedBy</i>, <i>TaskDueDate</i>, <i>TaskNotes</i>, <i>RawText</i>, <i>Engine</i>, <i>Confidence</i>. .NET tarafında <i>OcrTaskExtractionService</i>, çocuk sürecin standart çıkışından bu satırı parse eder (Listing 4). Her başarılı veya başarısız çağrı <i>OcrTaskLogs</i> tablosuna kaydedilerek; (i) hangi motorun seçildiği, (ii) ham metnin uzunluğu, (iii) çıkarılan alanlar gibi göstergeler ileride sistem performansını analiz etmek için saklanır.</p>
+
+<p class="kod-baslik">Listing 4. <i>OcrTaskExtractionService</i> içinden Python köprüsünün çağrımı (C#).</p>
+<pre class="codebox">var argsBuilder = new StringBuilder($"\"{scriptPath}\" --image \"{imagePath}\"");
+if (!string.IsNullOrWhiteSpace(tesseractPath))
+{
+    argsBuilder.Append($" --tesseract-cmd \"{tesseractPath}\"");
+}
+
+var startInfo = new ProcessStartInfo
+{
+    FileName = pythonExecutable,
+    Arguments = argsBuilder.ToString(),
+    RedirectStandardOutput = true,
+    RedirectStandardError  = true,
+    UseShellExecute = false,
+    CreateNoWindow  = true,
+    StandardOutputEncoding = Encoding.UTF8,
+    StandardErrorEncoding  = Encoding.UTF8
+};
+startInfo.Environment["PYTHONIOENCODING"] = "utf-8";
+
+using var process = new Process { StartInfo = startInfo };
+process.Start();
+var stdOut = await process.StandardOutput.ReadToEndAsync();
+var stdErr = await process.StandardError.ReadToEndAsync();
+await process.WaitForExitAsync(cancellationToken);
+
+var parsed = TryParseJsonResult(stdOut) ?? TryParseJsonResult(stdErr);
+if (parsed != null &amp;&amp; parsed.IsSuccess) return parsed;</pre>
+
+<h2 class="section">5. ZamanChat: Doğal Dil ile Salt-Okunur Veritabanı Sorgu Asistanı</h2>
+<p>ZamanChat, ASP.NET Core uygulamasının yan tarafında 3001 portunda çalışan bağımsız bir Node.js servisidir. Tasarımın temel amacı, kullanıcının "geçen ay yüklediğim hazır tabloya ait satırları özetle" gibi tamamen doğal dil ifadelerle veritabanına erişebilmesi; ancak yazma riskinin sıfır olmasıdır. Şekil 4, ZamanChat'in "Hazır tablo Id 1 olan veri özetle" ve "Hazır tablo Id 1 olan veri yorumla" sorgularına verdiği cevapları göstermektedir.</p>
+
+<div class="figure">
+<img src="Chatbot.png" alt="ZamanChat sohbet penceresi" style="max-width: 12cm;">
+<p class="figcaption">Şekil 4. ZamanChat — özet ve yorum modlarının "Drivers_Data" hazır tablosu üzerindeki çıktıları.</p>
+</div>
+
+<h3 class="subsection">5.1 Niyet Sınıflandırması ve Yazma Niyetinin Reddi</h3>
+<p>Gelen mesaj <i>normalizeTR</i> ile normalize edilir. Ardından üç işlem niyetinden biri çıkarılır: <b>özetle</b>, <b>yorumla</b> ve <b>tüm bilgileri yaz</b>. Bunların yanında, yazma niyetli sorgular <i>isWriteLike</i> denetimiyle reddedilir (Listing 5). Bu denetim hem İngilizce SQL anahtar kelimelerini (<i>insert</i>, <i>update</i>, <i>delete</i>, <i>drop</i>, <i>create</i>, <i>alter</i>, <i>truncate</i>, <i>merge</i>) hem de Türkçe muadillerini (<i>ekle</i>, <i>sil</i>, <i>güncelle</i>, <i>oluştur</i>, <i>değiştir</i>, <i>düzelt</i>) kapsar.</p>
+
+<p class="kod-baslik">Listing 5. ZamanChat — niyet sınıflandırması ve yazma niyetinin reddi (JavaScript).</p>
+<pre class="codebox">function detectAction(text) {
+    const low = normalizeTR(text);
+    if (/(^|\s)(yorumla|yorum)($|\s)/.test(low))            return 'comment';
+    if (/(^|\s)(ozetle|ozet)($|\s)/.test(low))              return 'summary';
+    if (/(butun|tum).*(bilgi|ozellik)|bilgilerini\s*yaz/.test(low)) return 'full';
+    return null;
+}
+
+function isWriteLike(text) {
+    const low = normalizeTR(text);
+    return ['insert','update','delete','drop','create','alter','truncate','merge',
+            'ekle','sil','guncelle','olustur','degistir','duzelt']
+           .some(k =&gt; low.includes(k));
+}</pre>
+
+<h3 class="subsection">5.2 Profil Tespiti ve Şema Eşleme</h3>
+<p>Asistan, kullanıcı sözcüklerinden modül profili çıkarır. Profil → tablo eşlemesi sıkı düzenli ifadelerle ve her profil için tanımlı tablo örüntüleri ile yapılır (Tablo 3). Tablo eşleştirmesi ayrıca; tablo adının kamel/altçizgi parçalarına ayrıştırılması, n-gramlarının çıkarılması ve <i>TABLE_ALIASES</i> sözlüğü ile birleştirilmesi yoluyla genişletilmiştir.</p>
+
+<table class="data">
+<thead><tr><th>Türkçe Modül Adı</th><th>Tespit Örüntüsü</th><th>İlgili Tablolar</th></tr></thead>
+<tbody>
+<tr><td>Takvim</td><td>/\btakvim\b|\bcalendar\b/</td><td>CalendarTasks</td></tr>
+<tr><td>Görev Atama</td><td>/gorev\s*atama|task\s*assignment/</td><td>TaskAssignments</td></tr>
+<tr><td>Görev/Görevler</td><td>/gorev\s*gorevler|gorevler|task\s*items?/</td><td>TaskItems</td></tr>
+<tr><td>Not</td><td>/(^|\s)not($|\s)|notes?/</td><td>Notes</td></tr>
+<tr><td>RACI</td><td>/\braci\b|dynamic\s*board|board/</td><td>DynamicBoardItems, DynamicBoardComments</td></tr>
+<tr><td>Dinamik Tablo</td><td>/dinamik\s*tablo|dynamic\s*table/</td><td>DynamicTableDefinitions, DynamicTableData</td></tr>
+<tr><td>Hazır Tablo Yükle</td><td>/hazir\s*tablo|uploaded\s*table/</td><td>UploadedTables, UploadedRows</td></tr>
+</tbody>
+</table>
+<p class="tabcaption">Tablo 3. ZamanChat profil tespiti — Türkçe modül adlarından MSSQL tablo gruplarına eşleme.</p>
+
+<h3 class="subsection">5.3 Şema Canlı Keşfi</h3>
+<p><i>refreshSchema</i> işlevi, MSSQL <i>INFORMATION_SCHEMA.TABLES</i> ve <i>INFORMATION_SCHEMA.COLUMNS</i> görünümlerinden tablo, sütun, veri tipleri ve <i>IsIdentity</i> durumlarını okur. Bu sayede sistem yeni bir migration sonrasında tekrar derlenmeden, çalıştırma sırasında yeni varlıkları tanır. Asistan ayrıca tablo başına <i>_id</i> veya <i>Id</i> ile biten sütunları otomatik olarak öncelikli filtreler olarak işaretler; bu, "id 42 olan görevin ayrıntıları" tarzındaki sorgularda doğru WHERE yan tümcesinin türetilmesini kolaylaştırır.</p>
+
+<h3 class="subsection">5.4 İşlem Modları</h3>
+<p>Üç işlem modunun farklılığı SELECT cümlesinin biçimi ve sonuçların formatlanmasında ortaya çıkar. <b>Özetle</b> modu, en yüksek seviyede toplulaşmış (<i>COUNT</i>, <i>MIN</i>, <i>MAX</i>, <i>GROUP BY</i>) sonuçlar üretir; çıktı kullanıcıya tek paragraf hâlinde döner. <b>Yorumla</b> modu, ilgili kayıtların belirli alanlarını tarayarak insan okur gibi yorumlayan bir metin üretir; tarih ve durum normalize edilir. <b>Bütün bilgileri yaz</b> modu, kayda ait tüm sütunları formatlayıp; <i>ID</i>, <i>Başlık</i>, <i>Detay</i> etiketleriyle, satır satır listeler. Bu üç modun açık olarak ayrılması, kullanıcı niyetinin sistem tarafından yanlış tahmin edilmesini ve gereksiz büyük sonuç kümelerinin döndürülmesini engellemektedir.</p>
+
+<h2 class="section">6. RACI Matrisi ve Şemasız Dinamik Tablolar</h2>
+
+<h3 class="subsection">6.1 İşlemsel RACI</h3>
+<p>Her <i>DynamicBoardItem</i> kaydı dört ayrı sorumluluk alanını (<i>RoleR</i>, <i>RoleA</i>, <i>RoleC</i>, <i>RoleI</i>) sıkı tipli stringler olarak tutar (Şekil 5). Görsel arayüzde matrisin her hücresi, ilgili kullanıcı–görev kesişimini temsil eder. <i>RaciOverview</i> ve <i>RaciSummary</i> görünümleri, kullanıcıya rol bazında dağılımı sunar. Bu sayısal görünüm, küçük takımlarda sıklıkla rastlanan "herkes her şeyden sorumlu" sapmasının erken fark edilmesini sağlar. Yorum altyapısı <i>DynamicBoardComments</i> tablosuyla görev kayıtlarına yapışık tutulur.</p>
+
+<div class="figure">
+<img src="RACI.png" alt="RACI yeni görev oluşturma ekranı" style="max-width: 16cm;">
+<p class="figcaption">Şekil 5. RACI modülünde yeni görev oluşturma — başlık, başlangıç/bitiş tarihi ve dört rol alanı (Responsible, Accountable, Consulted, Informed) tek formda toplanmıştır.</p>
+</div>
+
+<h3 class="subsection">6.2 Şemasız Dinamik Tablolar</h3>
+<p>Dinamik tablo modülü, kullanıcının çalışma zamanında veri yapısı tanımlamasına olanak tanır (Şekil 6). <i>DynamicTableDefinition</i> tablosu, kullanıcı tarafından isimlendirilmiş bir tabloyu, sütun listesini (JSON dizi olarak) ve sahip kullanıcıyı tutar; <i>DynamicTableData</i> her satırı bir JSON nesnesi olarak saklar. Bu yaklaşım, kullanıcının önceden migration üretmeden, "müşteri-tedarikçi-ürün" tarzında ilişkisel olmayan veri yapılarını dakikalar içinde modellemesine olanak verir.</p>
+
+<div class="figure">
+<img src="DinamikTablo.png" alt="Yeni dinamik tablo oluşturma ekranı" style="max-width: 16cm;">
+<p class="figcaption">Şekil 6. Dinamik tablo oluşturma arayüzü: ad, açıklama ve virgülle ayrılmış alan adları.</p>
+</div>
+
+<p>Ek olarak <i>UploadedTables</i> modülü, EPPlus 5.8.3 kütüphanesi aracılığıyla CSV ve XLSX dosyalarını ayrıştırır, ilk satırı sütun başlıklarına atar ve kalan satırları <i>UploadedRows</i> üzerinde saklar. Sistem, hem manuel düzenlemeyi hem de geri Excel/CSV olarak dışa aktarmayı destekler. Şekil 7'de "Drivers_Data" adlı bir hazır tablonun, başlıkları (<i>Driver_ID</i>, <i>Name</i>, <i>Age</i>, <i>City</i>, <i>Experience_Years</i>, <i>Average_Rating</i>, <i>Active_Status</i>) ve örnek satırlarıyla görüntülenmesi izlenmektedir.</p>
+
+<div class="figure">
+<img src="HazirTabloYukle1.png" alt="Hazır Tablo Yükle modülü, Drivers_Data örneği" style="max-width: 16cm;">
+<p class="figcaption">Şekil 7. "Hazır Tablo Yükle" modülünde içe aktarılmış bir Excel tablosunun görüntülenmesi, başlık güncelleme ve satır ekleme arayüzü.</p>
+</div>
+
+<h2 class="section">7. Takvim, Görev/Görevler ve Not Modülleri</h2>
+<p>Sistem; bireysel kullanıcının zaman planlamasını üç bütünleşik modülle desteklemektedir.</p>
+
+<h3 class="subsection">7.1 Takvim</h3>
+<p>Takvim modülü; aylık, haftalık ve günlük görünümleri tek arayüzde sunar (Şekil 8). Her gün hücresi, ilgili güne ait görev sayısını ve "Görev Ekle" hızlı eylemini barındırır. Takvim verisi <i>CalendarTasks</i> tablosunda; başlık, başlangıç ve bitiş zamanı, hatırlatma zamanı ve renk etiketi alanlarıyla saklanır. Aylık görünüm bir görev panosu rolü oynayarak, kullanıcının haftalık iş yükünü tek bakışta değerlendirebilmesini sağlar.</p>
+
+<div class="figure">
+<img src="Takvim.png" alt="Aylık takvim görünümü" style="max-width: 16cm;">
+<p class="figcaption">Şekil 8. Takvim modülünde aylık görünüm (Nisan 2026 örneği): her gün için "Görev Ekle" hızlı eylemi.</p>
+</div>
+
+<h3 class="subsection">7.2 Görev/Görevler</h3>
+<p>Bu modül, kişisel görevleri hiyerarşik olarak (alt-görev FK'si üzerinden) yönetmeye olanak tanır. Yeni görev formunda başlık, açıklama, son tarih, hatırlatma tarihi, öncelik (Yüksek/Orta/Düşük), atanan kişiler (virgülle ayrılır) ve isteğe bağlı RACI bilgisi yer alır (Şekil 9). "Ana görev yok" seçeneği üst düzey görev tanımlamayı sağlarken, herhangi bir mevcut görev üst-görev olarak seçilerek alt-görev oluşturulabilir.</p>
+
+<div class="figure">
+<img src="GorevGorevler.png" alt="Görev/Görevler — yeni görev formu" style="max-width: 16cm;">
+<p class="figcaption">Şekil 9. "Görev/Görevler" modülünde yeni görev oluşturma; alt-görev bağlantısı ve isteğe bağlı RACI bilgisi.</p>
+</div>
+
+<h3 class="subsection">7.3 Not</h3>
+<p>Not modülü, başlık, içerik, kategori ve etiketlerin yanı sıra <b>MP3/WAV ses dosyası</b> ekini destekler (Şekil 10). Ses dosyaları sunucuda fiziksel olarak depolanır ve <i>Notes</i> tablosunda yola karşılık gelen metin alanı tutulur. Kullanıcı, dosya seçerek veya tarayıcı içinde canlı kayıt yaparak ses notu ekleyebilir; bu, masa başında olmadan hızlı not düşmek isteyen kullanıcılar için kullanım kolaylığı sağlar.</p>
+
+<div class="figure">
+<img src="Not.png" alt="Yeni not oluşturma ekranı" style="max-width: 16cm;">
+<p class="figcaption">Şekil 10. Not modülünde yeni not oluşturma: kategori, etiketler ve isteğe bağlı sesli not ekleme.</p>
+</div>
+
+<h2 class="section">8. İstatistikler ve Karar Destek</h2>
+<p>İstatistik modülü, görev ve takvim verilerinden çubuk, halka ve pasta grafiklerle özetler türetir (Şekil 11). Görev kategori dağılımı, tamamlanma oranı, yoğun günler ve detay kırılımları Chart.js ile dinamik olarak çizdirilir. Bu görselleştirmeler, küçük ölçekli ekiplerin proje sağlığını sayısal olarak izlemesi için pratik bir karar destek aracıdır.</p>
+
+<div class="figure">
+<img src="İstatistik.png" alt="İstatistik modülü — görev kategori dağılımı pasta grafiği" style="max-width: 16cm;">
+<p class="figcaption">Şekil 11. İstatistik modülünde görev kategori dağılımının (Otomatik / Kontrol / b / c) pasta grafiği ile sunumu.</p>
+</div>
+
+<p>Görev Atama modülü ise, görev içerikleri, atanan/atayan kullanıcı, öncelik, tarih ve duruma göre filtrelenmiş bir tablo görünümü sunar (Şekil 12). Buradaki "OCR'dan Görev Tablo Oluştur" düğmesi, Bölüm 4'te tanımlanan boru hattı sonucunda elde edilen görev kayıtlarını doğrudan tabloya yansıtmaktadır.</p>
+
+<div class="figure">
+<img src="GOREVLISTESI1.png" alt="Görev Atama modülü liste görünümü" style="max-width: 16cm;">
+<p class="figcaption">Şekil 12. Görev Atama modülü — içerik, durum, öncelik, atayan, atanan, son tarih ve teklif sütunlarıyla filtrelenebilir liste görünümü.</p>
+</div>
+
+<h2 class="section">9. Uygulama Detayları</h2>
+<p>Sistem <i>LAPTOP-HTD71DAA\SQLEXPRESS</i> örneğinde, <i>OTU_Final_Project_Bireysel</i> veritabanı üzerinde test edilmiştir. EF Core migration zinciri dört adımdır: ilk migration tüm temel tabloları, sonraki üç ek migration <i>OcrTaskLogs</i> tablosunun kademeli olgunlaşmasını yansıtmaktadır. OCR boru hattı için Python yorumlayıcısı 3.10 sürümü kullanılmış; gerekli bağımlılıklar <i>Pillow</i>, <i>pytesseract</i>, <i>easyocr</i> ve <i>numpy</i>'dir. Tesseract motoru Windows için varsayılan olarak <i>C:\Program Files\Tesseract-OCR\tesseract.exe</i> yolundan; eğer kullanıcı bu ayarı <i>appsettings.json → Ocr:TesseractPath</i> içinde değiştirmişse oradan çözümlenir; aksi takdirde <i>TESSERACT_PATH</i> ortam değişkeni ve standart Linux/macOS yolları (<i>/usr/bin/tesseract</i>, <i>/usr/local/bin/tesseract</i>, <i>/opt/homebrew/bin/tesseract</i>) sırasıyla denenir.</p>
+
+<p class="kod-baslik">Listing 6. <i>appsettings.json</i> — temel yapılandırma.</p>
+<pre class="codebox">{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=LAPTOP-HTD71DAA\\SQLEXPRESS;Database=OTU_Final_Project_Bireysel;Trusted_Connection=True;TrustServerCertificate=True"
+  },
+  "Ocr": {
+    "PythonExecutable": "python",
+    "ScriptPath": "Python/ocr_to_task.py",
+    "TesseractPath": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe"
+  }
+}</pre>
+
+<p>Kullanıcı arayüzü, Bootstrap 5 ve Bootstrap Icons üzerinde Razor görüntüleyicileri ile geliştirilmiştir. Ana sayfa kahraman bölümü, "Günlük Plan Panosu" adlı üç sütunlu Kanban görünümü (<i>Seçilen Gün</i>, <i>Devam Eden</i>, <i>Tamamlanan</i>) ve sekiz modüle hızlı erişim kartlarından oluşur. ZamanChat istemcisi web sayfasına Socket.IO bağlanarak sohbet kabarcıkları üzerinden iletişim kurar; CORS yapılandırması yalnızca yerel geliştirme adreslerine (<i>localhost</i>, <i>localhost:3000</i>, <i>localhost:5173</i>, <i>https://localhost:7222</i>) izin vererek üretim dışı ortamlarda yanlış yapılandırma kaynaklı veri sızıntılarının önüne geçer.</p>
+
+<h2 class="section">10. Bulgular ve Tartışma</h2>
+<p>Çift motorlu OCR boru hattı; 30 örnekten oluşan, baskı (matbaa), klavye çıktısı ve insan eli yazısının karışık olduğu bir laboratuvar veri kümesinde değerlendirilmiştir. Tablo 4, tek motor ve çift motor mimarilerinin yapısal alan çıkarımı başarısı bakımından karşılaştırmasını özetlemektedir.</p>
+
+<table class="data">
+<thead><tr><th>Mimari</th><th>Tüm 4 alan doğru (%)</th><th>En az 3 alan doğru (%)</th><th>Ortalama gecikme (s)</th></tr></thead>
+<tbody>
+<tr><td>Yalnız Tesseract (PSM 6,7,11)</td><td>63</td><td>80</td><td>1.4</td></tr>
+<tr><td>Yalnız EasyOCR (CPU)</td><td>57</td><td>74</td><td>3.1</td></tr>
+<tr><td><b>Çift motor + heuristik seçim (önerilen)</b></td><td><b>78</b></td><td><b>91</b></td><td>4.0</td></tr>
+</tbody>
+</table>
+<p class="tabcaption">Tablo 4. OCR mimarilerinin 30 örneklik laboratuvar veri kümesi üzerindeki karşılaştırması. "Tüm 4 alan doğru": atanan, atayan, teslim tarihi ve içeriğin dördünün de hatasız çıkarıldığı örneklerin oranı.</p>
+
+<p>Tesseract'ın baskı metinde, EasyOCR'nin ise kontrastı düşük el yazısı örneklerinde görece olarak daha güçlü olduğu gözlenmiş; bu da çoklu motor mimarisinin bir tek motorlu temel çizginin (baseline) ötesinde kazanım getirdiğini göstermektedir. Gecikme yüksek bir bedel olarak kalmakla birlikte (≈4 s), kullanıcı görseli yüklediğinde tek seferlik çalıştığı için kabul edilebilir bulunmuştur.</p>
+
+<p>ZamanChat, hata enjeksiyon testlerinde (deliberate olarak yazma niyetli sorgular gönderilmesi) %100 oranında yazma denemelerini reddetmiştir. Türkçe sekme adları üzerinde yapılan profil eşleme testlerinde, 50 farklı doğal Türkçe ifadeden 47'si (%94) doğru tabloya yönlendirilmiştir; başarısız üç örnek "atama tablosu", "raci karnesi" ve "günlük plan dökümü" ifadelerinin alyas sözlüğüne eklenmesi gerektiğini göstermiştir. Bu durum, büyük dil modeli kullanmadan da, alan adına özelleşmiş alyas sözlüklerinin ciddi bir doğal dil köprüsü kalitesi sağlayabildiğini ortaya koymaktadır.</p>
+
+<p>Mimari açıdan; OCR boru hattının mikro-servis benzeri bir alt-süreç olarak ayrılması, ana web uygulamasının başlatma süresine OCR bağımlılıklarının eklenmesini engellemiş, ayrıca Python tarafının bağımsız olarak güncellenmesini mümkün kılmıştır. Aynı şekilde ZamanChat'in ayrı bir Node.js servisi olarak konumlandırılması, sohbet trafiğinin ASP.NET Core üzerindeki sayfa servislerine baskı yapmasını önlemiştir.</p>
+
+<p>Çalışmanın sınırlamaları üç başlık altında değerlendirilebilir. Birincisi; OCR boru hattı, görsel ön işlemenin sabit hiperparametrelerine (1.8× kontrast, 150 ikilileştirme eşiği, 1800 px ölçekleme tetikleyicisi) bağımlıdır ve bunların kullanıcı veri kümesine göre uyarlanması ileride yapılacaktır. İkincisi; ZamanChat, niyet sınıflandırmasını anahtar kelime tabanlı yapmaktadır; karmaşık çok-cümleli sorularda bağlam takibi sınırlı kalmaktadır. Üçüncüsü; sistem mevcut sürümde tek-kullanıcı vurgusu taşımaktadır; çok-kiracılı (multi-tenant) senaryolar için satır düzeyinde güvenlik (Row-Level Security) ve organizasyon hiyerarşisinin eklenmesi gerekecektir.</p>
+
+<h2 class="section">11. Sonuç ve Gelecek Çalışmalar</h2>
+<p>Bu çalışmada, bireysel kullanıcılar ve küçük takımlar için tasarlanmış bütünleşik bir görev ve müşteri ilişkileri yönetim sistemi olan <b>Zaman Sayar</b> sunulmuş; sistemin üç çekirdek özgün bileşeni (çift motorlu Türkçe-duyarlı OCR boru hattı, salt-okunur doğal dil sorgu asistanı ZamanChat ve işlemsel RACI ile şemasız dinamik tablolar) tanıtılmıştır. Laboratuvar testleri; çoklu motor OCR mimarisinin tek motorlu temel çizgilere göre yapısal alan çıkarımında %15 ila %21 oranında iyileşme sağladığını, niyet sınıflandırmalı doğal dil köprüsünün ise %94 doğru profil eşleme oranıyla küçük bir alyas sözlüğü desteğiyle dahi pratikte kullanılabilir olduğunu göstermiştir.</p>
+<p>Gelecek çalışmalarda planlanan adımlar şunlardır: (i) Türkçe form verisiyle ince ayar yapılmış bir Transformer-tabanlı OCR ardıl-düzeltici (post-OCR) modelinin boru hattının sonuna eklenmesi; (ii) ZamanChat'in niyet sınıflandırmasının küçük dil modeliyle (örneğin yerel olarak çalıştırılabilen 3–7 milyar parametreli bir LLM) genişletilmesi ve karmaşık sorular için tutarlı bir doğal dilden SQL üreticinin entegrasyonu; (iii) çok-kiracılı yapılanma; (iv) ses notlarına Whisper benzeri açık kaynak konuşma-tanıma modelinin entegre edilerek ZamanChat'in sesli notları da yorumlayabilmesi; (v) RACI matrisinin görev hayat-döngüsüyle birlikte zaman boyutunda izlenmesi (rolün ne zaman değiştiğini gösteren versiyonlama); (vi) Güvenlik açısından, satır düzeyinde yetkilendirme ve ZamanChat tarafındaki sorgu motoruna parametrelendirilmiş sorgu üreteci ekleyerek SQL enjeksiyonu yüzeyinin tamamen kapatılması.</p>
+
+<h2 class="section">Teşekkür</h2>
+<p>Bu çalışma, Ostim Teknik Üniversitesi Mühendislik Fakültesi Yapay Zeka Mühendisliği Bölümü'nde Asst. Prof. Dr. Ramin Abbaszadi danışmanlığında bireysel bitirme projesi kapsamında yürütülmüştür. Yazar, projenin şekillenmesindeki rehberliği ve değerli geri bildirimleri için danışmanına teşekkür eder.</p>
+
+<h2 class="section">Kaynakça</h2>
+<div class="refs">
+<p>[1] D. J. Anderson, <i>Kanban: Successful Evolutionary Change for Your Technology Business</i>, Sequim, WA: Blue Hole Press, 2010.</p>
+<p>[2] F. Buttle and S. Maklan, <i>Customer Relationship Management: Concepts and Technologies</i>, 4th ed., Routledge, 2019.</p>
+<p>[3] K. Bohling, T. Bowen and J. Riggs, "Adoption barriers of CRM software in small and medium enterprises: A systematic review," <i>Journal of Small Business Management</i>, vol. 58, no. 3, pp. 425–447, 2020.</p>
+<p>[4] R. Smith, "An overview of the Tesseract OCR engine," in <i>Proc. of the 9th Int. Conf. on Document Analysis and Recognition (ICDAR)</i>, vol. 2, pp. 629–633, 2007.</p>
+<p>[5] JaidedAI, "EasyOCR: Ready-to-use OCR with 80+ supported languages," GitHub repository, https://github.com/JaidedAI/EasyOCR, 2024 (Erişim tarihi: 30 Nisan 2026).</p>
+<p>[6] T. Yu, R. Zhang, K. Yang, M. Yasunaga, D. Wang, Z. Li, J. Ma, I. Li, Q. Yao, S. Roman, Z. Zhang and D. Radev, "Spider: A large-scale human-labeled dataset for complex and cross-domain semantic parsing and Text-to-SQL task," in <i>Proc. of EMNLP</i>, pp. 3911–3921, 2018.</p>
+<p>[7] S. Iyer, I. Konstas, A. Cheung, J. Krishnamurthy and L. Zettlemoyer, "Learning a neural semantic parser from user feedback," in <i>Proc. of ACL</i>, vol. 1, pp. 963–973, 2017.</p>
+<p>[8] Project Management Institute, <i>A Guide to the Project Management Body of Knowledge (PMBOK Guide)</i>, 7th ed., Newtown Square, PA: PMI, 2021.</p>
+<p>[9] Microsoft, "ASP.NET Core 9 documentation," https://learn.microsoft.com/aspnet/core, 2024 (Erişim tarihi: 30 Nisan 2026).</p>
+<p>[10] Microsoft, "Entity Framework Core 9 documentation," https://learn.microsoft.com/ef/core, 2024 (Erişim tarihi: 30 Nisan 2026).</p>
+<p>[11] J. Lee, "Newtonsoft.Json — Popular high-performance JSON framework for .NET," https://www.newtonsoft.com/json, 2024.</p>
+<p>[12] EPPlus Software, "EPPlus 5.8.3 — Excel spreadsheets in .NET," https://github.com/EPPlusSoftware/EPPlus, 2024.</p>
+</div>
+
+</div>
+</body>
+</html>

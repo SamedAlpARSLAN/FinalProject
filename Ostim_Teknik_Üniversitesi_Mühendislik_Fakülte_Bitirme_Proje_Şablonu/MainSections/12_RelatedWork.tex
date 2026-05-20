@@ -1,0 +1,120 @@
+\section{KAYNAK ARAŞTIRMASI}
+\label{bolum3}
+
+Bu bölümde Zaman Sayar projesinin dayandığı akademik ve teknik kaynaklar, doğrudan proje bileşenleriyle ilişkilendirilerek ele alınmıştır. Proje yalnızca bir görev listesi veya yalnızca bir takvim uygulaması değildir; görev yönetimi, zaman planlama, kişisel bilgi yönetimi, sorumluluk matrisi, esnek veri girişi, OCR destekli bilgi çıkarımı, doğal dil ile veri okuma ve web tabanlı yazılım mimarisi gibi birden fazla alanın birlikte kullanıldığı bütünleşik bir yazılım sistemidir. Bu nedenle kaynak araştırması, tek bir literatür başlığı altında değil, sistemin temel modüllerine karşılık gelen araştırma alanları üzerinden yapılandırılmıştır.
+
+Literatür incelemesinin temel amacı, Zaman Sayar'da geliştirilen modüllerin hangi gereksinimlerden doğduğunu, mevcut yaklaşımların hangi yönlerden yeterli olduğunu ve projenin bu yaklaşımlar üzerine hangi ek değeri koyduğunu açıklamaktır. Böylece kaynak araştırması bölümü, yalnızca atıf yapılan bir metin olmaktan çıkarak projenin mühendislik kararlarını gerekçelendiren bir arka plan sunmaktadır.
+
+\subsection{Görev ve takvim odaklı sistemler}
+\label{gorev_zaman_literatur}
+
+Görev yönetimi ve takvim sistemleri üzerine yapılan çalışmalar, kullanıcıların dijital araçlardan yalnızca kayıt tutma değil, işlerini eyleme dönüştürebilecekleri düzenli bir çalışma zemini beklediğini göstermektedir. Bellotti ve arkadaşları, kişisel görev yönetiminde kullanıcıların yapılacak işleri yalnızca listelemek istemediğini; bu işleri bağlam, öncelik, zaman ve sonraki eylem açısından takip etmek istediğini belirtmektedir \cite{bellotti2004todo}. Bu bakış açısı, görev yönetimini basit bir kontrol listesinden çıkararak karar destekleyici bir kullanıcı deneyimine dönüştürmektedir.
+
+Takvim kullanımı da benzer biçimde yalnızca randevu saklama işleviyle sınırlı değildir. Payne, takvimlerin günlük işlerin zihinsel olarak organize edilmesinde önemli bir dış bellek aracı olduğunu vurgulamaktadır \cite{payne1993calendar}. Tungare ve Perez-Quinones tarafından yapılan çalışma ise kişisel takvim kullanımının farklı kullanıcı alışkanlıklarına göre değiştiğini, bu nedenle takvim sistemlerinin esnek ve yorumlanabilir olması gerektiğini göstermektedir \cite{tungare2009calendar}. Bu çalışmalar birlikte değerlendirildiğinde, görev ve zaman bilgisinin ayrı ekranlarda kopuk biçimde tutulması yerine aynı veri bağlamı içinde ele alınması gerektiği görülmektedir.
+
+Zaman Sayar bu literatürden hareketle görev ve takvim modüllerini birbirini tamamlayan iki ayrı görünüm olarak ele almaktadır. Kullanıcı bir görevi içerik, öncelik, sorumlu kişi, son tarih, açıklama ve tamamlanma durumu ile birlikte kaydedebilmekte; takvim ekranı ise aynı kayıtların zaman eksenindeki dağılımını görünür hale getirmektedir. Bu yaklaşım, görevlerin yalnızca oluşturulmasını değil, zaman içinde izlenmesini de desteklemektedir.
+
+\subsection{Kişisel bilgi yönetimi, hatırlatma ve bağlam sürekliliği}
+\label{kisisel_bilgi_literatur}
+
+Kişisel bilgi yönetimi literatüründe temel problem, kullanıcının farklı zamanlarda ürettiği bilgi parçalarının daha sonra bulunabilir, anlaşılabilir ve kullanılabilir kalmasıdır. Jones, kişisel bilgi yönetimini bireyin bilgiyi toplama, düzenleme, saklama, bulma ve yeniden kullanma süreçleriyle açıklamakta; bilginin yalnızca saklanmasının yeterli olmadığını, ileride işlevsel biçimde kullanılabilmesi gerektiğini vurgulamaktadır \cite{jones2007pim}. Bu yaklaşım, not alma, görev açıklama, dosya tutma ve tablo verisi saklama gibi eylemlerin aynı çalışma bağlamında ele alınmasını gerektirmektedir.
+
+Barreau ve Nardi'nin dosya düzenleme üzerine çalışması, kullanıcıların bilgiyi yalnızca arşivlemek için değil, aynı zamanda kendilerine hatırlatıcı olacak biçimde konumlandırdıklarını göstermektedir \cite{barreau1995finding}. Whittaker ve Sidner ise e-posta kullanımında ortaya çıkan bilgi yükü problemini inceleyerek, iletişim araçlarının zamanla görev takibi ve kişisel bilgi yönetimi amacıyla da kullanılmaya başlandığını ortaya koymaktadır \cite{whittaker1996email}. Bu bulgular, kullanıcıların tek amaçlı araçları çoğu zaman kendi çalışma ihtiyaçlarına göre dönüştürdüğünü göstermektedir.
+
+Zaman Sayar'ın not ve sesli not modülleri bu bağlamda yalnızca serbest metin saklayan yardımcı ekranlar değildir. Notlar kategori, etiket ve ses kaydı gibi bağlam bilgileriyle birlikte tutulmakta; görev, takvim ve tablo modülleriyle aynı uygulama çatısı altında yer almaktadır. Böylece kullanıcı, bir işin yalnızca ne zaman yapılacağını değil, o işle ilgili açıklama, hatırlatma ve destekleyici bilgileri de aynı sistem içinde koruyabilmektedir.
+
+\subsection{Sorumluluk yönetimi ve RACI kullanımı}
+\label{raci_literatur}
+
+Ekip çalışmalarında bir görevin kim tarafından yapılacağı kadar, kararın kim tarafından onaylanacağı, kime danışılacağı ve kimin bilgilendirileceği de önemlidir. RACI yaklaşımı, görev çevresindeki rol ve sorumlulukları ayrıştırmak için kullanılan pratik bir sorumluluk atama çerçevesidir \cite{aashtoRaciGuide}. Bu çerçevede \textit{Responsible} işi yapan kişiyi, \textit{Accountable} nihai sorumluluğu taşıyan kişiyi, \textit{Consulted} görüşü alınan tarafları, \textit{Informed} ise süreçten haberdar edilmesi gereken paydaşları ifade eder.
+
+Geleneksel görev yönetimi araçlarında sorumluluk bilgisi çoğu zaman yalnızca ``atanan kişi'' alanıyla temsil edilmektedir. Ancak gerçek çalışma süreçlerinde bir görevin yürütülmesi, onaylanması, danışılması ve bilgilendirilmesi gereken kişiler farklı olabilir. Bu ayrım yapılmadığında, görev tamamlanmış görünse bile iletişim ve karar sorumluluğu belirsiz kalabilir.
+
+Zaman Sayar'da RACI modülünün ayrı bir bileşen olarak yer alması bu nedenle önemlidir. Sistem, bir görevi yalnızca yapılacak iş olarak değil, çevresinde rol dağılımı, ilerleme yüzdesi ve yorum geçmişi olan yönetilebilir bir kayıt olarak ele almaktadır. Bu yaklaşım, projenin bireysel görev takibinin ötesine geçerek ekip içi sorumluluk görünürlüğü sağlamasına katkı vermektedir.
+
+\subsection{Yapılandırılmış ve esnek veri yönetimi}
+\label{veri_literatur}
+
+Bir yazılım sisteminin sürdürülebilirliği, yalnızca arayüz ekranlarının çalışmasına değil, arka plandaki veri modelinin tutarlı tasarlanmasına da bağlıdır. Chen'in varlık-ilişki modeli, gerçek dünyadaki nesnelerin ve aralarındaki ilişkilerin veritabanı tasarımında açık biçimde temsil edilebilmesi için temel bir yaklaşım sunmaktadır \cite{chen1976er}. Bu yaklaşım, görev, kullanıcı, not, yorum, OCR çıktısı ve tablo satırı gibi farklı kavramların ayrı varlıklar olarak tanımlanmasını ve aralarındaki ilişkilerin izlenebilir hale gelmesini desteklemektedir.
+
+Zaman Sayar'ın veri modeli bu açıdan iki yönlü bir gereksinimi karşılamaktadır. Birinci gereksinim, görev, not, RACI ve OCR kayıtları gibi temel alanlarda ilişkisel tutarlılığın korunmasıdır. Bu amaçla ASP.NET Core MVC uygulamasında Entity Framework Core ve SQL Server kullanılmakta, varlık sınıfları ile ilişkisel tablolar arasında yönetilebilir bir eşleme kurulmaktadır \cite{efcoreDocs,sqlserverDocs}. İkinci gereksinim ise kullanıcının sabit formların dışında, kendi ihtiyaçlarına göre tablo alanları tanımlayabilmesidir. Dinamik tablo ve hazır tablo yükleme modülleri bu ihtiyaca karşılık gelmekte; CSV/XLSX verilerinin uygulama içine alınması ve satır verilerinin JSON temelli esnek yapılarla tutulması sağlanmaktadır \cite{epplusFeatures}.
+
+Bu yaklaşım, tamamen serbest veri girişinin oluşturabileceği dağınıklık ile tamamen katı veritabanı şemasının oluşturabileceği sınırlılık arasında dengeli bir çözüm sunmaktadır. Zaman Sayar, çekirdek iş akışlarında ilişkisel veri bütünlüğünü korurken, dinamik tablo modülüyle kullanıcı tanımlı veri gereksinimlerine de alan açmaktadır.
+
+\subsection{OCR destekli bilgi çıkarımı}
+\label{ocr_literatur}
+
+OCR tabanlı veri çıkarımı, görsel veya belge üzerinde yer alan metnin makine tarafından okunabilir hale getirilmesini sağlayan önemli bir yardımcı teknolojidir. Tesseract OCR motoru, belge işleme alanında uzun süredir kullanılan açık kaynaklı bir çözüm olarak literatürde yer almakta ve farklı belge türlerinden metin çıkarma amacıyla kullanılmaktadır \cite{smith2007tesseract,tesseractManual}. EasyOCR ise Python ekosistemi içinde çok dilli metin tanıma için pratik bir kullanım sunmakta, özellikle hızlı prototipleme ve uygulama bütünleştirme süreçlerinde tercih edilebilmektedir \cite{easyocrGithub2024}.
+
+Ancak görev yönetimi bağlamında OCR çıktısının yalnızca ham metin olarak elde edilmesi yeterli değildir. Ham metnin görev içeriği, atanan kişi, atayan kişi, son tarih ve açıklama gibi anlamlı alanlara dönüştürülmesi gerekir. Bu nedenle OCR destekli sistemlerde metin tanıma aşaması ile alan çıkarımı aşaması birbirinden ayrılmalıdır. Birinci aşama görselin okunabilir metne dönüştürülmesini, ikinci aşama ise bu metnin uygulama veri modeline uygun hale getirilmesini kapsar.
+
+Zaman Sayar'da OCR bileşeni bu ayrımı açık biçimde uygulamaktadır. Python tabanlı yardımcı servis görsel ön işleme, Tesseract ve EasyOCR ile metin çıkarma, alan eşleştirme ve güven değeri üretme adımlarını yürütmektedir. Elde edilen çıktı doğrudan kaybolan bir metin olarak bırakılmamakta; OCR log kayıtlarıyla izlenebilir hale getirilmekte ve uygun alanlar üzerinden görev taslağına dönüştürülmektedir. Bu yönüyle proje, OCR teknolojisini yalnızca teknik bir eklenti olarak değil, manuel veri girişini azaltan denetlenebilir bir yardımcı katman olarak kullanmaktadır.
+
+\subsection{Doğal dil arayüzleri ve güvenli veri erişimi}
+\label{dogal_dil_literatur}
+
+Doğal dil arayüzleri, kullanıcıların karmaşık sorgu dilleri veya ayrıntılı filtre ekranları kullanmadan veriye erişmesini amaçlayan araştırma alanlarından biridir. Androutsopoulos, Ritchie ve Thanisch, doğal dil veritabanı arayüzlerinin kullanıcı ile veritabanı arasındaki teknik mesafeyi azaltmayı hedeflediğini; ancak anlam belirsizliği, veritabanı şemasıyla eşleştirme ve kullanıcı niyetinin doğru yorumlanması gibi zorluklar içerdiğini belirtmektedir \cite{androutsopoulos1995nlidb}. Li ve Jagadish tarafından önerilen etkileşimli doğal dil arayüzü yaklaşımı da, kullanıcı sorgularının ilişkisel veritabanı yapısıyla anlamlı biçimde ilişkilendirilmesi gerektiğini göstermektedir \cite{li2014nalir}.
+
+Bu çalışmalar, doğal dil arayüzlerinin güçlü tarafının erişim kolaylığı olduğunu; riskli tarafının ise yanlış yorumlanan sorguların veri bütünlüğünü bozabilecek işlemlere dönüşebilmesi olduğunu göstermektedir. Bu nedenle doğal dil ile veri erişimi sağlayan sistemlerde, kullanıcının niyeti kadar sistemin izin verdiği işlem sınırları da açık biçimde tanımlanmalıdır.
+
+Zaman Sayar'daki ZamanChat bileşeni bu riski azaltmak için salt-okunur olarak tasarlanmıştır. Bileşen, veritabanı şemasını okuyarak kullanıcının hangi modül hakkında bilgi istediğini belirlemeye çalışmakta; özetleme, yorumlama veya kayıt ayrıntısı yazma gibi okuma odaklı işlemlerle sınırlı kalmaktadır. Veri ekleme, silme, güncelleme veya tablo değiştirme niyetleri reddedilmektedir. Böylece doğal dil arayüzü kullanıcı deneyimini kolaylaştırmakta, ancak uygulamanın veri bütünlüğü üzerinde kontrolsüz bir yazma yetkisi oluşturmamaktadır.
+
+\subsection{Web tabanlı mimari, katmanlı tasarım ve sürdürülebilirlik}
+\label{web_mimari_literatur}
+
+Web tabanlı uygulamalarda sürdürülebilirlik için arayüz, iş mantığı, veri erişimi ve yardımcı servislerin birbirinden ayrılması önemlidir. Fowler, kurumsal uygulama mimarilerinde katmanlı yapıların karmaşıklığı yönetmek ve sistemin geliştirilebilirliğini korumak için kullanıldığını vurgulamaktadır \cite{fowler2002poeaa}. ASP.NET Core MVC yaklaşımı da Model, View ve Controller ayrımıyla bu düşünceyi desteklemekte; kullanıcı arayüzü, yönlendirme ve veri modeli sorumluluklarının tek bir dosyada birikmesini engellemektedir \cite{aspnetMvcDocs}.
+
+Zaman Sayar bu açıdan yalnızca ekranlardan oluşan bir web projesi değildir. Razor görünümleri kullanıcı arayüzünü, controller sınıfları istek akışını, Entity Framework Core veri erişimini, SQL Server kalıcı veri saklamayı, Python OCR servisi görselden görev çıkarımını, Node.js ve Socket.IO tabanlı ZamanChat servisi ise doğal dil ile veri okuma deneyimini sağlamaktadır \cite{expressDocs,socketioDocs}. Bu yapı, sistemin farklı sorumlulukları ayrı katmanlarda taşımasına olanak vermektedir.
+
+Yazılım kalitesi açısından bakıldığında, ISO/IEC 25010 ürün kalite modeli işlevsel uygunluk, sürdürülebilirlik, kullanılabilirlik, güvenilirlik ve güvenlik gibi özellikleri değerlendirme çerçevesi olarak ele almaktadır \cite{iso25010}. Zaman Sayar'ın mevcut sürümü bitirme projesi kapsamında çalışan bir temel sunmakta; özellikle modülerlik, izlenebilirlik ve geliştirilebilirlik yönleriyle bu kalite başlıklarına karşılık gelen mühendislik kararları içermektedir. Bununla birlikte üretim seviyesinde yetkilendirme, test otomasyonu, hata yönetimi ve kullanıcı deneyimi iyileştirmeleri gelecekte güçlendirilmesi gereken alanlar olarak kalmaktadır.
+
+\subsection{Literatürden türetilen tasarım çıkarımları}
+\label{tasarim_cikarimlari}
+
+Kaynak araştırması sonucunda Zaman Sayar için öne çıkan temel tasarım çıkarımları Tablo \ref{tab:literatur_cikarimlari} üzerinde özetlenmiştir. Bu tablo, literatürdeki problem alanlarını doğrudan proje içindeki modüllerle ilişkilendirmektedir.
+
+\begin{table}[H]
+\centering
+\caption{Literatürden türetilen tasarım çıkarımları}
+\label{tab:literatur_cikarimlari}
+\small
+\begin{tabularx}{\textwidth}{|L{3.2cm}|Y|Y|}
+\hline
+\textbf{Literatür alanı} & \textbf{Öne çıkan gereksinim} & \textbf{Zaman Sayar'daki karşılığı} \\ \hline
+Görev yönetimi & İşlerin yalnızca listelenmemesi, öncelik ve durum bilgisiyle izlenmesi & Görev/Görevler ve Görev Atama modülleri \\ \hline
+Takvim kullanımı & İşlerin zaman ekseni üzerinde görünür hale getirilmesi & Gün, hafta ve ay görünümlü takvim yapısı \\ \hline
+Kişisel bilgi yönetimi & Not, ses kaydı ve destekleyici bilginin daha sonra bulunabilir kalması & Not, sesli not, kategori ve etiket alanları \\ \hline
+Sorumluluk atama & Görev çevresindeki rollerin yalnızca atanan kişiyle sınırlı kalmaması & RACI matrisi, rol alanları ve yorumlar \\ \hline
+Veri modelleme & Kayıtların ilişkili, tutarlı ve izlenebilir saklanması & Entity Framework Core, SQL Server ve ilişkili tablolar \\ \hline
+Esnek veri girişi & Kullanıcının sabit formların dışında veri saklayabilmesi & Dinamik Tablo ve Hazır Tablo Yükle modülleri \\ \hline
+OCR teknolojileri & Görselden alınan metnin uygulama alanlarına dönüştürülmesi & OCR servisinin görev alanı çıkarımı ve log kaydı \\ \hline
+Doğal dil arayüzleri & Veriye hızlı erişim sağlanırken veri bütünlüğünün korunması & Salt-okunur ZamanChat sorgu katmanı \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Zaman Sayar'ın konumlandırılması}
+\label{konumlandirma}
+
+Literatür ve mevcut araç yaklaşımları birlikte değerlendirildiğinde, Zaman Sayar'ın ana farkı tek bir modülde uzmanlaşmasından değil, birden fazla işlevi aynı veri bağlamı içinde birleştirmesinden kaynaklanmaktadır. Mevcut dijital araçların önemli bir bölümü takvim, görev listesi, not alma, tablo düzenleme veya sohbet tabanlı sorgulama gibi belirli bir işleve odaklanmaktadır. Bu tür araçlar kendi alanlarında güçlü olmakla birlikte, kullanıcı farklı iş akışlarını aynı proje bağlamında yürütmek istediğinde veri parçalanması ve tekrar giriş ihtiyacı ortaya çıkabilmektedir.
+
+Zaman Sayar bu noktada bütünleşik bir çalışma alanı yaklaşımı sunmaktadır. Görevler zamanla, notlar görev bağlamıyla, RACI kayıtları sorumluluk yapısıyla, OCR çıktıları görev taslağıyla, dinamik tablolar ise esnek veri ihtiyacıyla ilişkilendirilmektedir. Tablo \ref{tab:karsilastirma} bu konumlandırmayı mevcut araç yaklaşımlarıyla karşılaştırmalı olarak özetlemektedir.
+
+\begin{table}[H]
+\centering
+\caption{Mevcut araç yaklaşımları ile Zaman Sayar'ın karşılaştırılması}
+\label{tab:karsilastirma}
+\small
+\begin{tabularx}{\textwidth}{|L{2.7cm}|Y|Y|Y|}
+\hline
+\textbf{Yaklaşım} & \textbf{Güçlü yön} & \textbf{Tek başına sınırlılığı} & \textbf{Zaman Sayar'ın eklediği değer} \\ \hline
+Takvim uygulamaları & Zaman görünürlüğü ve randevu takibi & Görev ayrıntısı, sorumluluk ve not bağlamı sınırlı kalabilir & Görev, not, RACI ve istatistik ile aynı bağlamda zaman planlama \\ \hline
+Görev listesi araçları & Yapılacak işlerin durum ve öncelikle izlenmesi & Zaman, OCR, tablo ve sorumluluk yapısı ayrı araçlara dağılabilir & Alt görev, görev atama, OCR ve takvim bağlantısı \\ \hline
+Not uygulamaları & Serbest metin ve hızlı bilgi kaydı & Notlar çoğu zaman iş akışından kopuk kalabilir & Notların görev ve çalışma akışıyla aynı sistemde tutulması \\ \hline
+Elektronik tablo araçları & Esnek veri düzenleme ve listeleme & Kullanıcı deneyimi görev ve zaman yönetimine doğrudan bağlı değildir & Dinamik tablo ve hazır tablo yükleme akışının uygulama içinde yer alması \\ \hline
+RACI şablonları & Sorumlulukların rol bazlı ayrıştırılması & Çoğu zaman statik doküman veya ayrı dosya olarak kalır & RACI bilgisinin canlı görev kayıtları ve yorumlarla birlikte yönetilmesi \\ \hline
+OCR araçları & Görselden ham metin çıkarımı & Çıkarılan metnin uygulama alanlarına dönüşmesi ayrıca gerekir & Ham metnin görev alanlarına dönüştürülmesi ve denetim kaydı tutulması \\ \hline
+Sohbet arayüzleri & Bilgiye doğal dil ile erişim & Kontrolsüz yazma yetkisi veri bütünlüğü riski oluşturabilir & Salt-okunur, şema farkında ve sınırlı eylem modeli \\ \hline
+\end{tabularx}
+\end{table}
+
+\clearpage
