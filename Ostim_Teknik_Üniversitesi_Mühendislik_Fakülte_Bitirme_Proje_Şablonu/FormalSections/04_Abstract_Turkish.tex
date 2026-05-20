@@ -1,0 +1,11 @@
+\clearpage
+\section*{ÖZET}
+
+Bu çalışmada, zaman planlaması, görev takibi, not alma, rol temelli sorumluluk yönetimi ve bilgiye hızlı erişim gereksinimlerini tek bir web uygulaması altında birleştiren Zaman Sayar sistemi ele alınmıştır. Geliştirilen uygulama; takvim, görev ve alt görev yönetimi, ayrıntılı görev atama, sesli not, RACI matrisi, dinamik tablo, Excel/CSV veri aktarımı, istatistiksel gösterge ekranları, OCR destekli görselden görev çıkarımı ve doğal dil ile salt-okunur veri sorgulama bileşenlerinden oluşmaktadır. Bu yönüyle çalışma, yalnızca bir arayüz prototipi değil; sunum katmanı, iş mantığı, veri erişimi ve yardımcı servisleri ayrıştırılmış bütünleşik bir yazılım mühendisliği uygulamasıdır.
+
+Sistem ASP.NET Core MVC, Razor, Entity Framework Core ve SQL Server temelli katmanlı bir mimari üzerinde geliştirilmiştir. OCR bileşeninde Python, Tesseract, EasyOCR ve Pillow kullanılarak görsel ön işleme, metin çıkarımı, etiket eşleme ve görev alanı üretimi gerçekleştirilmiştir. ZamanChat bileşeninde ise Node.js, Express ve Socket.IO ile çalışan, veritabanı şemasını okuyarak kullanıcı sorgularını sınırlı ve denetlenebilir biçimde yanıtlayan salt-okunur bir yardımcı arayüz tasarlanmıştır. Çalışmada bu mimari kararlar, veri modeli, modül tasarımları, arayüz çıktıları, algoritmik akışlar ve mühendislik kısıtları birlikte değerlendirilmiştir.
+
+Değerlendirme sonucunda Zaman Sayar'ın dağınık dijital çalışma araçlarını tek bir operasyonel panelde birleştirdiği, görev-zaman ilişkisini görünür kıldığı, RACI ile sorumluluk paylaşımını izlenebilir hale getirdiği ve OCR/ZamanChat gibi destek katmanlarıyla veri girişi ve veri okuma yükünü azalttığı görülmüştür. Proje, mevcut haliyle bitirme projesi düzeyinde çalışır, derlenebilir ve savunulabilir bir teknik temel sunmaktadır. Bununla birlikte üretim ortamına geçiş için rol tabanlı yetkilendirme, otomatik test kapsamı, hata izleme, veri doğrulama ve kullanıcı deneyimi iyileştirmelerinin artırılması önerilmektedir.
+
+\vspace{4mm}
+\textbf{Anahtar Kelimeler:} ASP.NET Core MVC, görev yönetimi, takvim uygulaması, RACI, OCR, Entity Framework Core, SQL Server, ZamanChat

@@ -1,0 +1,245 @@
+\clearpage
+\section{Ek-2: Kaynak Kod Parçaları}
+\label{ek2}
+
+Bu ek bölümde, geliştirilen Zaman Sayar uygulamasının ana teknik bileşenlerinden seçilmiş kaynak kod parçaları verilmiştir. Kodlar rapora sığması ve okunabilirliği artırması amacıyla kısaltılmıştır; ancak her parça, uygulamanın gerçek kaynak kodunda yer alan mimari ve işlevsel yapıyı temsil etmektedir.
+
+\subsection{Uygulama Başlatma ve Bağımlılıkların Kaydı}
+
+Kod Parçası \ref{lst:program-servis-kaydi}, ASP.NET Core uygulamasının başlatma sürecinde MVC, EF Core, OCR servisi ve oturum yönetimi bileşenlerinin nasıl kaydedildiğini göstermektedir. Bu yapı, raporda açıklanan katmanlı mimarinin uygulama başlangıcındaki karşılığıdır.
+
+\begin{lstlisting}[style=academiccode,caption={ASP.NET Core uygulama başlangıcı ve servis kaydı},label={lst:program-servis-kaydi}]
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IOcrTaskExtractionService, OcrTaskExtractionService>();
+
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection")));
+
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
+
+var app = builder.Build();
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseRouting();
+app.UseSession();
+app.UseAuthorization();
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+\end{lstlisting}
+
+\subsection{Veri Erişim Katmanı ve Entity İlişkileri}
+
+Kod Parçası \ref{lst:dbcontext-ocr-iliski}, uygulamanın görev, takvim, not, dinamik tablo, RACI ve OCR kayıtlarını aynı veritabanı bağlamı üzerinden yönettiğini göstermektedir. OCR günlük kayıtlarının görev atama kayıtlarıyla ilişkilendirilmesi, sistemde izlenebilirlik sağlayan önemli bir tasarım kararıdır.
+
+\begin{lstlisting}[style=academiccode,caption={EF Core veri bağlamı ve OCR ilişki tanımı},label={lst:dbcontext-ocr-iliski}]
+public class ApplicationDbContext : IdentityDbContext<IdentityUser>
+{
+    public DbSet<TaskAssignment> TaskAssignments { get; set; }
+    public DbSet<DynamicTableDefinition> DynamicTableDefinitions { get; set; }
+    public DbSet<DynamicTableData> DynamicTableData { get; set; }
+    public DbSet<CalendarTask> CalendarTasks { get; set; }
+    public DbSet<UploadedTable> UploadedTables { get; set; }
+    public DbSet<UploadedRow> UploadedRows { get; set; }
+    public DbSet<Note> Notes { get; set; }
+    public DbSet<TaskItem> TaskItems { get; set; }
+    public DbSet<DynamicBoardItem> DynamicBoardItems { get; set; }
+    public DbSet<DynamicBoardComment> DynamicBoardComments { get; set; }
+    public DbSet<OcrTaskLog> OcrTaskLogs { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.Entity<OcrTaskLog>()
+            .HasOne(i => i.CreatedTaskAssignment)
+            .WithMany(t => t.OcrTaskLogs)
+            .HasForeignKey(i => i.CreatedTaskAssignmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+    }
+}
+\end{lstlisting}
+
+\subsection{OCR Sonucundan Görev Kaydı Oluşturma}
+
+Kod Parçası \ref{lst:ocr-controller}, kullanıcı tarafından yüklenen görselin OCR servisine gönderilmesi, elde edilen alanların görev kaydına dönüştürülmesi ve OCR sonucunun günlük tablosunda saklanması sürecini özetlemektedir.
+
+\begin{lstlisting}[style=academiccode,caption={OCR sonucundan görev ve log kaydı oluşturma},label={lst:ocr-controller}]
+public async Task<IActionResult> CreateFromImage(IFormFile imageFile)
+{
+    var extraction =
+        await _ocrTaskExtractionService.ExtractFromImageAsync(absoluteFilePath);
+
+    var newTask = new TaskAssignment
+    {
+        TaskContent = taskContent,
+        TaskStatus = "Bekliyor",
+        TaskDueDate = extraction.TaskDueDate ?? DateTime.Now.AddDays(1),
+        AssignedBy = assignedBy,
+        AssignedTo = assignedTo,
+        AssignedDate = DateTime.Now,
+        TaskPriority = "Orta",
+        TaskType = "OCR",
+        TaskCategory = "Otomatik",
+        TaskSubCategory = extraction.Engine,
+        TaskAttachments = $"/uploads/ocr/{generatedFileName}",
+        TaskComments =
+            $"OCR motoru: {extraction.Engine} | Güven: {Math.Round(extraction.Confidence, 2)}"
+    };
+
+    var ocrLog = new OcrTaskLog
+    {
+        SourceImagePath = $"/uploads/ocr/{generatedFileName}",
+        RawText = extraction.RawText ?? string.Empty,
+        Engine = string.IsNullOrWhiteSpace(extraction.Engine)
+            ? "unknown"
+            : extraction.Engine,
+        Confidence = extraction.Confidence,
+        CreatedAt = DateTime.Now,
+        CreatedTaskAssignment = newTask
+    };
+
+    _db.TaskAssignments.Add(newTask);
+    _db.OcrTaskLogs.Add(ocrLog);
+    await _db.SaveChangesAsync();
+
+    return RedirectToAction(nameof(Index));
+}
+\end{lstlisting}
+
+\subsection{Web Uygulamasından Python OCR Betiğinin Çalıştırılması}
+
+Kod Parçası \ref{lst:ocr-servis}, ASP.NET Core tarafındaki servis sınıfının Python OCR betiğini ayrı bir süreç olarak çalıştırdığını ve JSON çıktıyı tekrar uygulama katmanına döndürdüğünü göstermektedir. Bu yaklaşım, .NET web uygulaması ile Python tabanlı OCR işleme mantığını gevşek bağlı şekilde birleştirmektedir.
+
+\begin{lstlisting}[style=academiccode,caption={Python OCR betiğinin servis katmanından çağrılması},label={lst:ocr-servis}]
+public async Task<OcrTaskExtractionResult> ExtractFromImageAsync(
+    string imagePath,
+    CancellationToken cancellationToken = default)
+{
+    var argsBuilder = new StringBuilder();
+    argsBuilder.Append($"\"{scriptPath}\" --image \"{imagePath}\"");
+
+    var startInfo = new ProcessStartInfo
+    {
+        FileName = pythonExecutable,
+        Arguments = argsBuilder.ToString(),
+        WorkingDirectory = pythonWorkingDirectory,
+        RedirectStandardOutput = true,
+        RedirectStandardError = true,
+        UseShellExecute = false,
+        CreateNoWindow = true
+    };
+
+    using var process = Process.Start(startInfo);
+    var stdOut = await process.StandardOutput.ReadToEndAsync();
+    var stdErr = await process.StandardError.ReadToEndAsync();
+    await process.WaitForExitAsync(cancellationToken);
+
+    var parsed = TryParseJsonResult(stdOut) ?? TryParseJsonResult(stdErr);
+    if (parsed != null)
+    {
+        return parsed;
+    }
+
+    throw new InvalidOperationException("OCR sonucu okunamadi.");
+}
+\end{lstlisting}
+
+\subsection{Python Tarafında OCR Motoru Seçimi}
+
+Kod Parçası \ref{lst:python-ocr-secimi}, Python betiğinin EasyOCR ve Tesseract çıktıları arasından daha yüksek kalite puanına sahip olan sonucu seçtiğini göstermektedir. Bu bölüm, raporda verilen OCR başarı puanı yaklaşımının kod düzeyindeki karşılığıdır.
+
+\begin{lstlisting}[style=academiccode,caption={OCR motorları arasında kalite puanına göre seçim},label={lst:python-ocr-secimi}]
+def score_extraction_quality(text: str, engine: str, confidence: float) -> float:
+    fields = extract_structured_fields(text)
+    due = extract_due_date(text, fields)
+    assigned_to = extract_assigned_to(text, fields)
+    task_content = extract_task_content(text, fields)
+
+    score = 0.0
+    if due:
+        score += 0.25
+    if assigned_to:
+        score += 0.20
+    if task_content:
+        score += 0.25
+
+    score += min(max(confidence, 0.0), 1.0) * 0.30
+    return score
+
+
+best_text, best_confidence, best_engine = max(
+    candidates,
+    key=lambda item: (
+        score_extraction_quality(item[0], item[2], item[1]),
+        score_ocr_text(item[0]),
+    ),
+)
+\end{lstlisting}
+
+\subsection{ZamanChat İçin Salt-Okunur Socket.IO Akışı}
+
+Kod Parçası \ref{lst:zamanchat-socket}, ZamanChat servisinin kullanıcı mesajını aldıktan sonra yazma niyetlerini engellediğini, veritabanı şemasını gerektiğinde yenilediğini ve yalnızca desteklenen okuma/özetleme isteklerini işlediğini göstermektedir.
+
+\begin{lstlisting}[style=academiccode,caption={ZamanChat mesaj işleme ve salt-okunur güvenlik kontrolü},label={lst:zamanchat-socket}]
+io.on("connection", (socket) => {
+    socket.on("user-message", async (text, cb) => {
+        const raw = String(text || "").trim();
+        if (!raw) {
+            socket.emit("bot-response", "Bos mesaj gonderemezsin.");
+            return cb && cb({ ok: false, message: "empty_message" });
+        }
+
+        if (isWriteLike(raw)) {
+            socket.emit("bot-response", READ_ONLY_WARNING);
+            return cb && cb({ ok: false, reason: "write_forbidden" });
+        }
+
+        if (!SCHEMA.tables.length) {
+            await refreshSchema();
+        }
+
+        const action = detectAction(raw);
+        const { table, profileKey } = chooseTableAndProfile(raw);
+        if (!action || !table) {
+            socket.emit("bot-response", ACTION_HINT);
+            return cb && cb({ ok: false, reason: "unsupported_query" });
+        }
+
+        const rows = await fetchRows(table, action === "full" ? 300 : 120);
+        const answer = buildAnswer(profileKey, table, rows, action);
+        socket.emit("bot-response", answer);
+        return cb && cb({ ok: true, count: rows.length });
+    });
+});
+\end{lstlisting}
+
+\subsection{Dinamik Şema Okuma Yaklaşımı}
+
+Kod Parçası \ref{lst:zamanchat-schema}, ZamanChat katmanının SQL Server üzerindeki tablo ve kolon bilgisini dinamik olarak okuduğunu göstermektedir. Böylece chatbot mantığı, sabit tablo listelerine bağımlı olmadan uygulama veritabanındaki değişiklikleri algılayabilmektedir.
+
+\begin{lstlisting}[style=academiccode,caption={SQL Server şemasının INFORMATION SCHEMA üzerinden okunması},label={lst:zamanchat-schema}]
+const tablesRes = await pool.request().query(`
+    SELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE
+    FROM INFORMATION_SCHEMA.TABLES
+    WHERE TABLE_TYPE IN ('BASE TABLE','VIEW')
+      AND TABLE_SCHEMA NOT IN ('sys','INFORMATION_SCHEMA')
+    ORDER BY TABLE_SCHEMA, TABLE_NAME
+`);
+
+const columnsRes = await pool.request()
+    .input("schema", sql.NVarChar, table.TABLE_SCHEMA)
+    .input("table", sql.NVarChar, table.TABLE_NAME)
+    .query(`
+        SELECT c.COLUMN_NAME, c.DATA_TYPE, c.IS_NULLABLE
+        FROM INFORMATION_SCHEMA.COLUMNS c
+        WHERE c.TABLE_SCHEMA=@schema AND c.TABLE_NAME=@table
+        ORDER BY c.ORDINAL_POSITION
+    `);
+\end{lstlisting}

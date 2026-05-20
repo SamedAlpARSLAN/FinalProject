@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <title>Zaman Sayar Bitirme Projesi Raporu</title>
+  <style>
+    @page {
+      margin: 2.5cm;
+    }
+
+    body {
+      font-family: "Times New Roman", serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #111;
+      margin: 0;
+      padding: 0;
+    }
+
+    .cover {
+      text-align: center;
+      padding-top: 5cm;
+    }
+
+    .cover .doc-type {
+      font-size: 14pt;
+      letter-spacing: 0.4px;
+      margin-bottom: 2cm;
+    }
+
+    .cover h1 {
+      font-size: 20pt;
+      line-height: 1.4;
+      margin: 0 1cm 1.5cm 1cm;
+      font-weight: bold;
+    }
+
+    .cover .meta {
+      margin-top: 1.1cm;
+      font-size: 13pt;
+    }
+
+    .cover .meta p {
+      margin: 0.35cm 0;
+    }
+
+    .cover .date {
+      margin-top: 4cm;
+      font-size: 12pt;
+    }
+
+    .page-break {
+      page-break-after: always;
+    }
+
+    h1, h2, h3 {
+      font-weight: bold;
+      color: #111;
+    }
+
+    h2 {
+      font-size: 15pt;
+      margin-top: 0;
+      margin-bottom: 0.6cm;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 13pt;
+      margin-top: 0.7cm;
+      margin-bottom: 0.3cm;
+      page-break-after: avoid;
+    }
+
+    p {
+      text-align: justify;
+      margin: 0 0 0.45cm 0;
+    }
+
+    .keywords {
+      font-style: italic;
+      margin-top: 0.25cm;
+    }
+
+    .section {
+      margin-bottom: 0.35cm;
+    }
+
+    .table-title {
+      font-weight: bold;
+      margin: 0.6cm 0 0.2cm 0;
+      text-align: left;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.5cm;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid #444;
+      padding: 7px 8px;
+      vertical-align: top;
+      text-align: left;
+      word-wrap: break-word;
+    }
+
+    th {
+      background: #e9eef6;
+      font-weight: bold;
+    }
+
+    .thanks p {
+      text-indent: 1cm;
+    }
+
+    .references p {
+      text-align: left;
+      margin-left: 1cm;
+      text-indent: -1cm;
+      margin-bottom: 0.35cm;
+    }
+  </style>
+</head>
+<body>
+  <div class="cover">
+    <div class="doc-type">BİTİRME PROJESİ AKADEMİK RAPORU</div>
+    <h1>Zaman Sayar: Takvim, Görev, Not ve Sorumluluk Yönetimini Bütünleştiren Bir Web Uygulamasının Tasarımı, Gerçekleştirilmesi ve Akademik Değerlendirmesi</h1>
+    <div class="meta">
+      <p><strong>Hazırlayan:</strong> Samed Alp Arslan</p>
+      <p><strong>Danışman:</strong> Dr. Ramin Abbaszadi</p>
+    </div>
+    <div class="date">Nisan 2026</div>
+  </div>
+
+  <div class="page-break"></div>
+
+  <div class="thanks">
+    <h2>Teşekkür</h2>
+    <p>Bu çalışmanın oluşum ve olgunlaşma sürecinde bilgi, yönlendirme ve akademik desteğini esirgemeyen danışmanım Dr. Ramin Abbaszadi'ye, projeye her geçen gün kattığı değer ve gösterdiği yüksek akademik hassasiyet için içten teşekkürlerimi sunarım. Ayrıca, projemin gelişim sürecine önemli katkılar sağlayan Dr. Cemil Baki Kıyak, Öğr. Gör. Aslı Göncü ve Dr. Çağla Aksoy'a teşekkür ederim.</p>
+    <p>Mühendislik bakış açımın, mesleki vizyonumun ve teknik bilgi birikimimin gelişmesinde çok büyük emeği bulunan başta Eray Yağdereli, İclal Çetin Taş ve Mustafa Sami Cücen olmak üzere hayatımda iz bırakan tüm kıymetli hocalarıma da en içten teşekkürlerimi sunarım. Bu çalışma, yalnızca teknik bir üretim sürecinin değil; aynı zamanda değerli rehberliklerle şekillenen uzun bir öğrenme ve gelişim yolculuğunun da sonucudur.</p>
+  </div>
+
+  <div class="page-break"></div>
+
+  <div class="section">
+    <h2>Öz</h2>
+    <p>Bu çalışmada, görev planlama, zaman yönetimi, not alma, sorumluluk paylaşımı ve bilgiye hızlı erişim gereksinimlerini tek çatı altında birleştiren Zaman Sayar adlı web tabanlı uygulama akademik bir bakış açısıyla incelenmiştir. Uygulama; takvim temelli planlama, görev ve alt görev yönetimi, ayrıntılı görev atama, sesli not desteği, RACI tabanlı sorumluluk matrisi, dosya üzerinden tablo içeri aktarma, istatistiksel gösterge ekranları, görselden görev üretimi için OCR desteği ve doğal dil ile salt okunur veri sorgulama gibi birbirini tamamlayan modüller içermektedir. Çalışma, klasik bir tanıtım metni değil; doğrudan kod tabanı incelemesi, mimari çözümleme, veri yapısı değerlendirmesi ve işlevsel kapsam analizi temelinde hazırlanmış özgün bir akademik rapordur.</p>
+    <p>İnceleme sonucunda sistemin katmanlı bir mimari anlayışla geliştirildiği, modüller arası sorumluluk ayrımının büyük ölçüde korunduğu ve özellikle zaman planlaması ile görev takibini aynı uygulama bağlamında birleştirme konusunda güçlü bir tasarım yaklaşımı benimsediği görülmüştür. Buna ek olarak, görselden görev üretme modülünde OCR çıktılarının kayıt altına alınması ve sohbet arayüzünün salt okunur olacak şekilde sınırlandırılması gibi kararlar, güvenilirlik ve izlenebilirlik bakımından dikkat çekici bulunmuştur. Bununla birlikte kimlik doğrulama altyapısının tam olarak etkinleştirilmemiş olması, otomatik test yapısının bulunmaması, bazı esnek veri yapılarının tip güvenliğini zayıflatması ve ön yüz katmanının henüz nihai olgunluğa ulaşmamış olması uygulamanın başlıca geliştirme alanları arasında değerlendirilmiştir.</p>
+    <p>Sonuç olarak Zaman Sayar, bitirme projesi düzeyinde yalnızca çalışan bir yazılım örneği değil; planlama, takip ve ekip içi koordinasyon ihtiyacına bütünleşik bir yaklaşım sunan ciddi bir mühendislik çalışması niteliği taşımaktadır. Sistem; teknik temeli, modüler yapısı ve genişletilebilir kurgusu sayesinde, ileride güvenlik, test, kullanıcı deneyimi ve akıllı bilgi çıkarımı alanlarında yapılacak iyileştirmelerle daha olgun bir ürüne dönüştürülebilecek güçlü bir çekirdek sunmaktadır.</p>
+    <p class="keywords"><strong>Anahtar Kelimeler:</strong> takvim uygulaması, görev yönetimi, zaman planlama, RACI, OCR, web uygulaması, akademik yazım, bitirme projesi</p>
+  </div>
+
+  <div class="section">
+    <h2>1. Giriş</h2>
+    <p>Günlük iş akışlarının ve akademik ya da profesyonel sorumlulukların artması, bireylerin ve küçük ekiplerin zaman, görev ve bilgi yönetimi ihtiyacını daha görünür hale getirmiştir. Modern dijital çalışma ortamlarında kullanıcılar genellikle birden fazla uygulama arasında gidip gelerek takvim tutmakta, görev listeleri oluşturmakta, not almakta, dosya saklamakta ve ekip içi sorumluluk paylaşımını ayrı araçlar üzerinden sürdürmektedir. Bu parçalı yapı, kısa vadede pratik görünse de uzun vadede bilgi kopukluğu, bağlam kaybı, tekrar eden veri girişi ve izleme güçlüğü gibi sorunlar doğurmaktadır. Bu nedenle tek bir uygulama içinde planlama, takip, notlama ve sorumluluk yönetimini bir araya getiren bütünleşik sistemler akademik ve uygulamalı yazılım geliştirme açısından anlamlı bir çalışma alanı oluşturmaktadır.</p>
+    <p>Zaman Sayar, bu ihtiyaca yanıt vermek üzere geliştirilmiş, merkezine takvim ve görev takibini alan bir web uygulamasıdır. Sistem yalnızca bir tarih görünümü sunan basit bir takvim aracı ya da yalnızca yapılacaklar listesi mantığıyla çalışan bir görev yöneticisi değildir. Bunun yerine tarih bazlı planlama, görev atama, alt görevler, not ve ses kaydı, sorumluluk matrisi, veri içeri aktarma, görselleştirme, OCR destekli otomasyon ve doğal dil ile bilgi sorgulama gibi farklı ihtiyaçları birbiriyle ilişkili biçimde sunmaktadır. Bu yönüyle uygulama, zamanın ve işlerin yalnızca kaydedilmesini değil; aynı zamanda anlamlandırılmasını, izlenmesini ve paylaşılmasını da hedeflemektedir.</p>
+    <p>Bu raporun amacı, söz konusu uygulamayı akademik yazım kurallarına uygun biçimde incelemek ve bitirme projesi sunumu için kullanılabilecek nitelikli bir metin üretmektir. Bu amaç doğrultusunda uygulamanın kaynak kod yapısı, mimari düzeni, veri modeli, modül kapsamı, kullandığı teknolojiler, güçlü yanları ve sınırlılıkları birlikte değerlendirilmiştir. Böylece ortaya çıkan metin, hem proje savunmasında kullanılabilecek bir anlatı bütünlüğü kurmakta hem de uygulamanın teknik gerçekliğini abartmadan, açık ve özgün bir dille ortaya koymaktadır.</p>
+  </div>
+
+  <div class="section">
+    <h2>2. Literatür ve Kuramsal Arka Plan</h2>
+    <p>Görev yönetimi ve kişisel bilgi yönetimi literatürü, bireylerin işlerini yalnızca listelemekle kalmadığını; görevleri bağlam, zaman, öncelik, hatırlatma ve sorumluluk boyutlarıyla birlikte değerlendirdiğini göstermektedir. Bellotti ve arkadaşları, görev yönetim araçlarının yalnızca kayıt tutan yapılar olmaması gerektiğini; kullanıcının işini kavramasına, ilerletmesine ve yeniden bağlamlandırmasına yardım etmesi gerektiğini vurgulamaktadır (Bellotti vd., 2004). Bu yaklaşım, görev yönetimi uygulamalarında yalnızca veri girişi değil; görünürlük, izleme ve karar desteğinin de önemli olduğunu göstermektedir.</p>
+    <p>Takvim kullanımı üzerine yapılan çalışmalar ise kullanıcıların zamanı yalnızca randevu saklamak için değil, günlük hayatın akışını organize etmek, geleceğe dönük hazırlık yapmak ve farklı sorumlulukları aynı zaman çizelgesi üzerinde düşünmek için kullandığını ortaya koymaktadır (Payne, 1993; Tungare ve Pérez-Quiñones, 2009). Bu bağlamda takvim uygulamaları, görev yönetiminden bağımsız düşünüldüğünde eksik kalmakta; görev araçları da zaman boyutundan koparıldığında kullanıcı davranışını tam yansıtmamaktadır. Bu nedenle takvim ve görev yönetiminin tek sistemde buluşması, hem yazılım tasarımı hem de kullanıcı deneyimi açısından anlamlı bir bütünleşme oluşturmaktadır.</p>
+    <p>Kişisel bilgi yönetimi alanındaki daha geniş değerlendirmeler de kullanıcıların bilgiyi toplama, saklama, yeniden bulma ve eyleme dönüştürme süreçlerinde bütünleşik araçlara ihtiyaç duyduğunu göstermektedir (Jones, 2007). Zaman Sayar'ın not, tablo, görev, takvim ve yorum gibi farklı bilgi biçimlerini aynı uygulamada ele alması, bu bütünleşik bilgi yönetimi yaklaşımıyla uyumludur. Uygulamanın salt bir zaman çizelgesi olmaktan çıkıp etkileşimli bir organizasyon platformuna yönelmesi de bu nedenle akademik olarak değerlidir.</p>
+    <p>Sorumluluk paylaşımı açısından bakıldığında RACI matrisi, ekip içinde rol netliği oluşturmak için sık başvurulan yapılardan biridir. RACI; bir işin kim tarafından yürütüldüğü, kimin hesap verebilir olduğu, kimlerden görüş alındığı ve kimin bilgilendirildiği sorularını sistematik hale getirir. Sorumlulukların açık biçimde yazılı hale getirilmesi, koordinasyon sorunlarını azaltmakta ve görev sahipliğini görünür kılmaktadır (AASHTO TAM Guide, t.y.). Bu nedenle RACI yapısının uygulamaya eklenmiş olması, projeyi sadece bireysel planlama aracı olmaktan çıkarıp ekip çalışmasına açık bir yazılım haline getirmektedir.</p>
+    <p>Belge ve görsellerden bilgi çıkarma konusunda OCR teknolojileri uzun süredir kullanılan yöntemlerdir. Tesseract, belge işleme alanında klasik ve güvenilir OCR motorlarından biri olarak öne çıkarken (Smith, 2007), EasyOCR modern derin öğrenme tabanlı yaklaşımıyla pratik entegrasyon imkânı sunmaktadır (JaidedAI, 2024). Görsel üzerinden görev üretmeye çalışan bir uygulama için bu iki yaklaşımın birlikte kullanılması, veri girişi yükünü azaltan yardımcı bir otomasyon katmanı oluşturur. Ancak böyle bir yapının akademik değeri, yalnızca metin çıkarma başarısında değil; çıkarılan bilginin ne ölçüde yapılandırılmış, denetlenebilir ve sistem içinde tekrar kullanılabilir olduğunda ortaya çıkar.</p>
+  </div>
+
+  <div class="section">
+    <h2>3. Çalışmanın Amacı ve Yöntemi</h2>
+    <p>Bu rapor, uygulamayı yalnızca kullanıcı arayüzü üzerinden değerlendiren yüzeysel bir tanıtım metni şeklinde hazırlanmamıştır. Çalışmanın temel yöntemi, doğrudan kaynak kod ve proje yapısı incelemesidir. Bu kapsamda çözüm dosyası, uygulama katmanı, veri erişim yapısı, alan modelleri, Razor sayfaları, istemci tarafı betikleri, Python tabanlı OCR bileşeni, Node.js tabanlı sohbet modülü ve yapılandırma dosyaları birlikte incelenmiştir. Böylece uygulamanın görünen özellikleri ile arka plandaki gerçek teknik yapısı arasında tutarlı bir değerlendirme yapılması amaçlanmıştır.</p>
+    <p>İnceleme dört aşamada yürütülmüştür. İlk aşamada proje dizini ve çözüm yapısı taranarak uygulamanın genel kapsamı çıkarılmıştır. İkinci aşamada denetleyiciler, modeller ve görünümler üzerinden modül bazlı işlev haritası oluşturulmuştur. Üçüncü aşamada veri yapıları ve ilişkiler değerlendirilmiş; özellikle hangi alanların katı ilişkisel mantıkla, hangilerinin esnek veri saklama yaklaşımıyla tasarlandığı belirlenmiştir. Dördüncü aşamada ise OCR, sohbet arayüzü, sesli not kaydı, dış veri aktarımı ve görselleştirme gibi tamamlayıcı bileşenler incelenerek uygulamanın bütünleşik karakteri yorumlanmıştır.</p>
+    <p>Bu çalışma sırasında uygulamanın derleme süreci de gözlemlenmiştir. Mevcut ortamda çözüm dosyası üzerinde yapılan denemede derleme akışının tam doğrulanamadığı görülmüştür. Bunun yanında kaynak kod içinde otomatik test projesine rastlanmamıştır. Bu nedenle rapordaki değerlendirmeler, çalışma mantığı, mimari kurgular ve işlevsel kapsam üzerinden yapılmıştır. Diğer bir deyişle bu rapor, bir kullanıcı memnuniyeti araştırması ya da performans kıyaslaması değil; yazılım mühendisliği perspektifiyle hazırlanmış kapsamlı bir sistem incelemesidir.</p>
+
+    <div class="table-title">Tablo 1. Çalışmada izlenen inceleme çerçevesi</div>
+    <table>
+      <tr>
+        <th style="width: 22%;">İnceleme boyutu</th>
+        <th style="width: 28%;">Değerlendirilen alan</th>
+        <th style="width: 50%;">Amaç</th>
+      </tr>
+      <tr>
+        <td>Yapısal inceleme</td>
+        <td>Çözüm yapısı, proje ayrımı, katmanlar</td>
+        <td>Uygulamanın hangi mantıksal parçalardan oluştuğunu ve sorumlulukların nasıl dağıtıldığını belirlemek</td>
+      </tr>
+      <tr>
+        <td>İşlevsel inceleme</td>
+        <td>Denetleyiciler, görünümler, kullanıcı akışları</td>
+        <td>Kullanıcı tarafında hangi modüllerin hangi ihtiyaçlara yanıt verdiğini ortaya koymak</td>
+      </tr>
+      <tr>
+        <td>Veri incelemesi</td>
+        <td>Alan modelleri, ilişkiler, kayıt yapıları</td>
+        <td>Bilginin nasıl saklandığını, hangi yapılarda tutarlılık veya esneklik arandığını açıklamak</td>
+      </tr>
+      <tr>
+        <td>Teknoloji incelemesi</td>
+        <td>OCR, sohbet, dış dosya işlemleri, görselleştirme</td>
+        <td>Uygulamanın temel işlevini zenginleştiren teknolojik katkıları değerlendirmek</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>4. Sistemin Genel Yapısı</h2>
+    <p>Zaman Sayar, sunum katmanı, iş mantığı, veri erişim katmanı ve yardımcı servislerden oluşan katmanlı bir web uygulaması olarak tasarlanmıştır. Uygulamanın ana gövdesi ASP.NET Core MVC üzerine kuruludur. Bu yapı sayesinde kullanıcı istekleri denetleyiciler aracılığıyla alınmakta, veri erişimi nesne yönelimli bir bağlam üzerinden yönetilmekte ve kullanıcıya gösterilen sayfalar Razor görünüm yapısıyla üretilmektedir. Katmanlı yapı, özellikle görev yönetimi ve takvim işlemleri gibi yoğun veri etkileşimi içeren senaryolarda okunabilirliği ve sürdürülebilirliği artırmaktadır.</p>
+    <p>Sistemin mimari açıdan dikkat çeken yönü, tek bir teknolojiye kapanmaması; ihtiyaç duyulan alanlarda farklı araçlarla desteklenmesidir. Örneğin uygulamanın çekirdeği C# ve .NET ekosisteminde geliştirilmişken OCR işlemleri için Python tabanlı ayrı bir servis yürütülmektedir. Benzer biçimde sohbet arayüzü ayrı bir Node.js katmanıyla desteklenmektedir. Bu tercih, mimariyi bir miktar karmaşıklaştırsa da uygulamanın işlevsel kapsamını genişletmekte ve her problemin en uygun araçla çözülmesine olanak tanımaktadır.</p>
+    <p>Kaynak kod taramasında denetleyici sayısının, görünüm dosyalarının ve yardımcı istemci betiklerinin hacim olarak anlamlı bir düzeye ulaştığı görülmüştür. Bu durum, projenin yalnızca örnek sayfalar içeren sınırlı bir öğrenci uygulaması olmadığını; belirli bir olgunluğa erişmiş, modüler biçimde gelişmiş ve uzun süreli emek barındıran bir bitirme projesi olduğunu göstermektedir. Ön yüz katmanında henüz tamamlanmamış veya daha fazla rafine edilmeye ihtiyaç duyan alanlar bulunmasına rağmen, uygulamanın çekirdek işlevleri belirgin biçimde oturmuş durumdadır.</p>
+
+    <div class="table-title">Tablo 2. Uygulamada kullanılan başlıca teknolojiler</div>
+    <table>
+      <tr>
+        <th style="width: 25%;">Katman</th>
+        <th style="width: 30%;">Teknoloji</th>
+        <th style="width: 45%;">Kullanım amacı</th>
+      </tr>
+      <tr>
+        <td>Sunum katmanı</td>
+        <td>ASP.NET Core MVC, Razor, Bootstrap, özel CSS/JS</td>
+        <td>Sayfa üretimi, kullanıcı etkileşimi, modül bazlı arayüz akışları ve tema davranışları</td>
+      </tr>
+      <tr>
+        <td>Veri katmanı</td>
+        <td>Entity Framework Core, SQL Server</td>
+        <td>Görev, takvim, not, tablo ve yorum verilerinin ilişkisel biçimde saklanması</td>
+      </tr>
+      <tr>
+        <td>Görselleştirme</td>
+        <td>Chart.js</td>
+        <td>Görev dağılımı, yoğunluk ve tamamlanma oranı gibi göstergelerin grafikle sunulması</td>
+      </tr>
+      <tr>
+        <td>Dosya işlemleri</td>
+        <td>EPPlus</td>
+        <td>Excel dosyalarının okunması, düzenlenmesi ve dışa aktarılması</td>
+      </tr>
+      <tr>
+        <td>OCR katmanı</td>
+        <td>Python, Tesseract, EasyOCR, Pillow</td>
+        <td>Görseller üzerinden metin çıkarılması ve görev alanlarının yorumlanması</td>
+      </tr>
+      <tr>
+        <td>Sohbet katmanı</td>
+        <td>Node.js, Express, Socket.IO</td>
+        <td>Doğal dil ile salt okunur veri sorgulama ve etkileşimli bilgi erişimi</td>
+      </tr>
+      <tr>
+        <td>Tarayıcı özellikleri</td>
+        <td>MediaRecorder, localStorage</td>
+        <td>Sesli not kaydı ve kullanıcı durum bilgisinin istemci tarafında korunması</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>5. Modül Bazlı Akademik İnceleme</h2>
+    <h3>5.1. Takvim ve planlama modülü</h3>
+    <p>Uygulamanın merkezinde tarih temelli planlama yaklaşımı bulunmaktadır. Takvim modülü, görevleri gün, hafta ve ay ölçeğinde görünür hale getirerek kullanıcıya yalnızca bir liste değil; zaman üzerinde konumlanmış bir çalışma alanı sunmaktadır. Bu yapı, iş yoğunluğunun dağılımını izleme, yaklaşan teslimleri fark etme ve belirli günlerde biriken sorumlulukları önceden görme açısından değerlidir. Akademik bakımdan bu modül, zaman yönetimi ile görev takibini tek düzlemde buluşturan çekirdek bileşen olarak okunmalıdır.</p>
+
+    <h3>5.2. Görev ve alt görev yapısı</h3>
+    <p>Görevlerin tek katmanlı tutulmaması, uygulamanın dikkat çeken tasarım kararlarından biridir. Sistemde görevlerin alt parçalara ayrılabilmesi, kullanıcıya daha küçük ve izlenebilir iş adımları oluşturma imkânı vermektedir. Bu yaklaşım, büyük görevlerin tamamlanabilir alt adımlara bölünmesi gerektiğini savunan görev yönetimi literatürüyle uyumludur. Ayrıca tamamlanma durumu, hatırlatma bilgisi ve ilişkilendirilmiş açıklama alanları, modülün yalnızca kayıt saklamadığını; ilerleme takibini de desteklediğini göstermektedir.</p>
+
+    <h3>5.3. Ayrıntılı görev atama modülü</h3>
+    <p>Ayrıntılı görev atama bölümü, uygulamayı sıradan bir yapılacaklar listesi olmaktan ayıran alanlardan biridir. Bu modülde görev içeriği, atayan kişi, atanmış kişi, teslim tarihi, öncelik, durum, görüşme veya toplantı bilgileri ve takip notları birlikte ele alınmaktadır. Böylece görev, soyut bir hatırlatma olmaktan çıkıp kurumsal bir iş kaydı niteliği kazanmaktadır. Bu modülün özellikle ekip içi iş dağılımı olan ortamlarda anlam kazandığı söylenebilir.</p>
+
+    <h3>5.4. Not ve sesli not modülü</h3>
+    <p>Not modülü, yazılı ve sesli bilginin aynı çatı altında tutulabilmesi bakımından güçlüdür. Kullanıcıların yalnızca form tabanlı bilgi girmediği, kimi zaman hızlı ses kayıtları ya da toplantı notları üretmek istediği düşünülürse bu özellik sistemin pratik değerini artırmaktadır. Sesli not desteği, özellikle hareket hâlinde ya da kısa sürede bilgi yakalama ihtiyacı olan kullanıcılar için anlamlıdır. Bu modül, sistemin yalnızca planlama değil bilgi toplama yönünü de güçlendirmektedir.</p>
+
+    <h3>5.5. RACI sorumluluk yönetimi modülü</h3>
+    <p>RACI modülü, projenin en özgün parçalarından biridir. Uygulama bu modül sayesinde görevlerin yalnızca kimde olduğunu değil; o göreve kimlerin farklı rollerle dâhil olduğunu da görünür kılmaktadır. Sorumlu, hesap verebilir, danışılan ve bilgilendirilen kişiler ayrı alanlarda tanımlanabilmekte; görev kartları yorumlarla, özet görünümlerle ve filtrelerle birlikte izlenebilmektedir. Bu yaklaşım, ekip içi iş dağılımını daha şeffaf ve daha denetlenebilir kılmaktadır.</p>
+
+    <h3>5.6. Esnek tablo ve dosya içeri aktarma modülü</h3>
+    <p>Uygulamanın yalnızca sabit formlarla çalışmaması, gerçek hayattaki değişken veri ihtiyaçlarına uyum sağlamasını kolaylaştırmaktadır. Kullanıcı tanımlı tablo yapıları ve dışarıdan Excel veya CSV yükleme yeteneği, uygulamayı daha genel amaçlı bir çalışma alanına dönüştürmektedir. Bu modül sayesinde kullanıcılar tek tek form oluşturmak yerine dış verilerini sisteme taşıyabilmekte, gerektiğinde tablo başlıklarını güncelleyebilmekte ve verileri tekrar dışa aktarabilmektedir. Bu esneklik önemli olmakla birlikte, veri doğrulama ve tip denetimi açısından dikkatli tasarım gerektiren bir alanı da beraberinde getirmektedir.</p>
+
+    <h3>5.7. İstatistik ve gösterge ekranları</h3>
+    <p>İstatistik modülü, uygulamanın yalnızca veri kaydetmekle kalmadığını; kaydedilen veriyi yeniden anlamlandırmaya çalıştığını göstermektedir. Görev tamamlama oranları, yoğun günler, dağılım grafikleri ve sorumluluk özetleri, kullanıcıya kendi çalışma düzeni hakkında geri bildirim sunmaktadır. Bu durum, uygulamanın operasyonel kayıt aracı ile karar destek aracı arasında bir köprü kurduğunu göstermektedir. Özellikle bitirme projesi ölçeğinde düşünüldüğünde, görselleştirme katmanının eklenmiş olması önemli bir mühendislik katkısıdır.</p>
+
+    <h3>5.8. OCR ile görev üretme modülü</h3>
+    <p>Görsel üzerinden görev oluşturma özelliği, uygulamanın iş yükünü azaltmayı hedefleyen akıllı yardımcı katmanıdır. Kullanıcı bir ekran görüntüsü veya belge fotoğrafı yüklediğinde sistem OCR işlemi çalıştırmakta, ortaya çıkan metni yorumlayarak görev alanlarına aktarılabilecek yapılandırılmış bilgiler üretmeye çalışmaktadır. Bu süreçte yalnızca tek bir OCR motoruna bağlı kalınmaması, uygulamanın doğruluk arayışını göstermektedir. Bununla birlikte burada kullanılan yaklaşımın, tam anlamıyla eğitilmiş bir doğal dil modeli değil; OCR çıktısı üzerinde kurallı alan ayıklama mantığı olduğu açık biçimde ifade edilmelidir.</p>
+
+    <h3>5.9. Salt okunur sohbet arayüzü</h3>
+    <p>Doğal dil ile bilgi sorgulama sağlayan sohbet arayüzü, uygulamanın erişilebilirliğini artıran tamamlayıcı bir özelliktir. Bu modül, kullanıcıların belirli verileri klasik tablo ekranlarında aramak yerine daha konuşma benzeri bir etkileşimle çağırabilmesini amaçlamaktadır. Ancak daha da önemlisi, bu yapının salt okunur olarak tasarlanmış olmasıdır. Sistemin veri değiştirmeye açık olmaması, güvenlik ve veri bütünlüğü açısından isabetli bir sınırlama oluşturmaktadır. Böylece yenilikçi bir arayüz sunulurken kontrolsüz veri değişikliği riski azaltılmış olmaktadır.</p>
+
+    <div class="table-title">Tablo 3. Modüllerin uygulamaya sağladığı temel katkılar</div>
+    <table>
+      <tr>
+        <th style="width: 26%;">Modül</th>
+        <th style="width: 34%;">Temel işlev</th>
+        <th style="width: 40%;">Uygulamaya sağladığı katkı</th>
+      </tr>
+      <tr>
+        <td>Takvim</td>
+        <td>Gün, hafta ve ay bazlı planlama</td>
+        <td>Zaman ekseninde görünürlük oluşturarak yoğunluk yönetimini kolaylaştırır</td>
+      </tr>
+      <tr>
+        <td>Görev ve alt görev</td>
+        <td>Hiyerarşik iş parçaları oluşturma</td>
+        <td>Büyük işlerin küçük ve izlenebilir adımlara ayrılmasını sağlar</td>
+      </tr>
+      <tr>
+        <td>Görev atama</td>
+        <td>Ayrıntılı görev kaydı ve takip</td>
+        <td>Ekip içinde sorumluluk, öncelik ve durum bilgisini düzenli hale getirir</td>
+      </tr>
+      <tr>
+        <td>Not ve sesli not</td>
+        <td>Yazılı ve sesli bilgi saklama</td>
+        <td>Gayriresmî bilgilerin kaybolmasını önleyerek bağlam korunumu sağlar</td>
+      </tr>
+      <tr>
+        <td>RACI</td>
+        <td>Rol tabanlı sorumluluk paylaşımı</td>
+        <td>Ekip içi görev sahipliğini ve rol netliğini güçlendirir</td>
+      </tr>
+      <tr>
+        <td>Dinamik tablolar</td>
+        <td>Esnek veri saklama ve dış veri aktarma</td>
+        <td>Farklı kullanım senaryolarına uyum sağlayan açık bir çalışma alanı sunar</td>
+      </tr>
+      <tr>
+        <td>İstatistik</td>
+        <td>Grafik ve özet ekranları</td>
+        <td>Çalışma düzeni hakkında yorum yapmayı ve karar destek üretmeyi kolaylaştırır</td>
+      </tr>
+      <tr>
+        <td>OCR</td>
+        <td>Görselden görev üretimi</td>
+        <td>Elle veri giriş yükünü azaltan yarı otomatik bir yardımcı mekanizma sunar</td>
+      </tr>
+      <tr>
+        <td>Sohbet arayüzü</td>
+        <td>Doğal dil ile veri sorgulama</td>
+        <td>Bilgiye erişim süresini kısaltır ve kullanım deneyimini çeşitlendirir</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>6. Veri Yapısı ve Tasarım Kararlarının Değerlendirilmesi</h2>
+    <p>Uygulamanın veri yapısı, hem katı ilişkisel tasarımı hem de esnek veri saklama yaklaşımını bir arada kullanan hibrit bir yapı sergilemektedir. Görevler, notlar, takvim kayıtları, yorumlar ve OCR günlükleri gibi çekirdek alanlar ilişkisel olarak modellenmiştir. Buna karşılık kullanıcı tanımlı tablolar ve dış dosyadan alınan veriler daha esnek şemalar üzerinden tutulmaktadır. Bu yaklaşım, uygulamayı kullanım senaryolarına uyumlu hale getirmekte; ancak veri doğrulama, zorunlu alan kontrolü ve tip güvenliği açısından ek dikkat gerektirmektedir.</p>
+    <p>İlişki yapılarında özellikle alt görev mantığı, yorumların kartlarla bağlantısı ve OCR kayıtlarının görevlerle ilişkilendirilmesi dikkat çekmektedir. Alt görev mantığı, görevleri düz bir liste olmaktan çıkarıp hiyerarşik bir iş ağacına dönüştürmektedir. Yorum yapısı, görev kartları üzerine bağlamlı iletişim kurma imkânı sağlamaktadır. OCR günlükleri ise çıkarılan bilginin geriye dönük izlenebilmesini ve sonuçların gerektiğinde denetlenebilmesini mümkün kılmaktadır. Bu tasarım kararları, uygulamanın yalnızca veri saklamadığını; veri kökeni ve işlem geçmişiyle ilgilendiğini göstermektedir.</p>
+    <p>Veri yapısının önemli sınırlılıklarından biri, esnek tablo modüllerinde ilişkisel katılığın azalmasıdır. Esneklik sayesinde hızlı uyarlama mümkün olsa da, bu tercih veri kalitesi açısından risk oluşturabilir. Bitirme projesi düzeyinde bu karar işlevsel bakımdan savunulabilir görünmektedir; ancak uygulama daha büyük kullanıcı grupları için büyütülmek istendiğinde tip güvenliği, şema doğrulama ve veri standardizasyonu başlıklarının ayrıca ele alınması gerekecektir.</p>
+
+    <div class="table-title">Tablo 4. Veri yapısında gözlenen temel tasarım tercihleri</div>
+    <table>
+      <tr>
+        <th style="width: 30%;">Tasarım alanı</th>
+        <th style="width: 30%;">Gözlenen yaklaşım</th>
+        <th style="width: 40%;">Akademik değerlendirme</th>
+      </tr>
+      <tr>
+        <td>Görev yapısı</td>
+        <td>Alt görev ilişkileri ve durum bilgisi</td>
+        <td>İşlerin parçalanabilir ve izlenebilir bir akışla ele alınmasını destekler</td>
+      </tr>
+      <tr>
+        <td>Not kayıtları</td>
+        <td>Metin ve sesli veri birlikte tutulur</td>
+        <td>Bilgi yakalama sürecinde kullanıcıya esneklik sağlar</td>
+      </tr>
+      <tr>
+        <td>RACI verisi</td>
+        <td>Rol bazlı sorumluluk alanları tanımlanır</td>
+        <td>Ekip içi sorumluluk paylaşımını şeffaflaştırır</td>
+      </tr>
+      <tr>
+        <td>Dinamik tablo verisi</td>
+        <td>Esnek başlık ve satır yapısı kullanılır</td>
+        <td>Uyarlanabilirlik sağlar; ancak standartlaşma açısından ek kontrol gerektirir</td>
+      </tr>
+      <tr>
+        <td>OCR kayıtları</td>
+        <td>Ham metin, güven puanı ve eşleşen kayıt tutulur</td>
+        <td>İzlenebilirlik ve denetim izi bakımından güçlü bir yaklaşımdır</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>7. Bulgular, Güçlü Yönler ve Sınırlılıklar</h2>
+    <p>İnceleme sonucunda uygulamanın en güçlü yönünün, farklı ancak birbiriyle bağlantılı çalışma ihtiyaçlarını tek bir yapı altında toplaması olduğu görülmüştür. Takvim, görev, not, sorumluluk yönetimi, tablo işlemleri, grafikler ve yardımcı otomasyon özellikleri ayrı araçlarda bulunabilecek kabiliyetlerdir; buna karşın Zaman Sayar bu alanları ortak bir iş mantığı etrafında birleştirmektedir. Bu bütünleşik yaklaşım, proje değerini doğrudan artırmaktadır. Çünkü yazılım, kullanıcıyı bir uygulamadan diğerine geçmeye zorlamadan aynı bağlam içinde kalmasına imkân vermektedir.</p>
+    <p>İkinci önemli güçlü yön, modülerliktir. Uygulamanın farklı işlevlerinin ayrı denetleyiciler, görünümler ve yardımcı bileşenler üzerinden yürütülmesi; kod tabanının tek parça ve dağınık bir yapı yerine daha okunabilir bir bütünlük taşımasını sağlamaktadır. Üçüncü güçlü yön ise denetlenebilirliktir. Özellikle OCR çıktılarının günlüklenmesi, otomasyon katmanının sonuçlarının geriye dönük incelenebilmesine imkân vermektedir. Dördüncü güçlü yön, sohbet arayüzünün veri yazma işlemlerine kapalı tutulmuş olmasıdır. Bu karar, güvenli sınırlandırma bakımından yerinde bir yazılım mühendisliği tercihidir.</p>
+    <p>Buna karşılık uygulamanın geliştirilmesi gereken başlıkları da nettir. İlk olarak, kimlik doğrulama ve yetkilendirme akışlarının tam anlamıyla üretim olgunluğuna ulaşmadığı görülmektedir. İkinci olarak, otomatik test altyapısının olmayışı, gelecekte yapılacak genişlemelerde hataların erken yakalanmasını zorlaştırabilir. Üçüncü olarak, ön yüz katmanı işlevsel açıdan zengin olmasına rağmen görsel bütünlük ve kullanıcı deneyimi bakımından hâlen iyileştirmeye açıktır. Dördüncü olarak, OCR katmanında yapılandırılmış bilgi çıkarımı ağırlıklı olarak kurallı mantıkla yürütüldüğünden, farklı belge biçimlerinde doğruluk değişebilir. Son olarak, bazı ekranların veri akışında doğrudan API yerine dolaylı istemci çözümlerine yaslanması, ölçeklenebilirlik açısından gelecekte gözden geçirilmesi gereken bir alandır.</p>
+
+    <div class="table-title">Tablo 5. Uygulamanın güçlü yönleri ve geliştirme alanları</div>
+    <table>
+      <tr>
+        <th style="width: 50%;">Güçlü yönler</th>
+        <th style="width: 50%;">Geliştirme alanları</th>
+      </tr>
+      <tr>
+        <td>Takvim, görev, not, RACI ve OCR gibi bileşenlerin aynı sistem içinde bütünleşik çalışması</td>
+        <td>Kimlik doğrulama ve rol tabanlı yetkilendirme yapısının tamamlanması</td>
+      </tr>
+      <tr>
+        <td>Katmanlı yapı sayesinde modüllerin okunabilir ve ayrıştırılabilir olması</td>
+        <td>Otomatik testlerin eklenerek sürdürülebilirliğin güçlendirilmesi</td>
+      </tr>
+      <tr>
+        <td>OCR sonuçlarının günlüklenmesi ile izlenebilirliğin sağlanması</td>
+        <td>OCR sonrasında daha gelişmiş doğal dil işleme yaklaşımlarının değerlendirilmesi</td>
+      </tr>
+      <tr>
+        <td>Salt okunur sohbet arayüzü sayesinde güvenli bilgi sorgulama yaklaşımı</td>
+        <td>Ön yüz katmanında görsel bütünlük ve kullanılabilirlik çalışmalarının artırılması</td>
+      </tr>
+      <tr>
+        <td>Grafikler ve özet ekranlarıyla karar destek niteliğinin güçlendirilmesi</td>
+        <td>Veri akışlarının daha sistematik API yapılarıyla desteklenmesi</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>8. Sonuç ve Gelecek Çalışmalar</h2>
+    <p>Bu rapor kapsamında incelenen Zaman Sayar, takvim odaklı planlama yaklaşımını görev yönetimi, not alma, sorumluluk paylaşımı, dış veri entegrasyonu ve yardımcı otomasyon katmanlarıyla zenginleştiren kapsamlı bir bitirme projesidir. Uygulama, yalnızca teknik olarak çalışan bir prototip olmanın ötesinde; belirli bir problem alanını bütünlüklü biçimde ele alan, modüler düşünülmüş ve geliştirilmeye açık bir yazılım sistemi niteliği taşımaktadır. Özellikle zaman ve görev ilişkisini merkezine alması, projeyi sade bir araçtan daha fazla anlam taşıyan bir sistem haline getirmektedir.</p>
+    <p>Akademik açıdan değerlendirildiğinde uygulamanın en önemli başarısı, çok sayıda farklı işlevi tek arayüz mantığında toplayabilmesidir. Bu başarı, yalnızca teknoloji kullanımından değil; doğru problemi seçme ve uygun bileşenleri bu problem etrafında bir araya getirme becerisinden kaynaklanmaktadır. Böylece bitirme projesi, parçalı örneklerden oluşan bir deneme yerine; belirli bir amaç etrafında olgunlaştırılmış bütünlüklü bir yazılım çalışması görünümü kazanmaktadır.</p>
+    <p>Gelecek çalışmalar açısından dört yön özellikle öne çıkmaktadır. Birincisi, güvenlik ve kullanıcı yönetimi başlıklarının tamamlanmasıdır. İkincisi, test altyapısı kurularak uygulamanın bakım kalitesinin artırılmasıdır. Üçüncüsü, ön yüz katmanında daha sistematik kullanılabilirlik iyileştirmeleri yapılmasıdır. Dördüncüsü ise OCR ve sohbet yardımcısı gibi akıllı özelliklerin daha güçlü doğal dil işleme teknikleriyle desteklenmesidir. Bu geliştirmeler yapıldığında sistemin yalnızca bir bitirme projesi değil, gerçek kullanıma yaklaşan daha olgun bir ürün adayına dönüşmesi mümkündür.</p>
+    <p>Sonuç olarak Zaman Sayar, teknik dürüstlükle değerlendirildiğinde eksikleri bulunan; ancak çekirdek tasarımı, modüler kurgusu ve işlevsel bütünlüğü bakımından güçlü bir mühendislik çalışmasıdır. Bu nedenle proje, doğru sunum ve doğru akademik anlatımla savunulduğunda hem teknik yetkinliği hem de problem çözme yaklaşımını görünür kılabilecek niteliktedir.</p>
+  </div>
+
+  <div class="section references">
+    <h2>Kaynakça</h2>
+    <p>AASHTO TAM Guide. (t.y.). <em>Use RACI to create a responsibility assignment</em>. https://www.tamguide.com/how-to/6-5-3-use-raci-to-create-a-responsibility-assignment/ Erişim tarihi: 09.04.2026.</p>
+    <p>Bellotti, V., Ducheneaut, N., Howard, M., Smith, I., Grinter, R. E., ve Terveen, L. (2004). What a to-do: Studies of task management towards the design of a personal task list manager. <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em>, 735-742.</p>
+    <p>Chart.js. (t.y.). <em>Chart.js documentation</em>. https://www.chartjs.org/docs/latest/ Erişim tarihi: 09.04.2026.</p>
+    <p>EPPlus Software. (t.y.). <em>EPPlus features</em>. https://epplussoftware.com/en/Developers/Features Erişim tarihi: 09.04.2026.</p>
+    <p>Express.js. (t.y.). <em>Express web framework</em>. https://expressjs.com/ Erişim tarihi: 09.04.2026.</p>
+    <p>JaidedAI. (2024). <em>EasyOCR</em>. GitHub. https://github.com/JaidedAI/EasyOCR Erişim tarihi: 09.04.2026.</p>
+    <p>Jones, W. (2007). Personal information management. <em>Annual Review of Information Science and Technology</em>, 41(1), 453-504.</p>
+    <p>MDN Web Docs. (t.y.-a). <em>MediaRecorder</em>. https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder Erişim tarihi: 09.04.2026.</p>
+    <p>MDN Web Docs. (t.y.-b). <em>Window: localStorage property</em>. https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage Erişim tarihi: 09.04.2026.</p>
+    <p>Microsoft. (t.y.-a). <em>Overview of ASP.NET Core MVC</em>. Microsoft Learn. https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-9.0 Erişim tarihi: 09.04.2026.</p>
+    <p>Microsoft. (t.y.-b). <em>Entity Framework Core</em>. Microsoft Learn. https://learn.microsoft.com/en-us/ef/core/ Erişim tarihi: 09.04.2026.</p>
+    <p>Payne, S. J. (1993). Understanding calendar use. <em>Human-Computer Interaction</em>, 8(2), 83-100.</p>
+    <p>Smith, R. (2007). An overview of the Tesseract OCR engine. <em>Proceedings of the Ninth International Conference on Document Analysis and Recognition</em>, 629-633. https://doi.org/10.1109/ICDAR.2007.4376991</p>
+    <p>Socket.IO. (t.y.). <em>Socket.IO documentation</em>. https://socket.io/docs/v4/ Erişim tarihi: 09.04.2026.</p>
+    <p>Tesseract OCR. (t.y.). <em>Tesseract user manual</em>. https://tesseract-ocr.github.io/tessdoc/ Erişim tarihi: 09.04.2026.</p>
+    <p>Tungare, M., ve Pérez-Quiñones, M. A. (2009). An exploratory study of personal calendar use. <em>Proceedings of the SIGCHI Conference on Human Factors in Computing Systems</em>, 1573-1576.</p>
+  </div>
+</body>
+</html>

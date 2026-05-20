@@ -1,0 +1,59 @@
+\clearpage
+
+\section{GİRİŞ}
+\label{bolum1}
+
+\subsection{Amaç}
+\label{amac}
+
+Bu bitirme projesinin amacı, bireysel ve ekip temelli iş akışlarında kullanılabilecek, modüler fakat tek panelden yönetilebilen bir zaman ve görev yönetimi uygulaması tasarlamak ve gerçekleştirmektir. Uygulama, klasik bir takvim veya yapılacaklar listesi yaklaşımının ötesine geçerek aşağıdaki mühendislik hedeflerini karşılamayı amaçlamaktadır:
+
+\begin{table}[H]
+\centering
+\caption{Çalışmanın mühendislik hedefleri}
+\label{tab:muhendislik_hedefleri}
+\small
+\begin{tabularx}{\textwidth}{|L{4.0cm}|Y|}
+\hline
+\textbf{Hedef} & \textbf{Açıklama} \\ \hline
+Bütünleşik iş akışı & Takvim, görev, not, tablo, RACI ve istatistik ekranlarını aynı sistem içinde erişilebilir hale getirmek. \\ \hline
+Modüler yazılım mimarisi & Sunum, iş mantığı, veri erişimi ve yardımcı servisleri ayrıştırarak bakım yapılabilir bir yapı kurmak. \\ \hline
+İzlenebilir veri modeli & Görev, takvim, not, yorum, tablo ve OCR kayıtlarını ilişkisel bir veritabanı omurgasında saklamak. \\ \hline
+Yardımcı otomasyon & Görselden görev çıkarımı ve doğal dil ile veri sorgulama gibi destek katmanlarıyla manuel iş yükünü azaltmak. \\ \hline
+Akademik savunulabilirlik & Sistemi yalnızca ekranlardan oluşan bir uygulama olarak değil, mimari kararları, veri modeli ve sınırlılıklarıyla açıklanabilir bir mühendislik ürünü olarak sunmak. \\ \hline
+\end{tabularx}
+\end{table}
+
+\subsection{Giriş}
+\label{problem_tanimi}
+
+Dijital çalışma ortamlarında bireyler ve küçük ekipler çoğu zaman takvim, yapılacaklar listesi, not defteri, elektronik tablo, görev atama aracı ve raporlama ekranı gibi ayrı araçlar arasında geçiş yapmak zorunda kalmaktadır. Bu parçalı kullanım modeli ilk bakışta esnek görünse de zaman içinde veri tekrarına, bağlam kaybına, görev sahipliğinin belirsizleşmesine ve günlük iş yükünün bütüncül biçimde izlenememesine neden olmaktadır. Bir görevin tarihi bir takvimde, açıklaması başka bir notta, sorumlusu ayrı bir mesajlaşma kanalında, ölçülebilir durumu ise bağımsız bir tabloda kaldığında, yazılım desteği iş akışını hızlandırmak yerine kullanıcının zihinsel yükünü artırabilmektedir.
+
+Zaman Sayar projesi bu probleme uygulamaya dönük bir çözüm üretmek amacıyla geliştirilmiştir. Proje, zaman planlaması ve görev yönetimini merkezde tutan; not, ses kaydı, RACI temelli sorumluluk paylaşımı, dinamik tablo, Excel/CSV aktarımı, istatistiksel izleme, OCR ile görselden görev çıkarımı ve doğal dil ile salt-okunur sorgulama işlevlerini aynı web uygulaması içinde toplayan bütünleşik bir sistemdir. Çalışmanın temel motivasyonu, kullanıcının gün içindeki işi yalnızca kaydetmesini değil, bu işi zaman, sorumluluk, açıklama ve veri bağlamı ile birlikte yönetebilmesini sağlamaktır.
+
+\subsection{Kapsam ve sınırlar}
+\label{kapsam_sinirlar}
+
+Çalışmanın kapsamı, ASP.NET Core MVC tabanlı bir web uygulamasının tasarımı, uygulanması ve mühendislik açısından değerlendirilmesini içermektedir. Uygulamada takvim, görev ve alt görev yönetimi, ayrıntılı görev atama, not ve sesli not, RACI matrisi, dinamik tablo, hazır tablo yükleme, istatistik ekranları, OCR destekli görev çıkarımı ve ZamanChat adlı salt-okunur sohbet yardımcısı yer almaktadır. Bu modüller aynı veritabanı ve aynı web uygulaması omurgası üzerinde çalışacak biçimde tasarlanmıştır.
+
+Proje bir bitirme projesi kapsamında geliştirildiği için bazı üretim seviyesi konular kapsam dışında veya geliştirmeye açık bırakılmıştır. Örneğin kapsamlı rol tabanlı yetkilendirme, otomatik test paketi, merkezi loglama, dağıtık servis izleme ve çok kullanıcılı üretim ölçekleme bu çalışmanın ana teslim hedefi değildir. Bununla birlikte mevcut sistem, bu konuların ileride eklenebilmesine olanak sağlayan modüler bir temel sunmaktadır.
+
+\subsection{Çalışmanın özgün katkıları}
+\label{katkilar}
+
+Bu çalışmanın özgün katkısı, tek tek bilinen modülleri basitçe yan yana getirmesinden değil; bu modülleri zaman, görev ve sorumluluk yönetimi problemi etrafında birlikte çalışacak biçimde tasarlamasından kaynaklanmaktadır. Proje kapsamında öne çıkan katkılar aşağıdaki gibidir:
+
+\begin{enumerate}
+    \item Takvim, görev, not, RACI, dinamik tablo, dosya aktarımı, istatistik, OCR ve sohbet bileşenlerini aynı ürün mantığı içinde birleştiren bütünleşik bir çalışma paneli geliştirilmiştir.
+    \item ASP.NET Core MVC, Entity Framework Core ve SQL Server üzerinde katmanlı bir yazılım mimarisi kurulmuş; Python ve Node.js tabanlı yardımcı servisler çekirdek sisteme kontrollü biçimde bağlanmıştır.
+    \item Tesseract ve EasyOCR çıktısını karşılaştıran, Türkçe etiket eş anlamlılarını kullanan ve sonuçları görev alanlarına dönüştüren OCR destekli görev çıkarımı tasarlanmıştır.
+    \item ZamanChat bileşeni ile veritabanı şemasını okuyabilen, yalnızca SELECT temelli sorgulama yapan ve yazma amaçlı niyetleri reddeden denetlenebilir bir doğal dil arayüzü oluşturulmuştur.
+    \item Uygulamanın arayüzleri, veri modeli, algoritmik kararları ve sınırlılıkları mühendislik raporu formatında şekil, tablo ve formüllerle açıklanmıştır.
+\end{enumerate}
+
+\subsection{Raporun organizasyonu}
+\label{rapor_organizasyonu}
+
+Raporun ikinci bölümünde görev yönetimi, kişisel bilgi yönetimi, RACI, OCR ve web tabanlı sistem mimarisiyle ilgili temel kavramlar açıklanmaktadır. Üçüncü bölümde ilgili çalışmalar ve mevcut araç yaklaşımları değerlendirilmekte, Zaman Sayar'ın bu yaklaşımlar içindeki konumu tartışılmaktadır. Dördüncü bölümde sistem gereksinimleri, yazılım mimarisi, veri modeli, modül tasarımı, OCR ve ZamanChat akışları ayrıntılı biçimde sunulmaktadır. Beşinci bölümde uygulama çıktıları, arayüz görselleri, fonksiyonel değerlendirme ve sınırlılıklar ele alınmaktadır. Altıncı bölümde ise sonuçlar ve gelecek geliştirme önerileri verilmektedir.
+
+\clearpage
